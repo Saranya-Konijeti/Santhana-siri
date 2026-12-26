@@ -1,0 +1,1086 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  COUNSELLOR
+  COUPLE
+}
+
+enum YesNoUnknown {
+  YES
+  NO
+  NOT_ASKED
+}
+
+enum TimedFertileWindow {
+  YES
+  NO
+  NOT_AWARE
+  NOT_ASKED
+}
+
+enum Sex {
+  FEMALE
+  MALE
+  OTHER
+  UNKNOWN
+}
+
+enum InfertilityType {
+  PRIMARY
+  SECONDARY
+  UNKNOWN
+}
+
+enum CoupleStatus {
+  REGISTERED
+  ASSESSMENT_PENDING
+  ACTIVE
+  REFERRAL_PENDING
+  FOLLOW_UP
+  CLOSED
+  CANCELLED
+  DUPLICATE
+}
+
+enum CompletionStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETE
+  NOT_APPLICABLE
+}
+
+enum SectionStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETE
+  LOCKED
+}
+
+enum SessionCategory {
+  PRE_CONCEPTION
+  INFERTILITY
+  ASSISTED_REPRODUCTION
+  PSYCHOLOGICAL
+  ALTERNATIVE_PARENT_HOOD
+  FOLLOW_UP
+}
+
+enum SessionMode {
+  IN_PERSON
+  OTHER
+}
+
+enum SessionStatus {
+  SCHEDULED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+enum ReferralPriority {
+  GREEN
+  AMBER
+  RED
+}
+
+enum ReferralStatus {
+  CREATED
+  SENT
+  APPOINTMENT_BOOKED
+  ATTENDED
+  OUTCOME_RECORDED
+  NOT_ATTENDED
+  CANCELLED
+}
+
+enum SpecialistType {
+  GYNAECOLOGIST
+  INFERTILITY_REPRODUCTIVE_MEDICINE
+  ANDROLOGIST_UROLOGIST
+  MENTAL_HEALTH_PROFESSIONAL
+  OTHER
+}
+
+enum InvestigationStatus {
+  ADVISED
+  SAMPLE_GIVEN
+  RESULT_RECEIVED
+  REVIEWED
+  NOT_DONE
+}
+
+enum PlanStatus {
+  PENDING
+  COMPLETED
+  NOT_APPLICABLE
+}
+
+enum AssessmentStatus {
+  NOT_ASSESSED
+  SUSPECTED
+  NOT_SUSPECTED
+}
+
+enum PregnancyOutcomeType {
+  ONGOING
+  LIVE_BIRTH
+  MISCARRIAGE
+  ECTOPIC
+  STILLBIRTH
+  MTP
+  LOST_TO_FOLLOW_UP
+}
+
+enum DocumentStatus {
+  UPLOADED
+  SUBMITTED
+  REVIEWED
+  RELEASED
+  REJECTED
+  PENDING_REVIEW
+  APPROVED_FOR_RELEASE
+  RELEASED_TO_PATIENT
+  ARCHIVED
+}
+
+enum ReportCategory {
+  LABORATORY
+  ULTRASOUND
+  SEMEN_ANALYSIS
+  PRESCRIPTION
+  SPECIALIST_CONSULTATION
+  REFERRAL
+  OTHER
+}
+
+model User {
+  id                  String             @id @default(cuid())
+  role                Role
+  username            String             @unique
+  passwordHash        String
+  active              Boolean            @default(true)
+  failedLoginCount    Int                @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  forcePasswordChange Boolean            @default(false)
+  personId            String?            @unique
+  person              Person?            @relation(fields: [personId], references: [id])
+  refreshSessions     RefreshSession[]
+  activationTokens    ActivationToken[]
+  auditActions        AuditLog[]         @relation("AuditActor")
+  doctorProfile       DoctorProfile?
+  counsellorProfile   CounsellorProfile?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  archivedAt          DateTime?
+
+  @@index([role, active])
+}
+
+model RefreshSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  familyId  String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+}
+
+model ActivationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, usedAt])
+}
+
+model Person {
+  id              String           @id @default(cuid())
+  personId        String           @unique
+  name            String
+  sex             Sex
+  dateOfBirth     DateTime?
+  age             Int?
+  contactNumber   String?
+  occupation      String?
+  active          Boolean          @default(true)
+  user            User?
+  partnerProfiles PartnerProfile[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  archivedAt      DateTime?
+
+  @@index([contactNumber])
+  @@index([name, age])
+}
+
+model PHC {
+  id                    String                 @id @default(cuid())
+  code                  String                 @unique
+  name                  String
+  type                  String
+  villages              Village[]
+  doctorAssignments     DoctorAssignment[]
+  counsellorAssignments CounsellorAssignment[]
+  couples               Couple[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  archivedAt            DateTime?
+}
+
+model Village {
+  id        String   @id @default(cuid())
+  phcId     String
+  phc       PHC      @relation(fields: [phcId], references: [id])
+  name      String
+  code      String?
+  couples   Couple[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([phcId, name])
+  @@index([name])
+}
+
+model Couple {
+  id                    String                  @id @default(cuid())
+  coupleId              String                  @unique
+  status                CoupleStatus            @default(REGISTERED)
+  phcId                 String
+  phc                   PHC                     @relation(fields: [phcId], references: [id])
+  villageId             String
+  village               Village                 @relation(fields: [villageId], references: [id])
+  registration          CoupleRegistration?
+  partners              PartnerProfile[]
+  assignments           CoupleAssignment[]
+  femaleHistory         FemaleMedicalHistory?
+  maleHistory           MaleMedicalHistory?
+  menstrualHistory      MenstrualHistory?
+  obstetricHistories    ObstetricHistory[]
+  sexualHistory         SexualHistory?
+  lifestyleHistories    LifestyleHistory[]
+  examinations          ClinicalExamination[]
+  preliminaryAssessment PreliminaryAssessment?
+  classification        ClinicalClassification?
+  managementPlan        ManagementPlanItem[]
+  caseSummary           CaseSummary?
+  versions              CaseSheetVersion[]
+  investigations        Investigation[]
+  counsellingSessions   CounsellingSession[]
+  referrals             Referral[]
+  reports               MedicalReport[]
+  followUps             FollowUp[]
+  followUpVisits        FollowUpVisit[]
+  appointments          Appointment[]
+  consentRecords        ConsentRecord[]
+  auditLogs             AuditLog[]
+  treatmentRecords      TreatmentRecord[]
+  pregnancyOutcomes     PregnancyOutcome[]
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+  archivedAt            DateTime?
+
+  @@index([phcId, status])
+  @@index([villageId, status])
+  @@index([createdAt])
+}
+
+model PartnerProfile {
+  id               String   @id @default(cuid())
+  coupleId         String
+  couple           Couple   @relation(fields: [coupleId], references: [id])
+  personId         String
+  person           Person   @relation(fields: [personId], references: [id])
+  sex              Sex
+  isPrimaryContact Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([coupleId, sex])
+  @@unique([coupleId, personId])
+  @@index([personId])
+}
+
+model CoupleRegistration {
+  id                            String             @id @default(cuid())
+  coupleId                      String             @unique
+  couple                        Couple             @relation(fields: [coupleId], references: [id])
+  registrationDate              DateTime
+  address                       String
+  contactNumber                 String
+  socioeconomicStatus           String?
+  dateOfMarriage                DateTime?
+  durationOfMarriageMonths      Int?
+  durationOfCohabitationMonths  Int?
+  cohabitationStartDate         DateTime?
+  consanguineousMarriage        YesNoUnknown       @default(NOT_ASKED)
+  referredBy                    String?
+  previousFacilityConsulted     String?
+  presentingPrimaryReason       String?
+  unableToConceive              YesNoUnknown       @default(NOT_ASKED)
+  recurrentPregnancyLoss        YesNoUnknown       @default(NOT_ASKED)
+  irregularMenstruation         YesNoUnknown       @default(NOT_ASKED)
+  previousInfertilityTreatment  YesNoUnknown       @default(NOT_ASKED)
+  otherReason                   String?
+  infertilityType               InfertilityType    @default(UNKNOWN)
+  infertilityDuration           String?
+  regularUnprotectedIntercourse YesNoUnknown       @default(NOT_ASKED)
+  intercourseFrequency          String?
+  timedAroundFertileWindow      TimedFertileWindow @default(NOT_ASKED)
+  previousFertilityConsultation String?
+  previousInvestigations        String?
+  previousTreatment             String?
+  previousInfertilityDiagnosis  String?
+  duplicateReason               String?
+  historyStatus                 SectionStatus      @default(NOT_STARTED)
+  femaleName                    String
+  femaleAge                     Int
+  maleName                      String
+  maleAge                       Int
+  femaleOccupation              String?
+  maleOccupation                String?
+  createdAt                     DateTime           @default(now())
+  updatedAt                     DateTime           @updatedAt
+
+  @@index([registrationDate])
+  @@index([contactNumber])
+  @@index([femaleName, femaleAge])
+  @@index([maleName, maleAge])
+}
+
+model DoctorProfile {
+  id             String             @id @default(cuid())
+  userId         String             @unique
+  user           User               @relation(fields: [userId], references: [id])
+  designation    String?
+  phcAssignments DoctorAssignment[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+model CounsellorProfile {
+  id                String                    @id @default(cuid())
+  counsellorId      String                    @unique
+  userId            String                    @unique
+  user              User                      @relation(fields: [userId], references: [id])
+  designation       String?
+  teamMembers       CounsellingTeamMember[]
+  phcAssignments    CounsellorAssignment[]
+  assignments       CoupleAssignment[]
+  assignmentHistory CoupleAssignmentHistory[]
+  sessions          CounsellingSession[]
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
+}
+
+model CounsellingTeam {
+  id        String                  @id @default(cuid())
+  name      String                  @unique
+  active    Boolean                 @default(true)
+  members   CounsellingTeamMember[]
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+}
+
+model CounsellingTeamMember {
+  id           String            @id @default(cuid())
+  teamId       String
+  team         CounsellingTeam   @relation(fields: [teamId], references: [id])
+  counsellorId String
+  counsellor   CounsellorProfile @relation(fields: [counsellorId], references: [id])
+  createdAt    DateTime          @default(now())
+
+  @@unique([teamId, counsellorId])
+}
+
+model DoctorAssignment {
+  id        String        @id @default(cuid())
+  doctorId  String
+  doctor    DoctorProfile @relation(fields: [doctorId], references: [id])
+  phcId     String
+  phc       PHC           @relation(fields: [phcId], references: [id])
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+
+  @@unique([doctorId, phcId])
+  @@index([phcId, active])
+}
+
+model CounsellorAssignment {
+  id           String            @id @default(cuid())
+  counsellorId String
+  counsellor   CounsellorProfile @relation(fields: [counsellorId], references: [id])
+  phcId        String
+  phc          PHC               @relation(fields: [phcId], references: [id])
+  active       Boolean           @default(true)
+  assignedAt   DateTime          @default(now())
+
+  @@unique([counsellorId, phcId])
+  @@index([phcId, active])
+}
+
+model CoupleAssignment {
+  id           String                    @id @default(cuid())
+  coupleId     String
+  couple       Couple                    @relation(fields: [coupleId], references: [id])
+  counsellorId String
+  counsellor   CounsellorProfile         @relation(fields: [counsellorId], references: [id])
+  assignedAt   DateTime                  @default(now())
+  reassignedAt DateTime?
+  active       Boolean                   @default(true)
+  history      CoupleAssignmentHistory[]
+
+  @@index([counsellorId, active])
+  @@index([coupleId, active])
+}
+
+model CoupleAssignmentHistory {
+  id                   String            @id @default(cuid())
+  coupleId             String
+  assignmentId         String
+  assignment           CoupleAssignment  @relation(fields: [assignmentId], references: [id])
+  counsellorId         String
+  counsellor           CounsellorProfile @relation(fields: [counsellorId], references: [id])
+  previousCounsellorId String?
+  action               String
+  reason               String?
+  changedByUserId      String
+  changedAt            DateTime          @default(now())
+
+  @@index([coupleId, changedAt])
+  @@index([counsellorId, changedAt])
+}
+
+model FemaleMedicalHistory {
+  id                       String        @id @default(cuid())
+  coupleId                 String        @unique
+  couple                   Couple        @relation(fields: [coupleId], references: [id])
+  ageAtMenarche            Int?
+  cycleRegularity          String?
+  cycleIntervalDays        Int?
+  bleedingDurationDays     Int?
+  menstrualFlow            String?
+  dysmenorrhoea            YesNoUnknown  @default(NOT_ASKED)
+  intermenstrualBleeding   YesNoUnknown  @default(NOT_ASKED)
+  amenorrhoea              YesNoUnknown  @default(NOT_ASKED)
+  lastMenstrualPeriod      DateTime?
+  pcosFeatures             YesNoUnknown  @default(NOT_ASKED)
+  hirsutismOrAcne          YesNoUnknown  @default(NOT_ASKED)
+  galactorrhoea            YesNoUnknown  @default(NOT_ASKED)
+  hotFlushes               YesNoUnknown  @default(NOT_ASKED)
+  thyroidDisorder          YesNoUnknown  @default(NOT_ASKED)
+  previousPid              YesNoUnknown  @default(NOT_ASKED)
+  tuberculosisHistory      YesNoUnknown  @default(NOT_ASKED)
+  endometriosis            YesNoUnknown  @default(NOT_ASKED)
+  pelvicPain               YesNoUnknown  @default(NOT_ASKED)
+  stiHistory               YesNoUnknown  @default(NOT_ASKED)
+  abdominalPelvicSurgery   YesNoUnknown  @default(NOT_ASKED)
+  chemotherapyRadiotherapy YesNoUnknown  @default(NOT_ASKED)
+  ectopicPregnancy         YesNoUnknown  @default(NOT_ASKED)
+  miscarriage              YesNoUnknown  @default(NOT_ASKED)
+  mtp                      YesNoUnknown  @default(NOT_ASKED)
+  stillbirth               YesNoUnknown  @default(NOT_ASKED)
+  caesareanSection         YesNoUnknown  @default(NOT_ASKED)
+  uterineOvarianSurgery    YesNoUnknown  @default(NOT_ASKED)
+  pregnancyComplications   String?
+  otherRelevantHistory     String?
+  status                   SectionStatus @default(NOT_STARTED)
+  version                  Int           @default(1)
+  createdAt                DateTime      @default(now())
+  updatedAt                DateTime      @updatedAt
+}
+
+model MenstrualHistory {
+  id                     String        @id @default(cuid())
+  coupleId               String        @unique
+  couple                 Couple        @relation(fields: [coupleId], references: [id])
+  cycleRegularity        String?
+  cycleIntervalDays      Int?
+  bleedingDurationDays   Int?
+  menstrualFlow          String?
+  dysmenorrhoea          YesNoUnknown  @default(NOT_ASKED)
+  intermenstrualBleeding YesNoUnknown  @default(NOT_ASKED)
+  amenorrhoea            YesNoUnknown  @default(NOT_ASKED)
+  lastMenstrualPeriod    DateTime?
+  status                 SectionStatus @default(NOT_STARTED)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+}
+
+model ObstetricHistory {
+  id                String   @id @default(cuid())
+  coupleId          String
+  couple            Couple   @relation(fields: [coupleId], references: [id])
+  recordLabel       String
+  position          Int      @default(0)
+  year              Int?
+  outcome           String?
+  modeOfDelivery    String?
+  additionalDetails String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([coupleId])
+}
+
+model MaleMedicalHistory {
+  id                             String        @id @default(cuid())
+  coupleId                       String        @unique
+  couple                         Couple        @relation(fields: [coupleId], references: [id])
+  previousPaternity              YesNoUnknown  @default(NOT_ASKED)
+  undescendedTestis              YesNoUnknown  @default(NOT_ASKED)
+  mumpsOrchitis                  YesNoUnknown  @default(NOT_ASKED)
+  testicularInjurySurgery        YesNoUnknown  @default(NOT_ASKED)
+  genitalInfectionSti            YesNoUnknown  @default(NOT_ASKED)
+  varicoceleDiagnosed            YesNoUnknown  @default(NOT_ASKED)
+  erectileDysfunction            YesNoUnknown  @default(NOT_ASKED)
+  ejaculatoryProblems            YesNoUnknown  @default(NOT_ASKED)
+  reducedLibido                  YesNoUnknown  @default(NOT_ASKED)
+  genitalUrinarySurgery          YesNoUnknown  @default(NOT_ASKED)
+  diabetesMellitus               YesNoUnknown  @default(NOT_ASKED)
+  hypertension                   YesNoUnknown  @default(NOT_ASKED)
+  tuberculosis                   YesNoUnknown  @default(NOT_ASKED)
+  chemotherapyRadiotherapy       YesNoUnknown  @default(NOT_ASKED)
+  testosteroneAnabolicSteroidUse YesNoUnknown  @default(NOT_ASKED)
+  regularMedication              String?
+  occupationalHeatExposure       YesNoUnknown  @default(NOT_ASKED)
+  pubertalHistory                String?
+  herniaRepair                   YesNoUnknown  @default(NOT_ASKED)
+  feverPastThreeMonths           YesNoUnknown  @default(NOT_ASKED)
+  recreationalDrugs              YesNoUnknown  @default(NOT_ASKED)
+  otherRelevantHistory           String?
+  status                         SectionStatus @default(NOT_STARTED)
+  version                        Int           @default(1)
+  createdAt                      DateTime      @default(now())
+  updatedAt                      DateTime      @updatedAt
+}
+
+model LifestyleHistory {
+  id                            String        @id @default(cuid())
+  coupleId                      String
+  couple                        Couple        @relation(fields: [coupleId], references: [id])
+  partnerSex                    Sex
+  smokingTobacco                YesNoUnknown  @default(NOT_ASKED)
+  alcohol                       YesNoUnknown  @default(NOT_ASKED)
+  obesityStatus                 String?
+  physicalInactivity            YesNoUnknown  @default(NOT_ASKED)
+  occupationalChemicalExposure  YesNoUnknown  @default(NOT_ASKED)
+  chronicStressSleepDisturbance YesNoUnknown  @default(NOT_ASKED)
+  familyInfertility             YesNoUnknown  @default(NOT_ASKED)
+  familyPrematureMenopause      YesNoUnknown  @default(NOT_ASKED)
+  geneticCongenitalDisorders    YesNoUnknown  @default(NOT_ASKED)
+  psychosocialHistory           String?
+  emotionalConcerns             String?
+  socialConcerns                String?
+  culturalConcerns              String?
+  financialConcerns             String?
+  status                        SectionStatus @default(NOT_STARTED)
+  createdAt                     DateTime      @default(now())
+  updatedAt                     DateTime      @updatedAt
+
+  @@unique([coupleId, partnerSex])
+  @@index([coupleId])
+}
+
+model SexualHistory {
+  id                                         String        @id @default(cuid())
+  coupleId                                   String        @unique
+  couple                                     Couple        @relation(fields: [coupleId], references: [id])
+  consentRecorded                            Boolean       @default(false)
+  encryptedPayload                           Json?
+  encryptedAtRest                            Boolean       @default(false)
+  status                                     SectionStatus @default(NOT_STARTED)
+  legacyIntercourseFrequency                 String?       @map("intercourseFrequency")
+  legacyPainDuringIntercourse                YesNoUnknown  @default(NOT_ASKED) @map("painDuringIntercourse")
+  legacyErectileOrEjaculatoryDifficulties    YesNoUnknown  @default(NOT_ASKED) @map("erectileOrEjaculatoryDifficulties")
+  legacyVaginalDryness                       YesNoUnknown  @default(NOT_ASKED) @map("vaginalDryness")
+  legacySexualDysfunctionAffectingConception YesNoUnknown  @default(NOT_ASKED) @map("sexualDysfunctionAffectingConception")
+  legacyPastContraceptiveUse                 String?       @map("pastContraceptiveUse")
+  legacyTraumaOrSafetyConcern                String?       @map("traumaOrSafetyConcern")
+  legacyFemalePrivateNotes                   String?       @map("femalePrivateNotes")
+  legacyMalePrivateNotes                     String?       @map("malePrivateNotes")
+  createdAt                                  DateTime      @default(now())
+  updatedAt                                  DateTime      @updatedAt
+}
+
+model ClinicalExamination {
+  id                             String        @id @default(cuid())
+  coupleId                       String
+  couple                         Couple        @relation(fields: [coupleId], references: [id])
+  partnerSex                     Sex
+  heightCm                       Float?
+  weightKg                       Float?
+  bmi                            Float?
+  waistCircumferenceCm           Float?
+  bloodPressure                  String?
+  pulseBpm                       Int?
+  pallor                         YesNoUnknown  @default(NOT_ASKED)
+  thyroidEnlargement             YesNoUnknown  @default(NOT_ASKED)
+  signsOfAndrogenExcess          YesNoUnknown  @default(NOT_ASKED)
+  secondarySexualCharacteristics String?
+  testicularSize                 String?
+  testicularConsistency          String?
+  testicularPosition             String?
+  varicocele                     YesNoUnknown  @default(NOT_ASKED)
+  epididymis                     String?
+  bothVasaDeferentiaPresent      YesNoUnknown  @default(NOT_ASKED)
+  otherGenitalFindings           String?
+  otherSignificantFindings       String?
+  status                         SectionStatus @default(NOT_STARTED)
+  version                        Int           @default(1)
+  createdAt                      DateTime      @default(now())
+  updatedAt                      DateTime      @updatedAt
+
+  @@unique([coupleId, partnerSex])
+  @@index([coupleId])
+}
+
+model PreliminaryAssessment {
+  id                     String           @id @default(cuid())
+  coupleId               String           @unique
+  couple                 Couple           @relation(fields: [coupleId], references: [id])
+  ovulatoryDysfunction   AssessmentStatus @default(NOT_ASSESSED)
+  pcos                   AssessmentStatus @default(NOT_ASSESSED)
+  tubalFactor            AssessmentStatus @default(NOT_ASSESSED)
+  uterineFactor          AssessmentStatus @default(NOT_ASSESSED)
+  endometriosis          AssessmentStatus @default(NOT_ASSESSED)
+  maleFactor             AssessmentStatus @default(NOT_ASSESSED)
+  sexualDysfunction      AssessmentStatus @default(NOT_ASSESSED)
+  endocrineDisorder      AssessmentStatus @default(NOT_ASSESSED)
+  unexplainedInfertility AssessmentStatus @default(NOT_ASSESSED)
+  combinedFactors        AssessmentStatus @default(NOT_ASSESSED)
+  findings               String?
+  createdAt              DateTime         @default(now())
+  updatedAt              DateTime         @updatedAt
+}
+
+enum ClinicalClassificationType {
+  PRIMARY
+  SECONDARY
+  FEMALE_FACTOR
+  MALE_FACTOR
+  COMBINED
+  UNEXPLAINED
+  RECURRENT_PREGNANCY_LOSS
+  INFERTILITY_WITH_SEXUAL_DYSFUNCTION
+}
+
+model ClinicalClassification {
+  id                  String                      @id @default(cuid())
+  coupleId            String                      @unique
+  couple              Couple                      @relation(fields: [coupleId], references: [id])
+  classification      ClinicalClassificationType?
+  confirmedByDoctorId String?
+  confirmedAt         DateTime?
+  createdAt           DateTime                    @default(now())
+  updatedAt           DateTime                    @updatedAt
+}
+
+model ManagementPlanItem {
+  id                        String       @id @default(cuid())
+  coupleId                  String
+  couple                    Couple       @relation(fields: [coupleId], references: [id])
+  code                      String
+  status                    PlanStatus   @default(PENDING)
+  notes                     String?
+  followUpDate              DateTime?
+  treatmentRequiredDecision YesNoUnknown @default(NOT_ASKED)
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
+
+  @@unique([coupleId, code])
+  @@index([coupleId, status])
+}
+
+model CaseSummary {
+  id                        String            @id @default(cuid())
+  coupleId                  String            @unique
+  couple                    Couple            @relation(fields: [coupleId], references: [id])
+  provisionalDiagnosis      String?
+  identifiedRiskFactors     String?
+  managementAdvised         String?
+  referralRecommendation    String?
+  referralPriority          ReferralPriority?
+  treatmentRequiredDecision YesNoUnknown      @default(NOT_ASKED)
+  nextFollowUpDate          DateTime?
+  medicalOfficerName        String?
+  signedByUserId            String?
+  signedAt                  DateTime?
+  createdAt                 DateTime          @default(now())
+  updatedAt                 DateTime          @updatedAt
+}
+
+model CaseSheetVersion {
+  id              String   @id @default(cuid())
+  coupleId        String
+  couple          Couple   @relation(fields: [coupleId], references: [id])
+  versionNumber   Int
+  section         String
+  snapshot        Json
+  changedByUserId String
+  changedAt       DateTime @default(now())
+  changeSummary   String?
+  signedLocked    Boolean  @default(false)
+
+  @@unique([coupleId, section, versionNumber])
+  @@index([coupleId, changedAt])
+}
+
+model InvestigationCatalogue {
+  id                   String          @id @default(cuid())
+  code                 String          @unique
+  nameEnglish          String
+  nameTelugu           String
+  partnerSex           Sex
+  active               Boolean         @default(true)
+  staffNoteEnglish     String?
+  staffNoteTelugu      String?
+  investigationRecords Investigation[]
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+}
+
+model Investigation {
+  id           String                  @id @default(cuid())
+  coupleId     String
+  couple       Couple                  @relation(fields: [coupleId], references: [id])
+  catalogueId  String?
+  catalogue    InvestigationCatalogue? @relation(fields: [catalogueId], references: [id])
+  partnerSex   Sex
+  testName     String
+  indicated    Boolean                 @default(true)
+  testDate     DateTime?
+  indication   String?
+  status       InvestigationStatus     @default(ADVISED)
+  doctorReview String?
+  notes        String?
+  reportId     String?
+  report       MedicalReport?          @relation(fields: [reportId], references: [id])
+  result       InvestigationResult?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  @@index([coupleId, status])
+  @@index([catalogueId, status])
+  @@index([testDate])
+}
+
+model InvestigationResult {
+  id                             String        @id @default(cuid())
+  investigationId                String        @unique
+  investigation                  Investigation @relation(fields: [investigationId], references: [id])
+  result                         String?
+  units                          String?
+  referenceInformation           String?
+  volumeMl                       Float?
+  ph                             Float?
+  spermConcentrationMillionPerMl Float?
+  totalSpermMillion              Float?
+  motilityPercent                Float?
+  morphologyPercent              Float?
+  vitalityPercent                Float?
+  laboratoryName                 String?
+  laboratoryDetails              String?
+  reviewedByUserId               String?
+  reviewedAt                     DateTime?
+  createdAt                      DateTime      @default(now())
+  updatedAt                      DateTime      @updatedAt
+}
+
+model CounsellingSession {
+  id                         String            @id @default(cuid())
+  sessionId                  String            @unique
+  coupleId                   String
+  couple                     Couple            @relation(fields: [coupleId], references: [id])
+  counsellorId               String
+  counsellor                 CounsellorProfile @relation(fields: [counsellorId], references: [id])
+  sessionDate                DateTime
+  category                   SessionCategory
+  mode                       SessionMode
+  participants               String?
+  consentRecordedBeforeStart Boolean           @default(false)
+  topics                     Json?
+  topicsFreeText             String?
+  assessmentNotes            String?
+  counsellingProvided        String?
+  recommendations            String?
+  summaryForCouple           String?
+  referralRequired           YesNoUnknown      @default(NOT_ASKED)
+  followUpRequired           YesNoUnknown      @default(NOT_ASKED)
+  nextAppointmentDate        DateTime?
+  status                     SessionStatus     @default(SCHEDULED)
+  createdAt                  DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
+
+  @@index([coupleId, sessionDate])
+  @@index([counsellorId, sessionDate])
+  @@index([status])
+}
+
+model Referral {
+  id                     String                  @id @default(cuid())
+  referralId             String                  @unique
+  coupleId               String
+  couple                 Couple                  @relation(fields: [coupleId], references: [id])
+  referralDate           DateTime
+  referredByUserId       String
+  referredTo             String?
+  specialistType         SpecialistType
+  hospitalInstitution    String
+  reason                 String
+  priority               ReferralPriority
+  investigationsAttached Json?
+  appointmentDate        DateTime?
+  status                 ReferralStatus          @default(CREATED)
+  outcome                String?
+  followUpNotes          String?
+  statusHistory          ReferralStatusHistory[]
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+
+  @@index([coupleId, status])
+  @@index([referralDate])
+  @@index([priority])
+}
+
+model ReferralStatusHistory {
+  id              String         @id @default(cuid())
+  referralId      String
+  referral        Referral       @relation(fields: [referralId], references: [id])
+  status          ReferralStatus
+  changedByUserId String
+  changedAt       DateTime       @default(now())
+  note            String?
+
+  @@index([referralId, changedAt])
+}
+
+model MedicalReport {
+  id               String          @id @default(cuid())
+  coupleId         String
+  couple           Couple          @relation(fields: [coupleId], references: [id])
+  storageKey       String
+  documentName     String          @default("Medical report")
+  category         ReportCategory  @default(OTHER)
+  description      String?
+  partnerSex       Sex?
+  originalFileName String
+  mimeType         String
+  fileSizeBytes    Int
+  status           DocumentStatus  @default(UPLOADED)
+  uploadedByUserId String
+  uploadedAt       DateTime        @default(now())
+  reviews          ReportReview[]
+  investigations   Investigation[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  archivedAt       DateTime?
+
+  @@index([coupleId, status])
+  @@index([uploadedByUserId])
+}
+
+model ReportReview {
+  id                   String         @id @default(cuid())
+  reportId             String
+  report               MedicalReport  @relation(fields: [reportId], references: [id])
+  reviewerUserId       String
+  reviewStatus         DocumentStatus
+  reviewNotes          String?
+  releasedAt           DateTime?
+  releasedToPartnerSex Sex?
+  createdAt            DateTime       @default(now())
+
+  @@index([reportId, createdAt])
+}
+
+model Appointment {
+  id              String   @id @default(cuid())
+  coupleId        String
+  couple          Couple   @relation(fields: [coupleId], references: [id])
+  appointmentDate DateTime
+  status          String
+  purpose         String?
+  location        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([coupleId, appointmentDate])
+  @@index([appointmentDate, status])
+}
+
+model FollowUp {
+  id          String    @id @default(cuid())
+  coupleId    String
+  couple      Couple    @relation(fields: [coupleId], references: [id])
+  dueDate     DateTime
+  completedAt DateTime?
+  status      String
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([coupleId, dueDate])
+  @@index([dueDate, status])
+}
+
+model FollowUpVisit {
+  id                      String                @id @default(cuid())
+  coupleId                String
+  couple                  Couple                @relation(fields: [coupleId], references: [id])
+  visitDate               DateTime
+  coupleAttended          YesNoUnknown          @default(NOT_ASKED)
+  investigationsCompleted YesNoUnknown          @default(NOT_ASKED)
+  specialistConsultation  YesNoUnknown          @default(NOT_ASKED)
+  treatmentInitiated      YesNoUnknown          @default(NOT_ASKED)
+  treatmentInitiationDate DateTime?
+  treatmentTypeText       String?
+  treatmentFacility       String?
+  pregnancyAchieved       YesNoUnknown          @default(NOT_ASKED)
+  pregnancyAchievedDate   DateTime?
+  pregnancyConfirmation   String?
+  pregnancyOutcome        PregnancyOutcomeType?
+  furtherReferralRequired YesNoUnknown          @default(NOT_ASKED)
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+
+  @@index([coupleId, visitDate])
+}
+
+model TreatmentRecord {
+  id                String   @id @default(cuid())
+  coupleId          String
+  couple            Couple   @relation(fields: [coupleId], references: [id])
+  initiatedDate     DateTime
+  treatmentTypeText String
+  facility          String?
+  initiatedByUserId String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([coupleId, initiatedDate])
+}
+
+model PregnancyOutcome {
+  id                 String               @id @default(cuid())
+  coupleId           String
+  couple             Couple               @relation(fields: [coupleId], references: [id])
+  outcome            PregnancyOutcomeType
+  outcomeDate        DateTime?
+  achievedDate       DateTime?
+  confirmationMethod String?
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([coupleId, outcomeDate])
+}
+
+model ConsentRecord {
+  id            String    @id @default(cuid())
+  coupleId      String
+  couple        Couple    @relation(fields: [coupleId], references: [id])
+  personId      String?
+  purpose       String
+  policyVersion String
+  language      String
+  givenByUserId String
+  givenAt       DateTime  @default(now())
+  withdrawnAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([coupleId, purpose])
+  @@index([givenByUserId, givenAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actor       User?    @relation("AuditActor", fields: [actorUserId], references: [id])
+  coupleId    String?
+  couple      Couple?  @relation(fields: [coupleId], references: [id])
+  action      String
+  entityType  String
+  entityId    String?
+  metadata    Json?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([actorUserId, createdAt])
+  @@index([coupleId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model VisitorAnalytics {
+  id                 String   @id @default(cuid())
+  day                DateTime
+  pagePathHash       String
+  visitCount         Int      @default(1)
+  uniqueVisitorCount Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([day, pagePathHash])
+  @@index([day])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  titleCode String
+  bodyCode  String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([createdAt])
+}
+
+model Announcement {
+  id               String    @id @default(cuid())
+  titleEnglish     String
+  titleTelugu      String
+  bodyEnglish      String
+  bodyTelugu       String
+  published        Boolean   @default(false)
+  approvedByUserId String?
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([published, publishedAt])
+}
+
+model ProgrammeKPISnapshot {
+  id           String    @id @default(cuid())
+  periodType   String
+  periodStart  DateTime
+  periodEnd    DateTime
+  kpiCode      String
+  numerator    Int?
+  denominator  Int?
+  valuePercent Float?
+  provisional  Boolean   @default(true)
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@unique([periodType, periodStart, kpiCode])
+  @@index([periodStart, periodEnd])
+}

@@ -1,0 +1,13 @@
+node_modules/
+.pnpm-store/
+dist/
+.next/
+.expo/
+coverage/
+.env
+.env.*
+!.env.example
+**/private-documents/
+*.log
+.DS_Store
+*.tsbuildinfo
