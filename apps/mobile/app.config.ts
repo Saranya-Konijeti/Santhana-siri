@@ -6,7 +6,7 @@ loadEnv({ path: resolve(process.cwd(), '../../.env') });
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: config.name ?? 'Santhana Lakshmi',
+  name: config.name ?? 'Santhana Siri',
   slug: config.slug ?? 'santhana-lakshmi-mobile',
   version: config.version ?? '1.0.0',
   extra: {

@@ -4,7 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageProvider";
 
 export const metadata: Metadata = {
-  title: "Santhana Lakshmi",
+  title: "Santhana Siri",
   description: "Digital Counselling and Couple Care Management",
 };
 

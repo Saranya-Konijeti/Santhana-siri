@@ -93,7 +93,7 @@ export default function CoupleRegistrationPage() {
     choosePhc: "Choose PHC / UPHC",
     chooseVillage: "Choose village",
     accountSlip: "One-time account credential slip",
-    coupleId: "Santhana Lakshmi Couple ID",
+    coupleId: "Santhana Siri Couple ID",
     username: "Username",
     password: "Temporary password",
     femalePersonId: "Female partner person ID",
@@ -298,7 +298,7 @@ export default function CoupleRegistrationPage() {
 
           {credentials ? (
             <Card className="credential-slip max-w-3xl border-[#183b56] p-6 sm:p-8">
-              <p className="text-sm font-bold uppercase tracking-wide text-[#176e68]">Santhana Lakshmi</p>
+              <p className="text-sm font-bold uppercase tracking-wide text-[#176e68]">Santhana Siri</p>
               <h2 className="mt-2 text-2xl font-bold text-[#183b56]">{text.accountSlip}</h2>
               <p className="mt-4 text-sm font-semibold">{text.coupleId}: <code>{credentials.coupleId}</code></p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">

@@ -25,7 +25,7 @@ The authorization-matrix test discovers all controller routes, requires each rou
 |---|---|---|
 | High | Production dependency audit found 10 high and 6 moderate advisories. | Added targeted pnpm overrides and pinned `uuid` to 11.1.1 to keep Jest/ExcelJS CommonJS compatibility. `pnpm audit --prod` now reports no known vulnerabilities. |
 | Medium | The doctor dashboard chart tooltip could extend beyond a 1440px viewport. | Fixed tooltip positioning and verified responsive E2E checks at 360, 768, and 1440px. |
-| Low | API E2E expected the obsolete root greeting. | Updated the assertion to `Santhana Lakshmi API`; API E2E passes. |
+| Low | API E2E expected the obsolete root greeting. | Updated the assertion to `Santhana Siri API`; API E2E passes. |
 | Low | The production per-IP rate limit of 100 requests/minute stopped the full browser suite during rapid test execution. | Kept the production default; added validated `API_RATE_LIMIT_MAX_REQUESTS` configuration and set 1000 only for the Playwright-started API. |
 | Medium (remaining) | Role and record-scope rules are tested at the route-metadata and service layers, but not as a complete route × role × record-scope HTTP matrix. | Recorded as a remaining test-coverage limitation in `docs/PROGRESS.md`. |
 

@@ -74,14 +74,14 @@ export default function AppShellPage() {
   return (
     <div className="min-h-screen bg-[#f7fafc]">
       <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-200 bg-[#183b56] p-5 text-white lg:block">
-        <Link href="/" className="flex items-center gap-3 font-bold"><span className="grid size-9 place-items-center rounded-full bg-white/10">SL</span>Santhana Lakshmi</Link>
+        <Link href="/" className="flex items-center gap-3 font-bold"><span className="grid size-9 place-items-center rounded-full bg-white/10">SL</span>Santhana Siri</Link>
         <nav className="mt-10 space-y-1" aria-label="Application navigation">
           {navigation.map((item) => <Link href={item.href} key={item.href} aria-current={item.href === "/app" ? "page" : undefined} className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm ${item.href === "/app" ? "bg-white/12 text-white" : "text-white/75 hover:bg-white/10"}`}>{item.label}</Link>)}
         </nav>
       </aside>
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-3"><div><p className="text-xs text-slate-500">Santhana Lakshmi</p><p className="font-semibold text-[#183b56]">{language === "en" ? "Overview" : "సారాంశం"}</p></div></div>
+          <div className="flex items-center gap-3"><div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#183b56]">{language === "en" ? "Overview" : "సారాంశం"}</p></div></div>
           <div className="flex items-center gap-2">
             <LanguageSwitch />
             <button type="button" onClick={() => setMenuOpen((value) => !value)} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3" aria-expanded={menuOpen}><span className="hidden text-sm sm:inline">{principal?.username ?? "Profile"}</span></button>

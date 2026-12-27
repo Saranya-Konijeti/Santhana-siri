@@ -2,7 +2,7 @@ Act as a senior full-stack software architect, UI/UX designer, backend developer
 
 Your task is to independently design and develop a complete, production-oriented healthcare programme management system called:
 
-**Santhana Lakshmi – Digital Counselling & Couple Care Management System**
+**Santhana Siri – Digital Counselling & Couple Care Management System**
 
 You must develop BOTH:
 
@@ -13,8 +13,8 @@ This is a real-world healthcare programme management application, not a simple C
 
 Read the two reference documents provided in the project context:
 
-- District programme implementation document for Santhana Lakshmi.
-- Santhana Lakshmi Infertility History Taking & Case Sheet PDF.
+- District programme implementation document for Santhana Siri.
+- Santhana Siri Infertility History Taking & Case Sheet PDF.
 
 Treat these documents as the primary functional requirements. Extract and implement their relevant information accurately.
 
@@ -93,7 +93,7 @@ Administrator can:
 ### Couple management
 
 - View district-wide couple statistics.
-- Search using Santhana Lakshmi ID.
+- Search using Santhana Siri ID.
 - Filter registrations.
 - View authorised programme-level case status.
 - Export permitted reports.

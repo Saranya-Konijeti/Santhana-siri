@@ -83,7 +83,7 @@ type LandingCopy = {
 
 const copy: Record<"en" | "te", LandingCopy> = {
   en: {
-    brand: "Santhana Lakshmi",
+    brand: "Santhana Siri",
     brandSubtitle: "Couple Care Platform",
     login: "Login",
     navAriaLabel: "Main navigation",
@@ -105,7 +105,7 @@ const copy: Record<"en" | "te", LandingCopy> = {
       "PHC-to-specialist flow",
       "Both partners included",
     ],
-    showcaseTitle: "Santhana Lakshmi",
+    showcaseTitle: "Santhana Siri",
     showcaseSubtitle: "Digital Counselling & Couple Care",
     floatTopTitle: "Respectful Guidance",
     floatTopText: "Dignity & empathy first",

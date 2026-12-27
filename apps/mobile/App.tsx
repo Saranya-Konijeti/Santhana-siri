@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 export default function App() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Santhana Lakshmi</Text>
+      <Text style={styles.title}>Santhana Siri</Text>
       <Text style={styles.subtitle}>
         Digital Counselling and Couple Care Management
       </Text>

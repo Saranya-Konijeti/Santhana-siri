@@ -98,7 +98,7 @@ export default function CounsellorManagementPage() {
     addMember: "Add team member",
     noTeams: "No team is assigned to your PHCs. Ask an administrator to configure the team first.",
     assignment: "Couple assignment",
-    coupleSearch: "Search by Santhana Lakshmi ID",
+    coupleSearch: "Search by Santhana Siri ID",
     findCouple: "Search",
     noCouples: "No in-scope couple matched that ID.",
     statusLabel: "Programme status",

@@ -29,7 +29,7 @@
  A. Couple registration details
   Particulars                       Details                                       Particulars                         Details
 
-  Santhana Lakshmi ID                                                             Date of registration
+  Santhana Siri ID                                                                Date of registration
 
   PHC / UPHC                                                                      Village / Address
 

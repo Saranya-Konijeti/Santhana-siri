@@ -75,7 +75,7 @@ test("admin creates a PHC and doctor, doctor creates a counsellor, counsellor ch
   await page.getByRole("button", { name: "Add team member" }).click();
   await expect(page.getByRole("status")).toContainText("Team member added.");
 
-  await page.getByLabel("Search by Santhana Lakshmi ID").fill("SL-WG-2026");
+  await page.getByLabel("Search by Santhana Siri ID").fill("SL-WG-2026");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("button", { name: /SL-WG-2026/ }).first().click();
   const assignmentSelect = page.locator("#couple-assignment-counsellor");

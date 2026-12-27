@@ -9,10 +9,10 @@ const languageStorageKey = 'santhana.mobile.language';
 
 const messages = {
   en: {
-    brand: 'Santhana Lakshmi',
+    brand: 'Santhana Siri',
     subtitle: 'Digital counselling and couple care',
     language: 'తెలుగు',
-    loginTitle: 'Sign in to your Santhana Lakshmi account',
+    loginTitle: 'Sign in to your Santhana Siri account',
     loginHelp: 'Use the programme username and password given to you.',
     username: 'Username',
     password: 'Password',

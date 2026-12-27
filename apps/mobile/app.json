@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Santhana Lakshmi",
+    "name": "Santhana Siri",
     "slug": "santhana-lakshmi-mobile",
     "version": "1.0.0",
     "scheme": "santhanalakshmi",
@@ -34,7 +34,7 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Allow Santhana Lakshmi to take a photo of a medical document for secure upload.",
+          "cameraPermission": "Allow Santhana Siri to take a photo of a medical document for secure upload.",
           "microphonePermission": false
         }
       ],

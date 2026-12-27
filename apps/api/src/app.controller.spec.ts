@@ -16,7 +16,7 @@ describe('AppController', () => {
 
   describe('root', () => {
     it('should return the foundation status', () => {
-      expect(appController.getHello()).toBe('Santhana Lakshmi API');
+      expect(appController.getHello()).toBe('Santhana Siri API');
     });
   });
 });

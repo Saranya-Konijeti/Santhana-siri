@@ -1,4 +1,4 @@
-# Santhana Lakshmi
+# Santhana Siri
 
 Digital Counselling and Couple Care Management System for the West Godavari district programme. This pnpm monorepo contains a Next.js website, an Expo application and one NestJS API backed by PostgreSQL/Prisma.
 

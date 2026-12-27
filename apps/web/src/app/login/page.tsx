@@ -74,7 +74,7 @@ type LoginCopy = {
 
 const copyByLanguage: Record<"en" | "te", LoginCopy> = {
   en: {
-    brand: "Santhana Lakshmi",
+    brand: "Santhana Siri",
     brandTagline: "Digital Counselling & Couple Care",
     eyebrow: "West Godavari district programme",
     heroTitle: "Private, respectful care for every step.",
@@ -121,7 +121,7 @@ const copyByLanguage: Record<"en" | "te", LoginCopy> = {
     securityTitle: "Your privacy is protected",
     securityText:
       "Sign-in uses encrypted httpOnly sessions and strict role-based permissions. Never share your password with anyone.",
-    footerNote: "© 2026 Santhana Lakshmi · West Godavari district programme",
+    footerNote: "© 2026 Santhana Siri · West Godavari district programme",
   },
   te: {
     brand: "సంతాన లక్ష్మి",

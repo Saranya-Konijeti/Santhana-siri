@@ -92,7 +92,7 @@ export function ManagementLayout({
       <aside className="bg-[#183b56] p-4 text-white lg:min-h-screen lg:p-5">
         <Link href="/app" className="flex min-h-11 items-center gap-3 font-bold">
           <span className="grid size-9 place-items-center rounded-full bg-white/10">SL</span>
-          Santhana Lakshmi
+          Santhana Siri
         </Link>
         {principal && (
           <nav className="mt-4 flex gap-2 overflow-x-auto lg:mt-10 lg:flex-col" aria-label="Application navigation">
@@ -117,7 +117,7 @@ export function ManagementLayout({
       <div className="min-w-0">
         <header className="flex min-h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div>
-            <p className="text-xs text-slate-500">Santhana Lakshmi</p>
+            <p className="text-xs text-slate-500">Santhana Siri</p>
             <p className="font-semibold text-[#183b56]">{pageTitle}</p>
           </div>
           <div className="flex items-center gap-2">

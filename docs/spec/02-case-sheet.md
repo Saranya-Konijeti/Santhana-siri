@@ -25,7 +25,7 @@ Create a detailed registration form.
 
 Fields:
 
-1. Santhana Lakshmi Couple ID – automatically generated.
+1. Santhana Siri Couple ID – automatically generated.
 2. Registration date.
 3. PHC/UPHC.
 4. Village.

@@ -27,7 +27,7 @@ Use a consistent design system.
 Create an attractive public homepage containing:
 
 1. Professional navigation bar.
-2. Santhana Lakshmi programme branding.
+2. Santhana Siri programme branding.
 3. Attractive hero section.
 4. Clear programme introduction.
 5. Our objectives.

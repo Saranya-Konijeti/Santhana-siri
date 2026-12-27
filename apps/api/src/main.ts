@@ -43,7 +43,7 @@ async function bootstrap() {
   });
 
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('Santhana Lakshmi API')
+    .setTitle('Santhana Siri API')
     .setDescription('Digital Counselling and Couple Care Management System API')
     .setVersion('1.0')
     .build();
