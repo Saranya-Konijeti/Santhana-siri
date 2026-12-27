@@ -100,7 +100,7 @@ export default function AdminDashboardScreen() {
               {cards.map(([label, value]) => (
                 <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                   <AppText size={14} color={colors.navy}>{label}</AppText>
-                  <AppText size={16} weight="bold" color={colors.teal}>
+                  <AppText size={16} weight="bold" color={colors.navy}>
                     {value === null ? t('notAvailable') : String(value)}
                   </AppText>
                 </View>
@@ -114,7 +114,7 @@ export default function AdminDashboardScreen() {
                   <AppText size={14} weight="semiBold" color={colors.navy}>
                     {t(kpiLabels[item.code])}
                   </AppText>
-                  <AppText size={14} color={colors.teal}>
+                  <AppText size={14} color={colors.navy}>
                     {formatKpi(item, t('notAvailable'))}
                     {item.provisional ? ` · ${t('provisional')}` : ''}
                   </AppText>
@@ -128,7 +128,7 @@ export default function AdminDashboardScreen() {
             ) : dashboard.registrationsByMonth.slice(-6).map((row) => (
               <View key={row.month} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                 <AppText size={14} color={colors.navy}>{row.month}</AppText>
-                <AppText size={14} weight="semiBold" color={colors.teal}>{row.count}</AppText>
+                <AppText size={14} weight="semiBold" color={colors.navy}>{row.count}</AppText>
               </View>
             ))}
           </Panel>
@@ -138,7 +138,7 @@ export default function AdminDashboardScreen() {
             ) : dashboard.phcBreakdown.map((row) => (
               <View key={row.phcId} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
                 <AppText size={14} color={colors.navy}>{row.label}</AppText>
-                <AppText size={14} weight="semiBold" color={colors.teal}>{row.count}</AppText>
+                <AppText size={14} weight="semiBold" color={colors.navy}>{row.count}</AppText>
               </View>
             ))}
           </Panel>

@@ -14,7 +14,7 @@ export default function DoctorTabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.teal,
+        tabBarActiveTintColor: colors.navy,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontFamily: fontFamily(language, 'medium'), fontSize: 11 },
         tabBarStyle: {

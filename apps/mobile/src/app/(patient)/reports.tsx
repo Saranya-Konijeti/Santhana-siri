@@ -91,7 +91,7 @@ function ReportsContent() {
                   disabled={busyId !== null}
                   onValueChange={(enabled) => void setSharing(report.id, enabled)}
                   value={report.partnerSharingEnabled}
-                  trackColor={{ false: colors.border, true: colors.teal }}
+                  trackColor={{ false: colors.border, true: colors.navy }}
                   thumbColor={colors.white}
                 />
               </View>

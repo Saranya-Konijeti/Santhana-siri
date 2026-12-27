@@ -17,7 +17,7 @@ export default function CounsellorTabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.teal,
+        tabBarActiveTintColor: colors.navy,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: {
           fontFamily: fontFamily(language, 'medium'),

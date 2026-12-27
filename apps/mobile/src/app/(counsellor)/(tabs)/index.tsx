@@ -63,7 +63,7 @@ export default function CounsellorDashboardScreen() {
       {error ? <InlineMessage>{error}</InlineMessage> : null}
       <Panel title={t('assignedCouples')}>
         <View style={{ gap: 4 }}>
-          <AppText size={32} weight="bold" color={colors.teal}>
+          <AppText size={32} weight="bold" color={colors.navy}>
             {loading ? '…' : couples.length}
           </AppText>
           <AppText size={14} color={colors.muted}>{t('assignedCouples')}</AppText>

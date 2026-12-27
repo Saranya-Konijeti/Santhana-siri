@@ -75,7 +75,7 @@ function RootNavigator({
   if (!ready) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator color={colors.teal} size="large" />
+        <ActivityIndicator color={colors.navy} size="large" />
         <AppText size={16} color={colors.navy}>సంతాన లక్ష్మి</AppText>
       </View>
     );

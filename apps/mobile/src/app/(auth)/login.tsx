@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   View,
@@ -24,6 +26,7 @@ export default function LoginScreen() {
   }>();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
 
@@ -63,6 +66,13 @@ export default function LoginScreen() {
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.brandRow}>
+          <Image
+            accessibilityLabel={t('brand')}
+            source={require('../../../assets/icon.png')}
+            style={styles.brandIcon}
+          />
+        </View>
         <PageHeader title={t('loginTitle')} subtitle={t('subtitle')} />
         {changedPassword ? (
           <InlineMessage tone="success">{t('passwordUpdated')}</InlineMessage>
@@ -80,14 +90,30 @@ export default function LoginScreen() {
             autoComplete="username"
             textContentType="username"
           />
-          <TextField
-            label={t('password')}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            textContentType="password"
-          />
+          <View style={styles.passwordGroup}>
+            <TextField
+              label={t('password')}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              autoComplete="current-password"
+              textContentType="password"
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? t('hidePassword') : t('showPassword')}
+              accessibilityState={{ selected: showPassword }}
+              onPress={() => setShowPassword((visible) => !visible)}
+              style={({ pressed }) => [
+                styles.passwordToggle,
+                pressed ? styles.passwordTogglePressed : null,
+              ]}
+            >
+              <AppText size={13} weight="semiBold" color={colors.navy}>
+                {showPassword ? t('hidePassword') : t('showPassword')}
+              </AppText>
+            </Pressable>
+          </View>
           <ActionButton
             label={busy ? t('signingIn') : t('signIn')}
             onPress={() => void submit()}
@@ -105,5 +131,16 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, gap: 18 },
+  brandRow: { flexDirection: 'row', alignItems: 'center' },
+  brandIcon: { width: 56, height: 56, borderRadius: 16 },
+  passwordGroup: { gap: 4 },
+  passwordToggle: {
+    alignSelf: 'flex-end',
+    minHeight: 40,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
+  passwordTogglePressed: { backgroundColor: colors.mint },
   note: { paddingHorizontal: 4 },
 });

@@ -93,7 +93,7 @@ export function ChoiceField({
               <AppText
                 size={14}
                 weight={selected ? 'semiBold' : 'regular'}
-                color={selected ? colors.teal : colors.navy}
+                color={colors.navy}
               >
                 {option.label}
               </AppText>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  choiceSelected: { backgroundColor: colors.mint, borderColor: colors.teal },
+  choiceSelected: { backgroundColor: colors.mint, borderColor: colors.navy },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   checkbox: {
     width: 24,
@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
     borderColor: colors.muted,
     borderRadius: 6,
   },
-  checkboxChecked: { backgroundColor: colors.teal, borderColor: colors.teal },
+  checkboxChecked: { backgroundColor: colors.navy, borderColor: colors.navy },
 });
