@@ -65,7 +65,7 @@ export default function DoctorDashboardScreen() {
       {error ? <InlineMessage>{error}</InlineMessage> : null}
       <Panel title={t('reviewQueue')}>
         <View style={{ gap: 4 }}>
-          <AppText size={32} weight="bold" color={colors.teal}>
+          <AppText size={32} weight="bold" color={colors.navy}>
             {loading ? '…' : queue.length}
           </AppText>
           <AppText size={14} color={colors.muted}>{t('reviewQueue')}</AppText>

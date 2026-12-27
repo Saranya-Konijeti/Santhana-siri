@@ -1,7 +1,11 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { PropsWithChildren } from 'react';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 
 export type Language = 'en' | 'te';
+
+const languageStorageKey = 'santhana.mobile.language';
 
 const messages = {
   en: {
@@ -596,15 +600,53 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 export function LanguageProvider({ children }: PropsWithChildren) {
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>('en');
+
+  useEffect(() => {
+    let active = true;
+    if (Platform.OS === 'web') return;
+    void SecureStore.getItemAsync(languageStorageKey)
+      .then((saved) => {
+        if (active && (saved === 'en' || saved === 'te')) {
+          setLanguageState(saved);
+        }
+      })
+      .catch(() => {
+        // Keep default language when persistent storage is unavailable.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const setLanguage = useCallback((next: Language) => {
+    setLanguageState(next);
+    if (Platform.OS === 'web') return;
+    void SecureStore.setItemAsync(languageStorageKey, next).catch(() => {
+      // Non-fatal: in-memory language selection remains active.
+    });
+  }, []);
+
+  const toggleLanguage = useCallback(() => {
+    setLanguageState((current) => {
+      const next: Language = current === 'en' ? 'te' : 'en';
+      if (Platform.OS !== 'web') {
+        void SecureStore.setItemAsync(languageStorageKey, next).catch(() => {
+          // Non-fatal: in-memory language selection remains active.
+        });
+      }
+      return next;
+    });
+  }, []);
+
   const value = useMemo<LanguageContextValue>(
     () => ({
       language,
       setLanguage,
-      toggleLanguage: () => setLanguage((current) => current === 'en' ? 'te' : 'en'),
+      toggleLanguage,
       t: (key) => messages[language][key],
     }),
-    [language],
+    [language, setLanguage, toggleLanguage],
   );
 
   return (

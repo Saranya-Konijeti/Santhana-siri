@@ -29,8 +29,8 @@ export function Page({
           <RefreshControl
             refreshing={refreshing ?? false}
             onRefresh={onRefresh}
-            tintColor={colors.teal}
-            colors={[colors.teal]}
+            tintColor={colors.navy}
+            colors={[colors.navy]}
             accessibilityLabel={
               language === 'en' ? 'Refresh' : 'రిఫ్రెష్ చేయండి'
             }
@@ -61,7 +61,7 @@ export function PageHeader({
   return (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <AppText size={13} weight="semiBold" color={colors.teal}>
+        <AppText size={13} weight="semiBold" color={colors.navy}>
           {t('brand')}
         </AppText>
         <AppText size={25} weight="bold" color={colors.navy}>
@@ -77,7 +77,7 @@ export function PageHeader({
         onPress={toggleLanguage}
         style={styles.languageButton}
       >
-        <AppText size={13} weight="semiBold" color={colors.teal}>
+        <AppText size={13} weight="semiBold" color={colors.navy}>
           {t('language')}
         </AppText>
       </Pressable>
@@ -137,7 +137,7 @@ export function ActionButton({
       <AppText
         size={15}
         weight="semiBold"
-        color={secondary ? colors.teal : colors.white}
+        color={secondary ? colors.navy : colors.white}
       >
         {label}
       </AppText>
@@ -268,8 +268,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryButton: { backgroundColor: colors.teal },
-  secondaryButton: { backgroundColor: colors.mint, borderWidth: 1, borderColor: colors.teal },
+  primaryButton: { backgroundColor: colors.navy },
+  secondaryButton: { backgroundColor: colors.mint, borderWidth: 1, borderColor: colors.navy },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.55 },
   message: { padding: 12, borderRadius: 12, borderWidth: 1 },
