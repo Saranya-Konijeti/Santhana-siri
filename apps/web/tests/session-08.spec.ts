@@ -96,11 +96,23 @@ test("counsellor autosaves and reloads the five case-history steps", async ({
       "The female partner agrees to discuss and record this sexual history.",
     )
     .check();
+  await expect(
+    page.getByText(
+      "Both partners must agree before sexual history can be entered or saved.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    sexualForm.getByLabel("Female partner private notes"),
+  ).toBeDisabled();
   await sexualForm
     .getByLabel(
       "The male partner agrees to discuss and record this sexual history.",
     )
     .check();
+  await expect(
+    sexualForm.getByLabel("Female partner private notes"),
+  ).toBeEnabled();
   await sexualForm
     .getByLabel("Female partner private notes")
     .fill("Synthetic encrypted note");

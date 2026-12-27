@@ -31,13 +31,13 @@ import { PrismaService } from '../prisma/prisma.service';
 const clinicalSections: CaseSheetClinicalSection[] = [
   'clinicalExamination',
   'investigations',
+  'clinicalAssessmentDetails',
   'preliminaryAssessment',
   'clinicalClassification',
   'managementPlan',
   'caseSummary',
 ];
 const doctorSections: CaseSheetClinicalSection[] = [
-  'preliminaryAssessment',
   'clinicalClassification',
   'managementPlan',
   'caseSummary',
@@ -45,6 +45,7 @@ const doctorSections: CaseSheetClinicalSection[] = [
 const counsellorSections: CaseSheetClinicalSection[] = [
   'clinicalExamination',
   'investigations',
+  'clinicalAssessmentDetails',
 ];
 
 function dateOnly(value: Date | null | undefined): string | null {
@@ -131,6 +132,7 @@ export class ClinicalWorkflowService {
     const [
       examinations,
       investigations,
+      assessmentDetails,
       preliminaryAssessment,
       classification,
       managementPlan,
@@ -142,7 +144,7 @@ export class ClinicalWorkflowService {
         orderBy: { partnerSex: 'asc' },
       }),
       this.prisma.investigation.findMany({
-        where: { coupleId },
+        where: { coupleId, archivedAt: null },
         include: {
           result: true,
           catalogue: {
@@ -151,6 +153,7 @@ export class ClinicalWorkflowService {
         },
         orderBy: { createdAt: 'asc' },
       }),
+      this.prisma.clinicalAssessmentDetails.findUnique({ where: { coupleId } }),
       this.prisma.preliminaryAssessment.findUnique({ where: { coupleId } }),
       this.prisma.clinicalClassification.findUnique({ where: { coupleId } }),
       this.prisma.managementPlanItem.findMany({
@@ -216,6 +219,7 @@ export class ClinicalWorkflowService {
             }
           : null,
       })),
+      assessmentDetails,
       preliminaryAssessment,
       classification,
       managementPlan: managementPlan.map((item) => ({
@@ -234,7 +238,7 @@ export class ClinicalWorkflowService {
     };
   }
 
-  /** Saves role-owned clinical sections as optimistic, append-only versions. */
+  /** Saves authorized clinical sections as optimistic, append-only versions. */
   async saveClinical(
     principal: AuthPrincipal,
     coupleId: string,
@@ -286,7 +290,25 @@ export class ClinicalWorkflowService {
               principal,
               coupleId,
               parsed.data.records,
+              parsed.data.removedRecordIds,
             );
+          } else if (parsed.section === 'clinicalAssessmentDetails') {
+            await tx.clinicalAssessmentDetails.upsert({
+              where: { coupleId },
+              create: {
+                coupleId,
+                clinicalNotes: parsed.data.clinicalNotes,
+                investigationChecklist: asJson(
+                  parsed.data.investigationChecklist,
+                ),
+              },
+              update: {
+                clinicalNotes: parsed.data.clinicalNotes,
+                investigationChecklist: asJson(
+                  parsed.data.investigationChecklist,
+                ),
+              },
+            });
           } else if (parsed.section === 'preliminaryAssessment') {
             await tx.preliminaryAssessment.upsert({
               where: { coupleId },
@@ -299,8 +321,15 @@ export class ClinicalWorkflowService {
               select: { id: true },
             });
             if (!profile) throw new ForbiddenException();
+            const selectedClassifications =
+              parsed.data.classifications.length > 0
+                ? parsed.data.classifications
+                : parsed.data.classification
+                  ? [parsed.data.classification]
+                  : [];
             const confirmation = {
-              ...parsed.data,
+              classification: selectedClassifications[0] ?? null,
+              classifications: asJson(selectedClassifications),
               confirmedByDoctorId: profile.id,
               confirmedAt: new Date(),
             };
@@ -322,6 +351,10 @@ export class ClinicalWorkflowService {
             currentVersion + 1,
             parsed.data,
             principal,
+            parsed.section === 'investigations' &&
+              parsed.data.removedRecordIds.length > 0
+              ? { changeSummary: 'Investigation sections archived' }
+              : undefined,
           );
           await this.audit(tx, principal, coupleId, 'SAVE_CASE_SHEET_CLINICAL');
           return {
@@ -393,7 +426,37 @@ export class ClinicalWorkflowService {
     principal: AuthPrincipal,
     coupleId: string,
     records: InvestigationRecord[],
+    removedRecordIds: string[],
   ): Promise<void> {
+    const recordIds = new Set(
+      records.flatMap((record) => (record.id ? [record.id] : [])),
+    );
+    if (removedRecordIds.some((id) => recordIds.has(id))) {
+      throw new BadRequestException(
+        'An investigation cannot be saved and removed in the same request.',
+      );
+    }
+    for (const id of removedRecordIds) {
+      const existing = await tx.investigation.findFirst({
+        where: { id, coupleId, archivedAt: null },
+        select: { id: true },
+      });
+      if (!existing) throw new NotFoundException();
+      await tx.investigation.update({
+        where: { id },
+        data: { archivedAt: new Date() },
+      });
+      await tx.auditLog.create({
+        data: {
+          actorUserId: principal.sub,
+          coupleId,
+          action: 'ARCHIVE_INVESTIGATION',
+          entityType: 'INVESTIGATION',
+          entityId: id,
+        },
+      });
+    }
+
     for (const record of records) {
       if (record.catalogueId) {
         const catalogue = await tx.investigationCatalogue.findUnique({
@@ -420,7 +483,7 @@ export class ClinicalWorkflowService {
       let investigationId = id;
       if (id) {
         const existing = await tx.investigation.findFirst({
-          where: { id, coupleId },
+          where: { id, coupleId, archivedAt: null },
           select: { id: true, status: true },
         });
         if (!existing) throw new NotFoundException();
@@ -581,7 +644,11 @@ export class ClinicalWorkflowService {
           throw new ConflictException('Doctor review changed elsewhere.');
         }
         const investigation = await tx.investigation.findFirst({
-          where: { id: parsed.investigationId, coupleId },
+          where: {
+            id: parsed.investigationId,
+            coupleId,
+            archivedAt: null,
+          },
           select: { id: true, result: { select: { id: true } } },
         });
         if (!investigation) throw new NotFoundException();

@@ -1,0 +1,32 @@
+INSERT INTO "InvestigationCatalogue"
+    ("id", "code", "nameEnglish", "nameTelugu", "partnerSex", "active", "staffNoteEnglish", "createdAt", "updatedAt")
+VALUES
+    ('catalogue-TVUS_AFC', 'TVUS_AFC', 'Transvaginal ultrasound with AFC', 'ట్రాన్స్‌వాజినల్ అల్ట్రాసౌండ్ AFC', 'FEMALE', true, 'Pelvic ultrasound does not establish tubal patency.', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-TSH', 'TSH', 'TSH', 'TSH', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-PROLACTIN_F', 'PROLACTIN_F', 'Prolactin', 'ప్రోలాక్టిన్', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-AMH', 'AMH', 'AMH', 'AMH', 'FEMALE', true, 'AMH alone does not predict natural conception or diagnose infertility.', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-DAY2_5_FSH_LH_E2', 'DAY2_5_FSH_LH_E2', 'Day 2-5 FSH/LH/E2', 'రోజు 2-5 FSH/LH/E2', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-MID_LUTEAL_PROGESTERONE', 'MID_LUTEAL_PROGESTERONE', 'Mid-luteal progesterone', 'మధ్య-ల్యూటల్ ప్రోజెస్టరాన్', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-HSG_HYCosy', 'HSG_HYCosy', 'HSG/HyCoSy', 'HSG/HyCoSy', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-TESTOSTERONE_F', 'TESTOSTERONE_F', 'Testosterone', 'టెస్టోస్టిరాన్', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-DHEAS', 'DHEAS', 'DHEAS', 'DHEAS', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-17_OHP', '17_OHP', '17-OHP', '17-OHP', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-GLUCOSE_HBA1C', 'GLUCOSE_HBA1C', 'Glucose/HbA1c', 'గ్లూకోజ్/HbA1c', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-HYSTEROSCOPY', 'HYSTEROSCOPY', 'Hysteroscopy', 'హిస్టెరోస్కోపీ', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-LAPARoscopy', 'LAPARoscopy', 'Laparoscopy', 'లాపరోస్కోపీ', 'FEMALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-SEMEN', 'SEMEN', 'Semen analysis', 'వీర్య విశ్లేషణ', 'MALE', true, 'A single abnormal semen analysis does not establish sterility.', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-SEMEN_REPEAT', 'SEMEN_REPEAT', 'Repeat semen analysis', 'పునరావృత వీర్య విశ్లేషణ', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-FSH_M', 'FSH_M', 'FSH', 'FSH', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-TESTOSTERONE_M', 'TESTOSTERONE_M', 'Testosterone', 'టెస్టోస్టిరాన్', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-LH_M', 'LH_M', 'LH', 'LH', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-PROLACTIN_M', 'PROLACTIN_M', 'Prolactin', 'ప్రోలాక్టిన్', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-E2_M', 'E2_M', 'E2', 'E2', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-TSH_M', 'TSH_M', 'TSH', 'TSH', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-SCROTAL_DOPPLER', 'SCROTAL_DOPPLER', 'Scrotal Doppler', 'స్క్రోటల్ డాప్లర్', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-TRUS', 'TRUS', 'TRUS', 'TRUS', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-KARYOTYPE', 'KARYOTYPE', 'Karyotype', 'కార్యోటైప్', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-Y_MICRODELETION', 'Y_MICRODELETION', 'Y-microdeletion', 'Y-మైక్రోడిలేషన్', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-CFTR', 'CFTR', 'CFTR', 'CFTR', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-SPERM_DNA_FRAGMENTATION', 'SPERM_DNA_FRAGMENTATION', 'Sperm DNA fragmentation', 'స్పెర్మ్ DNA ఫ్రాగ్మెంటేషన్', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('catalogue-ANTISPERM_ANTIBODY', 'ANTISPERM_ANTIBODY', 'Antisperm antibody', 'ఆంటిస్పెర్మ్ ప్రతిరక్షకం', 'MALE', true, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+ON CONFLICT ("code") DO NOTHING;

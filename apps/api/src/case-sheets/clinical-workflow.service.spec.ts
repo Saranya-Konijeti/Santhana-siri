@@ -1,6 +1,7 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { InvestigationStatus, Role, Sex } from '@prisma/client';
 import {
+  clinicalAssessmentDetailsSchema,
   clinicalClassificationSchema,
   clinicalExaminationSchema,
   doctorReviewSchema,
@@ -34,6 +35,7 @@ function createHarness() {
   const state: {
     examinations: Array<Record<string, unknown>>;
     investigations: Array<Record<string, unknown>>;
+    assessmentDetails: Record<string, unknown> | null;
     preliminary: Record<string, unknown> | null;
     classification: Record<string, unknown> | null;
     plan: Array<Record<string, unknown>>;
@@ -43,6 +45,7 @@ function createHarness() {
   } = {
     examinations: [],
     investigations: [],
+    assessmentDetails: null,
     preliminary: null,
     classification: null,
     plan: [],
@@ -104,19 +107,30 @@ function createHarness() {
     },
     investigation: {
       findMany: jest.fn(() =>
-        state.investigations.map((item) => ({
-          ...item,
-          catalogue: {
-            staffNoteEnglish:
-              'A single abnormal semen analysis does not establish sterility.',
-            staffNoteTelugu: 'సింథటిక్ ల్యాబ్ సూచన',
-          },
-        })),
+        state.investigations
+          .filter(
+            (item) => item.archivedAt === undefined || item.archivedAt === null,
+          )
+          .map((item) => ({
+            ...item,
+            catalogue: {
+              staffNoteEnglish:
+                'A single abnormal semen analysis does not establish sterility.',
+              staffNoteTelugu: 'సింథటిక్ ల్యాబ్ సూచన',
+            },
+          })),
       ),
       findFirst: jest.fn(
-        ({ where }: { where: { id: string; coupleId: string } }) =>
+        ({
+          where,
+        }: {
+          where: { id: string; coupleId: string; archivedAt?: null };
+        }) =>
           state.investigations.find(
-            (item) => item.id === where.id && item.coupleId === where.coupleId,
+            (item) =>
+              item.id === where.id &&
+              item.coupleId === where.coupleId &&
+              (item.archivedAt === undefined || item.archivedAt === null),
           ) ?? null,
       ),
       create: jest.fn(({ data }: { data: Record<string, unknown> }) => {
@@ -188,6 +202,24 @@ function createHarness() {
             record.result = { ...record.result, ...data };
           }
           return record?.result;
+        },
+      ),
+    },
+    clinicalAssessmentDetails: {
+      findUnique: jest.fn(() => state.assessmentDetails),
+      upsert: jest.fn(
+        ({
+          create,
+          update,
+        }: {
+          create: Record<string, unknown>;
+          update: Record<string, unknown>;
+        }) => {
+          state.assessmentDetails = {
+            ...(state.assessmentDetails ?? create),
+            ...update,
+          };
+          return state.assessmentDetails;
         },
       ),
     },
@@ -423,11 +455,40 @@ const preliminaryAssessment = preliminaryClinicalAssessmentSchema.parse({
   endocrineDisorder: 'SUSPECTED',
   unexplainedInfertility: 'NOT_ASSESSED',
   combinedFactors: 'NOT_ASSESSED',
+  findingsByCause: {
+    ovulatoryDysfunction: 'Synthetic ovulatory findings',
+    pcos: null,
+    tubalFactor: null,
+    uterineFactor: 'Synthetic uterine findings',
+    endometriosis: null,
+    maleFactor: 'Synthetic male-factor findings',
+    sexualDysfunction: null,
+    endocrineDisorder: null,
+    unexplainedInfertility: null,
+    combinedFactors: null,
+  },
   findings: 'Synthetic assessment findings',
 });
 
 const classification = clinicalClassificationSchema.parse({
   classification: 'COMBINED',
+  classifications: ['COMBINED', 'FEMALE_FACTOR', 'MALE_FACTOR'],
+});
+
+const assessmentDetailsDefaults = clinicalAssessmentDetailsSchema.parse({});
+const assessmentDetails = clinicalAssessmentDetailsSchema.parse({
+  clinicalNotes: 'Synthetic clinical notes',
+  investigationChecklist: assessmentDetailsDefaults.investigationChecklist.map(
+    (row) =>
+      row.code === 'CBC'
+        ? {
+            ...row,
+            femaleSelected: true,
+            maleSelected: true,
+            notesResult: 'Synthetic CBC result',
+          }
+        : row,
+  ),
 });
 
 const managementPlan = managementPlanSchema.parse({
@@ -466,6 +527,11 @@ const saves: CaseSheetClinicalSave[] = [
   { section: 'clinicalExamination', expectedVersion: 0, data: examinations },
   { section: 'investigations', expectedVersion: 0, data: investigations },
   {
+    section: 'clinicalAssessmentDetails',
+    expectedVersion: 0,
+    data: assessmentDetails,
+  },
+  {
     section: 'preliminaryAssessment',
     expectedVersion: 0,
     data: preliminaryAssessment,
@@ -480,13 +546,44 @@ const saves: CaseSheetClinicalSave[] = [
 ];
 
 describe('ClinicalWorkflowService', () => {
-  it('round-trips examination, investigation, assessment, classification, plan and summary fields', async () => {
+  it('requires recorded consent before documenting a female pelvic examination', () => {
+    const female = examinations.partners[0];
+    const male = examinations.partners[1];
+    expect(() =>
+      clinicalExaminationSchema.parse({
+        partners: [
+          {
+            ...female,
+            pelvicExaminationPerformed: 'YES',
+            pelvicExaminationConsentRecorded: false,
+          },
+          male,
+        ],
+      }),
+    ).toThrow();
+    expect(() =>
+      clinicalExaminationSchema.parse({
+        partners: [
+          {
+            ...female,
+            pelvicExaminationPerformed: 'YES',
+            pelvicExaminationConsentRecorded: true,
+          },
+          male,
+        ],
+      }),
+    ).not.toThrow();
+  });
+
+  it('round-trips examination, investigation checklist, assessment, classification, plan and summary fields', async () => {
     const { service, state } = createHarness();
 
     for (const input of saves) {
       await service.saveClinical(
         input.section === 'clinicalExamination' ||
-          input.section === 'investigations'
+          input.section === 'investigations' ||
+          input.section === 'clinicalAssessmentDetails' ||
+          input.section === 'preliminaryAssessment'
           ? counsellor
           : doctor,
         coupleId,
@@ -522,6 +619,7 @@ describe('ClinicalWorkflowService', () => {
       id: result.investigations[1].id,
     });
     expect(result.investigations[1].id.length).toBeGreaterThan(0);
+    expect(result.assessmentDetails).toMatchObject(assessmentDetails);
     expect(result.preliminaryAssessment).toMatchObject(preliminaryAssessment);
     expect(result.classification).toMatchObject(classification);
     expect(result.managementPlan).toHaveLength(managementPlan.items.length);
@@ -534,15 +632,66 @@ describe('ClinicalWorkflowService', () => {
     expect(result.sectionVersions).toEqual({
       clinicalExamination: 1,
       investigations: 1,
+      clinicalAssessmentDetails: 1,
       preliminaryAssessment: 1,
       clinicalClassification: 1,
       managementPlan: 1,
       caseSummary: 1,
     });
-    expect(state.versions).toHaveLength(6);
+    expect(state.versions).toHaveLength(7);
   });
 
-  it('rejects doctors editing counsellor-owned records and counsellors editing doctor decisions', async () => {
+  it('archives removed investigation records in a versioned save and omits them from active results', async () => {
+    const { service, state } = createHarness();
+    const investigationSave = saves.find(
+      (save) => save.section === 'investigations',
+    )!;
+    await service.saveClinical(counsellor, coupleId, investigationSave);
+    const removedId = String(state.investigations[0].id);
+
+    await service.saveClinical(counsellor, coupleId, {
+      section: 'investigations',
+      expectedVersion: 1,
+      data: { records: [], removedRecordIds: [removedId] },
+    });
+
+    expect(state.investigations[0].archivedAt).toBeInstanceOf(Date);
+    expect(state.versions).toHaveLength(2);
+    expect(state.versions[1]).toMatchObject({
+      section: 'investigations',
+      versionNumber: 2,
+      changeSummary: 'Investigation sections archived',
+    });
+    expect(state.audits).toContainEqual(
+      expect.objectContaining({
+        action: 'ARCHIVE_INVESTIGATION',
+        entityType: 'INVESTIGATION',
+        entityId: removedId,
+      }),
+    );
+    const active = await service.getClinical(counsellor, coupleId);
+    expect(active.investigations).toHaveLength(1);
+    expect(state.investigations[0].id).toBe(removedId);
+  });
+
+  it('allows both roles to save preliminary assessments while keeping other sections role-owned', async () => {
+    const assessmentSave = saves.find(
+      (save) => save.section === 'preliminaryAssessment',
+    )!;
+    for (const principal of [counsellor, doctor]) {
+      const { service, state } = createHarness();
+      await expect(
+        service.saveClinical(principal, coupleId, assessmentSave),
+      ).resolves.toMatchObject({
+        section: 'preliminaryAssessment',
+        versionNumber: 1,
+        changedByUserId: principal.sub,
+      });
+      expect(state.preliminary).toMatchObject(preliminaryAssessment);
+    }
+  });
+
+  it('rejects doctors editing counsellor-owned records and counsellors editing doctor-only decisions', async () => {
     const { service } = createHarness();
     await expect(
       service.saveClinical(doctor, coupleId, saves[0]),
@@ -550,7 +699,10 @@ describe('ClinicalWorkflowService', () => {
     await expect(
       service.saveClinical(doctor, coupleId, saves[1]),
     ).rejects.toBeInstanceOf(ForbiddenException);
-    for (const input of saves.slice(2)) {
+    await expect(
+      service.saveClinical(doctor, coupleId, saves[2]),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    for (const input of saves.slice(4)) {
       await expect(
         service.saveClinical(counsellor, coupleId, input),
       ).rejects.toBeInstanceOf(ForbiddenException);
@@ -559,7 +711,8 @@ describe('ClinicalWorkflowService', () => {
 
   it('signs and locks a summary version, then preserves it when a later version is created', async () => {
     const { service, state } = createHarness();
-    const signed = await service.signOff(doctor, coupleId, saves[5]);
+    const summarySave = saves.find((save) => save.section === 'caseSummary')!;
+    const signed = await service.signOff(doctor, coupleId, summarySave);
     expect(signed).toMatchObject({
       versionNumber: 1,
       medicalOfficerName: 'Synthetic Medical Officer',
@@ -576,7 +729,7 @@ describe('ClinicalWorkflowService', () => {
     });
 
     await service.saveClinical(doctor, coupleId, {
-      ...saves[5],
+      ...summarySave,
       expectedVersion: 1,
       data: {
         ...caseSummary,
@@ -599,7 +752,10 @@ describe('ClinicalWorkflowService', () => {
 
   it('allows a doctor to review results and request more information without altering result values', async () => {
     const { service, state } = createHarness();
-    await service.saveClinical(counsellor, coupleId, saves[1]);
+    const investigationsSave = saves.find(
+      (save) => save.section === 'investigations',
+    )!;
+    await service.saveClinical(counsellor, coupleId, investigationsSave);
     const investigation = state.investigations[0];
     const resultBeforeReview = { ...(investigation.result as object) };
 
@@ -717,15 +873,21 @@ describe('ClinicalWorkflowService', () => {
 
   it('rejects stale clinical versions and prevents counsellors from setting reviewed status', async () => {
     const { service, state } = createHarness();
-    await service.saveClinical(counsellor, coupleId, saves[0]);
+    const examinationSave = saves.find(
+      (save) => save.section === 'clinicalExamination',
+    )!;
+    const investigationsSave = saves.find(
+      (save) => save.section === 'investigations',
+    )!;
+    await service.saveClinical(counsellor, coupleId, examinationSave);
     await expect(
-      service.saveClinical(counsellor, coupleId, saves[0]),
+      service.saveClinical(counsellor, coupleId, examinationSave),
     ).rejects.toMatchObject({ status: 409 });
     expect(state.versions).toHaveLength(1);
 
     await expect(
       service.saveClinical(counsellor, coupleId, {
-        ...saves[1],
+        ...investigationsSave,
         data: {
           records: [
             {

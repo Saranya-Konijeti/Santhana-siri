@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useParams } from "next/navigation";
 import { Button, Card } from "@/components/ui";
 import { ManagementLayout } from "@/components/ManagementLayout";
@@ -30,15 +30,6 @@ type HistoryResponse = {
   lifestyleHistory: LifestyleHistory;
   statuses: Record<CaseSheetHistorySection, string>;
   sectionVersions: Record<CaseSheetHistorySection, number>;
-  versions: {
-    id: string;
-    section: string;
-    versionNumber: number;
-    changedByUserId: string;
-    changedAt: string;
-    changeSummary: string | null;
-    signedLocked: boolean;
-  }[];
 };
 
 type FieldSpec = {
@@ -294,6 +285,7 @@ function CaseSheetHistoryContent() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [sexualConsentReady, setSexualConsentReady] = useState(false);
   const [saveState, setSaveState] = useState<"saved" | "unsaved" | "saving" | "error">("saved");
   const [activeStep, setActiveStep] = useState(0);
   const [sectionVersions, setSectionVersions] = useState<
@@ -314,7 +306,6 @@ function CaseSheetHistoryContent() {
     sexualHistory: "NOT_STARTED",
     lifestyleHistory: "NOT_STARTED",
   });
-  const [versions, setVersions] = useState<HistoryResponse["versions"]>([]);
   const [obstetricRows, setObstetricRows] = useState<number[]>([]);
   const nextObstetricRow = useRef(0);
   const formRefs = useRef<
@@ -352,11 +343,6 @@ function CaseSheetHistoryContent() {
         retry: "Retry save",
         reload: "Reload saved draft",
         leaveWarning: "This draft is not saved yet. Leave this page?",
-        versionHistory: "Version history",
-        noVersions: "No saved versions yet.",
-        version: "Version",
-        savedAt: "Saved",
-        draft: "Draft",
         notAsked: "Not asked",
         notStarted: "Not started",
         addPregnancy: "Add pregnancy record",
@@ -365,6 +351,7 @@ function CaseSheetHistoryContent() {
         consent: "Sensitive history consent",
         femaleConsent: "The female partner agrees to discuss and record this sexual history.",
         maleConsent: "The male partner agrees to discuss and record this sexual history.",
+        consentRequired: "Both partners must agree before sexual history can be entered or saved.",
         confidentiality: "This section is restricted to assigned counsellors and doctors. Its contents are encrypted before storage and are not available to administrator or partner accounts.",
         reminderTitle: "Information reminder — not a diagnosis",
         reminder: "Evaluation is due after 12 months of regular unprotected intercourse when the female partner is under 35, and after 6 months at age 35 or above. Over 40, known risk factors, or specified symptoms warrant evaluation without delay.",
@@ -389,11 +376,6 @@ function CaseSheetHistoryContent() {
         retry: "మళ్లీ సేవ్ చేయండి",
         reload: "సేవ్ చేసిన డ్రాఫ్ట్‌ను మళ్లీ లోడ్ చేయండి",
         leaveWarning: "ఈ డ్రాఫ్ట్ ఇంకా సేవ్ కాలేదు. ఈ పేజీని వదిలి వెళ్లాలా?",
-        versionHistory: "వర్షన్ చరిత్ర",
-        noVersions: "ఇంకా వర్షన్లు సేవ్ కాలేదు.",
-        version: "వర్షన్",
-        savedAt: "సేవ్ చేసిన సమయం",
-        draft: "డ్రాఫ్ట్",
         notAsked: "అడగలేదు",
         notStarted: "ప్రారంభించలేదు",
         addPregnancy: "గర్భధారణ రికార్డు జోడించండి",
@@ -402,6 +384,7 @@ function CaseSheetHistoryContent() {
         consent: "సున్నితమైన చరిత్రకు సమ్మతి",
         femaleConsent: "మహిళ భాగస్వామి ఈ లైంగిక చరిత్ర గురించి చర్చించి నమోదు చేయడానికి అంగీకరించారు.",
         maleConsent: "పురుష భాగస్వామి ఈ లైంగిక చరిత్ర గురించి చర్చించి నమోదు చేయడానికి అంగీకరించారు.",
+        consentRequired: "లైంగిక చరిత్రను నమోదు చేయడానికి లేదా సేవ్ చేయడానికి ఇద్దరు భాగస్వాముల అంగీకారం అవసరం.",
         confidentiality: "ఈ విభాగాన్ని కేటాయించిన కౌన్సెలర్లు మరియు వైద్యులు మాత్రమే చూడగలరు. నిల్వకు ముందు వివరాలు ఎన్‌క్రిప్ట్ అవుతాయి; నిర్వాహకులు లేదా భాగస్వామి ఖాతాలకు అందుబాటులో ఉండవు.",
         reminderTitle: "సమాచార సూచన — నిర్ధారణ కాదు",
         reminder: "మహిళ వయస్సు 35 కంటే తక్కువగా ఉంటే 12 నెలల క్రమమైన రక్షణలేని సంభోగం తర్వాత, 35 లేదా అంతకంటే ఎక్కువైతే 6 నెలల తర్వాత మూల్యాంకనం చేయాలి. 40 కంటే ఎక్కువ వయస్సు, తెలిసిన ప్రమాద కారకాలు లేదా పేర్కొన్న లక్షణాలుంటే ఆలస్యం చేయకుండా మూల్యాంకనం చేయాలి.",
@@ -423,10 +406,10 @@ function CaseSheetHistoryContent() {
         `/couples/${encodeURIComponent(coupleId)}/history`,
       );
       setHistory(result);
+      setSexualConsentReady(result.sexualHistory.consentRecorded);
       setSectionVersions(result.sectionVersions);
       versionRef.current = result.sectionVersions;
       setSectionStatuses(result.statuses);
-      setVersions(result.versions);
       const rows = result.femaleHistory.obstetricHistory.map((_, index) => index);
       setObstetricRows(rows);
       nextObstetricRow.current = rows.length;
@@ -486,6 +469,9 @@ function CaseSheetHistoryContent() {
     if (section === "sexualHistory") {
       const femaleConsent = fields.femaleConsent === "on";
       const maleConsent = fields.maleConsent === "on";
+      if (!femaleConsent || !maleConsent) {
+        throw new Error(text.consentRequired);
+      }
       return sexualHistorySchema.parse({
         ...fields,
         consentRecorded: femaleConsent && maleConsent,
@@ -504,7 +490,7 @@ function CaseSheetHistoryContent() {
       female: partnerData("female"),
       male: partnerData("male"),
     });
-  }, [language]);
+  }, [language, text.consentRequired]);
 
   const saveSection = useCallback(
     (section: CaseSheetHistorySection): Promise<void> => {
@@ -528,9 +514,6 @@ function CaseSheetHistoryContent() {
               section: CaseSheetHistorySection;
               versionNumber: number;
               status: string;
-              savedAt: string;
-              changedByUserId: string;
-              id: string;
             }>(`/couples/${encodeURIComponent(coupleId)}/history`, {
               method: "PUT",
               headers: { "Content-Type": "application/json" },
@@ -545,18 +528,6 @@ function CaseSheetHistoryContent() {
               ...current,
               [section]: result.status,
             }));
-            setVersions((current) => [
-              {
-                id: result.id,
-                section,
-                versionNumber: result.versionNumber,
-                changedByUserId: result.changedByUserId,
-                changedAt: result.savedAt,
-                changeSummary: text.draft,
-                signedLocked: false,
-              },
-              ...current,
-            ]);
             if (generationRef.current[section] === generation) {
               dirtyRef.current = false;
               setSaveState("saved");
@@ -574,7 +545,7 @@ function CaseSheetHistoryContent() {
       queuesRef.current.set(section, saving);
       return saving;
     },
-    [collectSectionData, coupleId, text.draft, text.notSaved],
+    [collectSectionData, coupleId, text.notSaved],
   );
 
   function markChanged(section: CaseSheetHistorySection) {
@@ -590,6 +561,27 @@ function CaseSheetHistoryContent() {
         void saveSection(section).catch(() => undefined);
       }, 800),
     );
+  }
+
+  function handleSexualHistoryChange(event: ChangeEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const femaleConsent =
+      form.querySelector<HTMLInputElement>('[name="femaleConsent"]')?.checked ?? false;
+    const maleConsent =
+      form.querySelector<HTMLInputElement>('[name="maleConsent"]')?.checked ?? false;
+    const bothConsented = femaleConsent && maleConsent;
+    setSexualConsentReady(bothConsented);
+
+    if (bothConsented || history?.sexualHistory.consentRecorded) {
+      markChanged("sexualHistory");
+      return;
+    }
+
+    const timer = timersRef.current.get("sexualHistory");
+    if (timer) clearTimeout(timer);
+    timersRef.current.delete("sexualHistory");
+    setSaveError("");
+    setSaveState("saved");
   }
 
   async function moveStep(direction: -1 | 1): Promise<boolean> {
@@ -823,7 +815,7 @@ function CaseSheetHistoryContent() {
                 id="history-sexualHistory"
                 ref={(form) => { formRefs.current.sexualHistory = form; }}
                 hidden={activeStep !== 3}
-                onChange={() => markChanged("sexualHistory")}
+                onChange={handleSexualHistoryChange}
               >
                 <Card className="border-l-4 border-l-[#e8a66b] p-5">
                   <h3 className="font-bold text-[#183b56]">{text.consent}</h3>
@@ -838,9 +830,15 @@ function CaseSheetHistoryContent() {
                       <span>{text.maleConsent}</span>
                     </label>
                   </div>
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {!sexualConsentReady && (
+                    <p className="mt-3 text-sm font-medium text-amber-900" role="status">
+                      {text.consentRequired}
+                    </p>
+                  )}
+                  <fieldset disabled={!sexualConsentReady} className="mt-5">
+                    <legend className="sr-only">{text.consent}</legend>
                     {renderFields(sexualFields, history.sexualHistory)}
-                  </div>
+                  </fieldset>
                 </Card>
               </form>
 
@@ -869,26 +867,8 @@ function CaseSheetHistoryContent() {
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" disabled={activeStep === 0} onClick={() => void moveStep(-1)}>{text.previous}</Button>
-                <div className="text-sm text-slate-600">{text.versionHistory}: {versions.length}</div>
                 <Button type="button" disabled={activeStep === stepSections.length - 1} onClick={() => void moveStep(1)}>{text.next}</Button>
               </div>
-
-              <Card className="p-5">
-                <h3 className="text-lg font-bold text-[#183b56]">{text.versionHistory}</h3>
-                {versions.length === 0 ? (
-                  <p className="mt-2 text-sm text-slate-600">{text.noVersions}</p>
-                ) : (
-                  <ol className="mt-3 space-y-2">
-                    {versions.map((version) => (
-                      <li key={version.id} className="rounded-lg border border-slate-200 px-3 py-2 text-sm">
-                        <span className="font-semibold">{text.steps[stepSections.indexOf(version.section as CaseSheetHistorySection)] ?? version.section}</span>
-                        {" · "}{text.version} {version.versionNumber}
-                        {" · "}{new Date(version.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </Card>
             </>
           )}
         </div>

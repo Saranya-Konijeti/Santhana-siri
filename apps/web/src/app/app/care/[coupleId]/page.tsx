@@ -173,6 +173,28 @@ function dateLabel(value: string, language: "en" | "te") {
   );
 }
 
+function caughtErrorMessage(caught: unknown, fallback: string) {
+  if (caught && typeof caught === "object" && "issues" in caught) {
+    const issues = caught.issues;
+    if (Array.isArray(issues)) {
+      const messages = [
+        ...new Set(
+          issues.flatMap((issue) =>
+            issue &&
+            typeof issue === "object" &&
+            "message" in issue &&
+            typeof issue.message === "string"
+              ? [issue.message]
+              : [],
+          ),
+        ),
+      ];
+      if (messages.length > 0) return messages.join(" ");
+    }
+  }
+  return caught instanceof Error ? caught.message : fallback;
+}
+
 function CareWorkflowContent() {
   const params = useParams<{ coupleId: string }>();
   const coupleId = params.coupleId;
@@ -413,7 +435,7 @@ function CareWorkflowContent() {
       setNotifications(nextNotifications);
       setError("");
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : text.failed);
+      setError(caughtErrorMessage(caught, text.failed));
     } finally {
       setLoading(false);
     }
@@ -439,7 +461,7 @@ function CareWorkflowContent() {
       setNotice(successMessage);
       return true;
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : text.failedSave);
+      setError(caughtErrorMessage(caught, text.failedSave));
       return false;
     }
   }

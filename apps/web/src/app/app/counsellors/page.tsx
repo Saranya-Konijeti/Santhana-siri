@@ -70,6 +70,7 @@ export default function CounsellorManagementPage() {
     other: "Other",
     unknown: "Not specified",
     phc: "Assigned PHC",
+    noAssignedPhcs: "No PHCs are assigned to your doctor account. Ask an administrator to assign one in Staff management, then refresh this page.",
     create: "Create counsellor",
     oneTimePassword: "One-time temporary password",
     secureShare: "Share once through the programme's approved secure channel. It will not be shown again.",
@@ -124,6 +125,7 @@ export default function CounsellorManagementPage() {
     other: "ఇతరులు",
     unknown: "పేర్కొనలేదు",
     phc: "కేటాయించిన పీహెచ్‌సీ",
+    noAssignedPhcs: "మీ వైద్య ఖాతాకు పీహెచ్‌సీలు కేటాయించబడలేదు. సిబ్బంది నిర్వహణలో ఒక పీహెచ్‌సీని కేటాయించమని నిర్వాహకుడిని అడిగి, ఈ పేజీని మళ్లీ లోడ్ చేయండి.",
     create: "కౌన్సెలర్‌ను సృష్టించండి",
     oneTimePassword: "ఒక్కసారి చూపించే తాత్కాలిక పాస్‌వర్డ్",
     secureShare: "కార్యక్రమం ఆమోదించిన సురక్షిత మార్గంలో మాత్రమే పంచుకోండి. మళ్లీ చూపించబడదు.",
@@ -355,7 +357,8 @@ export default function CounsellorManagementPage() {
                   {phcs.map((phc) => <option key={phc.id} value={phc.id}>{phc.code} — {phc.name}</option>)}
                 </select>
               </label>
-              <div className="sm:col-span-2 lg:col-span-4"><Button type="submit" disabled={saving} className="bg-[#176e68] text-white">{saving ? "…" : text.create}</Button></div>
+              {!error && phcs.length === 0 && <p role="status" className="text-sm text-amber-800 sm:col-span-2 lg:col-span-4">{text.noAssignedPhcs}</p>}
+              <div className="sm:col-span-2 lg:col-span-4"><Button type="submit" disabled={saving || phcs.length === 0} className="bg-[#176e68] text-white">{saving ? "…" : text.create}</Button></div>
             </form>
             {temporaryPassword && <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4" aria-live="polite">
               <p className="font-semibold text-[#183b56]">{text.oneTimePassword}</p><code data-testid="temporary-password" className="mt-2 block break-all text-lg">{temporaryPassword}</code><p className="mt-2 text-sm text-slate-700">{text.secureShare}</p>

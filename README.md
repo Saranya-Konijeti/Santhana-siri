@@ -58,6 +58,10 @@ pnpm --filter api db:seed
 
 The seed creates synthetic facilities, staff and couples, and resets seeded account passwords. The shared development-only password is `SyntheticOnly!2026`; seeded usernames include `synthetic.admin`, `synthetic.doctor1`, `synthetic.counsellor1` and `synthetic.couple001`. **Never use seed data or these credentials in production.** Do not run the seed against a database containing real records.
 
+The investigation catalogue is installed by a database migration, so it is available in production without running the development seed.
+
+The expanded clinical assessment checklist, focused-exam fields, cause-specific findings and multiple classifications are also persisted by checked-in migrations. Deploy migrations before using the updated form.
+
 `db:migrate` invokes `prisma migrate dev`; the progress notes record historical drift in an applied Session 09 migration. Do not accept a reset prompt. For production, use `prisma migrate deploy`; for development schema changes, first reconcile the migration history with the team and take a backup.
 
 ## Run the applications

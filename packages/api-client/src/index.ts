@@ -25,6 +25,9 @@ import {
   documentStatusUpdateSchema,
   documentStatusResultSchema,
   investigationReviewSchema,
+  investigationCatalogueItemSchema,
+  referralCreateSchema,
+  referralCreatedSchema,
   documentSharingConsentSchema,
   documentUploadSchema,
   loginSchema,
@@ -63,7 +66,9 @@ import {
   type DocumentStatusResult,
   type DoctorReviewSaveResult,
   type InvestigationReview,
+  type InvestigationCatalogueItem,
   type FollowUpVisitDraft,
+  type ReferralDraft,
   type RegistrationDuplicateResult,
   type AuthPrincipalResponse,
   type MobileSession,
@@ -173,6 +178,33 @@ export class ApiClient {
     return clinicalWorkspaceSchema.parse(
       await this.request(
         `/couples/${encodeURIComponent(coupleId)}/case-sheet/clinical`,
+      ),
+    );
+  }
+
+  async getClinicalCatalogue(
+    coupleId: string,
+  ): Promise<InvestigationCatalogueItem[]> {
+    return investigationCatalogueItemSchema.array().parse(
+      await this.request(
+        `/couples/${encodeURIComponent(coupleId)}/case-sheet/catalogue`,
+      ),
+    );
+  }
+
+  async saveClinicalSection(
+    coupleId: string,
+    save: CaseSheetClinicalSave,
+  ): Promise<DoctorReviewSaveResult> {
+    const data = caseSheetClinicalSaveSchema.parse(save);
+    return doctorReviewSaveResultSchema.parse(
+      await this.request(
+        `/couples/${encodeURIComponent(coupleId)}/case-sheet/clinical`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(data),
+        },
       ),
     );
   }
@@ -381,6 +413,23 @@ export class ApiClient {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(visit),
+        },
+      ),
+    );
+  }
+
+  async createReferral(
+    coupleId: string,
+    value: ReferralDraft,
+  ): Promise<{ id: string; referralId: string }> {
+    const referral = referralCreateSchema.parse(value);
+    return referralCreatedSchema.parse(
+      await this.request(
+        `/couples/${encodeURIComponent(coupleId)}/care/referrals`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(referral),
         },
       ),
     );

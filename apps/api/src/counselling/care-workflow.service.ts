@@ -154,7 +154,7 @@ export class CareWorkflowService {
         orderBy: [{ achievedDate: 'desc' }, { createdAt: 'desc' }],
       }),
       this.prisma.investigation.findMany({
-        where: { coupleId },
+        where: { coupleId, archivedAt: null },
         select: { id: true, testName: true, status: true },
         orderBy: { createdAt: 'desc' },
       }),

@@ -51,7 +51,15 @@ export default function CoupleOverviewScreen() {
           </Panel>
           <Panel title={t('caseSheet')}>
             <ActionButton
+              label={t('clinicalAssessment')}
+              onPress={() => router.push({
+                pathname: '/(counsellor)/couples/[coupleId]/clinical',
+                params: { coupleId },
+              })}
+            />
+            <ActionButton
               label={t('caseSheet')}
+              secondary
               onPress={() => router.push({
                 pathname: '/(counsellor)/couples/[coupleId]/history',
                 params: { coupleId },

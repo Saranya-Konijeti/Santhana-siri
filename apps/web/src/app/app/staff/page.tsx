@@ -46,6 +46,7 @@ export default function StaffManagementPage() {
     username: "Username",
     designation: "Designation",
     phc: "Assigned PHC (optional)",
+    doctorPhcHint: "Doctors need a PHC assignment to see it and create counsellors. You can assign one later from the doctor list.",
     noPhc: "No PHC assignment",
     createDoctor: "Create doctor",
     search: "Search name, username or designation",
@@ -82,6 +83,7 @@ export default function StaffManagementPage() {
     username: "వినియోగదారు పేరు",
     designation: "హోదా",
     phc: "కేటాయించిన పీహెచ్‌సీ (ఐచ్ఛికం)",
+    doctorPhcHint: "పీహెచ్‌సీని చూడటానికి, కౌన్సెలర్లను సృష్టించడానికి వైద్యుడికి పీహెచ్‌సీ కేటాయింపు అవసరం. వైద్యుల జాబితా నుంచి తర్వాత కూడా కేటాయించవచ్చు.",
     noPhc: "పీహెచ్‌సీ కేటాయించలేదు",
     createDoctor: "వైద్యుడిని సృష్టించండి",
     search: "పేరు, వినియోగదారు పేరు లేదా హోదాతో వెతకండి",
@@ -261,6 +263,7 @@ export default function StaffManagementPage() {
                   <option value="">{text.noPhc}</option>
                   {phcs.map((phc) => <option key={phc.id} value={phc.id}>{phc.code} — {phc.name}</option>)}
                 </select>
+                <span className="mt-1 block text-xs font-normal text-slate-600">{text.doctorPhcHint}</span>
               </label>
               <div className="flex items-end"><Button type="submit" disabled={saving} className="w-full bg-[#176e68] text-white">{saving ? "…" : text.createDoctor}</Button></div>
             </form>

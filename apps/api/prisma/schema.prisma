@@ -278,6 +278,7 @@ model Couple {
   sexualHistory         SexualHistory?
   lifestyleHistories    LifestyleHistory[]
   examinations          ClinicalExamination[]
+  clinicalAssessmentDetails ClinicalAssessmentDetails?
   preliminaryAssessment PreliminaryAssessment?
   classification        ClinicalClassification?
   managementPlan        ManagementPlanItem[]
@@ -635,6 +636,13 @@ model ClinicalExamination {
   pallor                         YesNoUnknown  @default(NOT_ASKED)
   thyroidEnlargement             YesNoUnknown  @default(NOT_ASKED)
   signsOfAndrogenExcess          YesNoUnknown  @default(NOT_ASKED)
+  focusedThyroidFindings         String?
+  pcosHyperandrogenismFindings   String?
+  galactorrhoea                  YesNoUnknown  @default(NOT_ASKED)
+  abdominalExamination           String?
+  pelvicExaminationPerformed     YesNoUnknown  @default(NOT_ASKED)
+  pelvicExaminationConsentRecorded Boolean     @default(false)
+  pelvicExaminationFindings      String?
   secondarySexualCharacteristics String?
   testicularSize                 String?
   testicularConsistency          String?
@@ -668,6 +676,7 @@ model PreliminaryAssessment {
   unexplainedInfertility AssessmentStatus @default(NOT_ASSESSED)
   combinedFactors        AssessmentStatus @default(NOT_ASSESSED)
   findings               String?
+  findingsByCause        Json             @default("{\"ovulatoryDysfunction\":null,\"pcos\":null,\"tubalFactor\":null,\"uterineFactor\":null,\"endometriosis\":null,\"maleFactor\":null,\"sexualDysfunction\":null,\"endocrineDisorder\":null,\"unexplainedInfertility\":null,\"combinedFactors\":null}")
   createdAt              DateTime         @default(now())
   updatedAt              DateTime         @updatedAt
 }
@@ -688,10 +697,21 @@ model ClinicalClassification {
   coupleId            String                      @unique
   couple              Couple                      @relation(fields: [coupleId], references: [id])
   classification      ClinicalClassificationType?
+  classifications     Json                        @default("[]")
   confirmedByDoctorId String?
   confirmedAt         DateTime?
   createdAt           DateTime                    @default(now())
   updatedAt           DateTime                    @updatedAt
+}
+
+model ClinicalAssessmentDetails {
+  id                        String   @id @default(cuid())
+  coupleId                  String   @unique
+  couple                    Couple   @relation(fields: [coupleId], references: [id])
+  investigationChecklist    Json     @default("[]")
+  clinicalNotes             String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 }
 
 model ManagementPlanItem {
@@ -774,11 +794,13 @@ model Investigation {
   notes        String?
   reportId     String?
   report       MedicalReport?          @relation(fields: [reportId], references: [id])
+  archivedAt   DateTime?
   result       InvestigationResult?
   createdAt    DateTime                @default(now())
   updatedAt    DateTime                @updatedAt
 
   @@index([coupleId, status])
+  @@index([coupleId, archivedAt, createdAt])
   @@index([catalogueId, status])
   @@index([testDate])
 }

@@ -7,6 +7,7 @@ import type {
   CounsellorCareWorkflow,
   CounsellingTopicCode,
   FollowUpVisitDraft,
+  ReferralDraft,
 } from '@santhana/validation';
 import { counsellingTopicsByCategory } from '@santhana/validation';
 import { FormField, ChoiceField, CheckRow } from '../../../../counsellor/CounsellorUi';
@@ -62,12 +63,24 @@ const initialFollowUp = (): FollowUpVisitDraft => ({
   furtherReferralRequired: 'NOT_ASKED',
 });
 
+const initialReferral = (): ReferralDraft => ({
+  referralDate: today(),
+  referredTo: null,
+  specialistType: 'GYNAECOLOGIST',
+  hospitalInstitution: '',
+  reason: '',
+  priority: 'GREEN',
+  investigationsAttached: [],
+  appointmentDate: null,
+});
+
 export default function CounsellingCareScreen() {
   const { coupleId } = useLocalSearchParams<{ coupleId: string }>();
   const { language, t } = useLanguage();
   const [workflow, setWorkflow] = useState<CounsellorCareWorkflow | null>(null);
   const [session, setSession] = useState<CounsellingSessionDraft>(initialSession);
   const [visit, setVisit] = useState<FollowUpVisitDraft>(initialFollowUp);
+  const [referral, setReferral] = useState<ReferralDraft>(initialReferral);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +121,10 @@ export default function CounsellingCareScreen() {
     key: K,
     value: FollowUpVisitDraft[K],
   ) => setVisit((current) => ({ ...current, [key]: value }));
+  const setReferralField = <K extends keyof ReferralDraft>(
+    key: K,
+    value: ReferralDraft[K],
+  ) => setReferral((current) => ({ ...current, [key]: value }));
 
   const saveSession = async () => {
     setBusy(true);
@@ -134,6 +151,22 @@ export default function CounsellingCareScreen() {
       setVisit(initialFollowUp());
       await load();
       setNotice(t('followUpSaved'));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('requestFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveReferral = async () => {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await apiClient.createReferral(coupleId, referral);
+      setReferral(initialReferral());
+      await load();
+      setNotice(t('referralSaved'));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('requestFailed'));
     } finally {
@@ -274,6 +307,48 @@ export default function CounsellingCareScreen() {
         ) : null}
         <ChoiceField label={t('furtherReferralRequired')} value={visit.furtherReferralRequired} options={yesNoOptions(t)} onChange={(value) => setVisitField('furtherReferralRequired', value as FollowUpVisitDraft['furtherReferralRequired'])} />
         <ActionButton label={busy ? t('saving') : t('submitFollowUp')} disabled={busy} onPress={() => { void saveVisit(); }} />
+      </Panel>
+      <Panel title={t('referrals')}>
+        <FormField label={t('referralDate')} value={referral.referralDate} placeholder="YYYY-MM-DD" onChangeText={(value) => setReferralField('referralDate', value)} />
+        <FormField label={t('referredTo')} value={referral.referredTo ?? ''} onChangeText={(value) => setReferralField('referredTo', value || null)} />
+        <ChoiceField
+          label={t('specialistType')}
+          value={referral.specialistType}
+          options={[
+            { value: 'GYNAECOLOGIST', label: t('gynaecologist') },
+            { value: 'INFERTILITY_REPRODUCTIVE_MEDICINE', label: t('infertilitySpecialist') },
+            { value: 'ANDROLOGIST_UROLOGIST', label: t('andrologist') },
+            { value: 'MENTAL_HEALTH_PROFESSIONAL', label: t('mentalHealth') },
+            { value: 'OTHER', label: t('otherSpecialist') },
+          ]}
+          onChange={(value) => setReferralField('specialistType', value as ReferralDraft['specialistType'])}
+        />
+        <FormField label={t('hospitalInstitution')} value={referral.hospitalInstitution} onChangeText={(value) => setReferralField('hospitalInstitution', value)} />
+        <FormField label={t('reason')} value={referral.reason} multiline onChangeText={(value) => setReferralField('reason', value)} />
+        <ChoiceField
+          label={t('priority')}
+          value={referral.priority}
+          options={[
+            { value: 'GREEN', label: t('greenPriority') },
+            { value: 'AMBER', label: t('amberPriority') },
+            { value: 'RED', label: t('redPriority') },
+          ]}
+          onChange={(value) => setReferralField('priority', value as ReferralDraft['priority'])}
+        />
+        <FormField label={t('appointmentDate')} value={referral.appointmentDate ?? ''} placeholder="YYYY-MM-DD" onChangeText={(value) => setReferralField('appointmentDate', value || null)} />
+        <ActionButton label={busy ? t('saving') : t('createReferral')} disabled={busy} onPress={() => { void saveReferral(); }} />
+        {workflow?.referrals.length ? workflow.referrals.map((item) => (
+          <View key={item.id} style={{ gap: 3, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 }}>
+            <AppText size={14} weight="semiBold" color={colors.navy}>
+              {item.referralId} · {formatDate(item.referralDate, language, t('emptyStatus'))}
+            </AppText>
+            <AppText size={13} color={colors.muted}>
+              {item.hospitalInstitution} · {item.priority}
+            </AppText>
+            <AppText size={13} color={colors.navy}>{item.reason}</AppText>
+            <AppText size={13} color={colors.teal}>{localizedStatus(item.status, language)}</AppText>
+          </View>
+        )) : <EmptyState>{t('noReferrals')}</EmptyState>}
       </Panel>
       <Panel title={t('counsellingHistory')}>
         {workflow?.sessions.length ? workflow.sessions.map((item) => (
