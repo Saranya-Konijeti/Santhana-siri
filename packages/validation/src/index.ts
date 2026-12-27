@@ -286,16 +286,8 @@ export const registrationDuplicateResultSchema = z.object({
 
 export const coupleRegistrationCredentialsSchema = z.object({
   coupleId: z.string().min(1),
-  female: z.object({
-    personId: z.string().min(1),
-    username: z.string().min(1),
-    temporaryPassword: z.string().min(1),
-  }),
-  male: z.object({
-    personId: z.string().min(1),
-    username: z.string().min(1),
-    temporaryPassword: z.string().min(1),
-  }),
+  username: z.string().min(1),
+  temporaryPassword: z.string().min(1),
 });
 
 export const counsellorCoupleSchema = z.object({

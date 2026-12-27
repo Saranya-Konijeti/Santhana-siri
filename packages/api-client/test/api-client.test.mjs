@@ -105,6 +105,39 @@ test("case-sheet saves send the shared section data and expected version", async
       );
     },
   });
+
+  test("couple registration returns one shared couple credential", async () => {
+    const client = new ApiClient({
+      baseUrl: "https://api.example.test",
+      refreshTokenStore: tokenStore,
+      fetcher: async () =>
+        new Response(
+          JSON.stringify({
+            coupleId: "SL-WG-2026-000001-C",
+            username: "SL-WG-2026-000001-C",
+            temporaryPassword: "Temporary!2026",
+          }),
+        ),
+    });
+
+    const credentials = await client.registerCouple({
+      femaleName: "Synthetic Female",
+      femaleAge: 30,
+      maleName: "Synthetic Male",
+      maleAge: 32,
+      contactNumber: "919000012345",
+      phcId: "clq0phc000000000000000000",
+      villageId: "clq0village00000000000000",
+      registrationDate: "2026-01-10",
+      address: "Synthetic address",
+      femaleConsent: true,
+      maleConsent: true,
+      consentLanguage: "en",
+    });
+
+    assert.equal(credentials.username, credentials.coupleId);
+    assert.equal(credentials.temporaryPassword, "Temporary!2026");
+  });
   const data = presentingComplaintHistorySchema.parse({
     presentingPrimaryReason: "Trying to conceive",
   });

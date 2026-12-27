@@ -30,10 +30,7 @@ const navigation = {
     { href: "/app/registration", label: { en: "Register couple", te: "దంపతుల నమోదు" } },
     { href: "/app/my-couples", label: { en: "My couples", te: "నా దంపతులు" } },
   ],
-  COUPLE: [
-    { href: "/app", label: { en: "Overview", te: "సారాంశం" } },
-    { href: "/app/patient", label: { en: "Patient portal", te: "రోగి పోర్టల్" } },
-  ],
+  COUPLE: [],
 };
 
 export function ManagementLayout({
@@ -90,7 +87,10 @@ export function ManagementLayout({
   return (
     <div className="min-h-screen bg-[#f7fafc] lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="bg-[#183b56] p-4 text-white lg:min-h-screen lg:p-5">
-        <Link href="/app" className="flex min-h-11 items-center gap-3 font-bold">
+        <Link
+          href={principal?.role === "COUPLE" ? "/app/patient" : "/app"}
+          className="flex min-h-11 items-center gap-3 font-bold"
+        >
           <span className="grid size-9 place-items-center rounded-full bg-white/10">SL</span>
           Santhana Siri
         </Link>

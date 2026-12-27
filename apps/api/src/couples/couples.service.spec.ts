@@ -368,12 +368,14 @@ describe('CouplesService registration', () => {
       contactNumber: '919000012345',
     });
     expect(writes.people).toHaveLength(2);
-    expect(writes.users).toHaveLength(2);
+    expect(writes.users).toHaveLength(1);
     expect(writes.consent).toHaveLength(2);
     expect(writes.assignments).toHaveLength(1);
-    expect(result.female.username).toBe(result.female.personId);
-    expect(result.female.temporaryPassword).not.toBe(
-      result.male.temporaryPassword,
-    );
+    expect(result.username).toBe(result.coupleId);
+    expect(writes.users[0]).toMatchObject({
+      username: result.coupleId,
+      role: Role.COUPLE,
+      forcePasswordChange: true,
+    });
   });
 });

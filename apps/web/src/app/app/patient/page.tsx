@@ -239,7 +239,7 @@ export default function PatientPortalPage() {
           {loading && <p role="status">{text.loading}</p>}
           {portal && (
             <>
-              <Card className="bg-[#183b56] p-6 text-white sm:p-8">
+              <Card className="!bg-[#183b56] p-6 !text-white sm:p-8">
                 <p className="text-sm text-white/75">{text.welcome}, {portal.profile.name}</p>
                 <h2 className="mt-2 text-2xl font-bold">{portal.registration.coupleId}</h2>
                 <p className="mt-2 text-sm text-white/80">{text.intro}</p>

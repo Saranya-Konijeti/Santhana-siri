@@ -57,8 +57,14 @@ for (const account of [
     await page.getByLabel("Username").fill(account.username);
     await page.getByLabel("Password").fill("SyntheticOnly!2026");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL(/\/app$/);
-    await expect(page.getByRole("heading", { name: `${account.label} workspace` })).toBeVisible();
+    if (account.role === "COUPLE") {
+      await expect(page).toHaveURL(/\/app\/patient$/);
+      await expect(page.getByRole("heading", { name: "Patient portal" })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Application navigation" }).getByRole("link")).toHaveCount(0);
+    } else {
+      await expect(page).toHaveURL(/\/app$/);
+      await expect(page.getByRole("heading", { name: `${account.label} workspace` })).toBeVisible();
+    }
   });
 }
 

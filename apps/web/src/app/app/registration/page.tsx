@@ -12,8 +12,8 @@ type Village = { id: string; name: string };
 type DuplicateStatus = { possibleMatch: boolean; requiresDoctorReview: boolean };
 type Credentials = {
   coupleId: string;
-  female: { personId: string; username: string; temporaryPassword: string };
-  male: { personId: string; username: string; temporaryPassword: string };
+  username: string;
+  temporaryPassword: string;
 };
 
 function localDateString() {
@@ -51,7 +51,7 @@ export default function CoupleRegistrationPage() {
 
   const text = language === "en" ? {
     title: "Register a couple",
-    intro: "Register both partners together. Each person receives a separate account. Clinical assessments are completed separately in later steps.",
+    intro: "Register both partners together. One couple account is created with the couple ID and one temporary password.",
     registration: "Registration details",
     registrationDate: "Registration date",
     phc: "PHC / UPHC",
@@ -77,8 +77,8 @@ export default function CoupleRegistrationPage() {
     referredBy: "Referred by (optional)",
     previousFacility: "Previous facility consulted (optional)",
     consent: "Informed consent",
-    femaleConsent: "The female partner has consented to programme registration and creation of an individual account.",
-    maleConsent: "The male partner has consented to programme registration and creation of an individual account.",
+    femaleConsent: "The female partner has consented to programme registration and creation of a shared couple account.",
+    maleConsent: "The male partner has consented to programme registration and creation of a shared couple account.",
     consentNote: "Record consent only after explaining the programme and account creation to each partner. This is not consent for clinical procedures.",
     duplicateCheck: "Check for possible duplicate",
     duplicate: "A possible match exists. Check the information and enter why registration should continue. No existing couple details are shown here.",
@@ -96,16 +96,14 @@ export default function CoupleRegistrationPage() {
     coupleId: "Santhana Siri Couple ID",
     username: "Username",
     password: "Temporary password",
-    femalePersonId: "Female partner person ID",
-    malePersonId: "Male partner person ID",
     print: "Print credential slip",
     finish: "View my couples",
-    secureSlip: "This slip contains temporary passwords. Give each credential privately to the matching partner; ask both to change passwords at first login. Do not photograph or store this slip.",
-    created: "Couple registered. Credentials are shown once; they cannot be retrieved later.",
+    secureSlip: "This slip contains one temporary password. Give it privately to the couple; ask them to change it at first login. Do not photograph or store this slip.",
+    created: "Couple registered. The credential is shown once; it cannot be retrieved later.",
     selectDifferent: "Choose a PHC to load its villages.",
   } : {
     title: "దంపతుల నమోదు",
-    intro: "ఇద్దరు భాగస్వాములను కలిసి నమోదు చేయండి. ప్రతి వ్యక్తికి వేరు ఖాతా ఉంటుంది. వైద్య అంచనాలు తదుపరి దశల్లో వేరుగా నమోదు చేస్తారు.",
+    intro: "ఇద్దరు భాగస్వాములను కలిసి నమోదు చేయండి. దంపతుల ఐడీ మరియు ఒక తాత్కాలిక పాస్‌వర్డ్‌తో ఒకే భాగస్వామ్య ఖాతా సృష్టించబడుతుంది.",
     registration: "నమోదు వివరాలు",
     registrationDate: "నమోదు తేదీ",
     phc: "పీహెచ్‌సీ / యూపీహెచ్‌సీ",
@@ -131,8 +129,8 @@ export default function CoupleRegistrationPage() {
     referredBy: "సిఫార్సు చేసినవారు (ఐచ్ఛికం)",
     previousFacility: "గతంలో సంప్రదించిన కేంద్రం (ఐచ్ఛికం)",
     consent: "సమాచారంతో ఇచ్చిన సమ్మతి",
-    femaleConsent: "కార్యక్రమ నమోదు మరియు వ్యక్తిగత ఖాతా సృష్టికి మహిళ భాగస్వామి సమ్మతి ఇచ్చారు.",
-    maleConsent: "కార్యక్రమ నమోదు మరియు వ్యక్తిగత ఖాతా సృష్టికి పురుష భాగస్వామి సమ్మతి ఇచ్చారు.",
+    femaleConsent: "కార్యక్రమ నమోదు మరియు భాగస్వామ్య దంపతుల ఖాతా సృష్టికి మహిళ భాగస్వామి సమ్మతి ఇచ్చారు.",
+    maleConsent: "కార్యక్రమ నమోదు మరియు భాగస్వామ్య దంపతుల ఖాతా సృష్టికి పురుష భాగస్వామి సమ్మతి ఇచ్చారు.",
     consentNote: "కార్యక్రమం మరియు ఖాతా సృష్టి గురించి ప్రతి భాగస్వామికి వివరించిన తర్వాతే సమ్మతిని నమోదు చేయండి. ఇది వైద్య ప్రక్రియలకు సమ్మతి కాదు.",
     duplicateCheck: "సంభావ్య డూప్లికేట్‌ను తనిఖీ చేయండి",
     duplicate: "సంభావ్య సరిపోలిక ఉంది. వివరాలను తనిఖీ చేసి, నమోదు కొనసాగించడానికి కారణం ఇవ్వండి. ఇప్పటికే ఉన్న దంపతుల వివరాలు ఇక్కడ చూపబడవు.",
@@ -150,12 +148,10 @@ export default function CoupleRegistrationPage() {
     coupleId: "సంతాన లక్ష్మి దంపతుల ఐడీ",
     username: "వినియోగదారు పేరు",
     password: "తాత్కాలిక పాస్‌వర్డ్",
-    femalePersonId: "మహిళ భాగస్వామి వ్యక్తిగత ఐడీ",
-    malePersonId: "పురుష భాగస్వామి వ్యక్తిగత ఐడీ",
     print: "ఖాతా వివరాల పత్రం ముద్రించండి",
     finish: "నా దంపతులను చూడండి",
-    secureSlip: "ఈ పత్రంలో తాత్కాలిక పాస్‌వర్డ్‌లు ఉన్నాయి. సంబంధిత భాగస్వామికే వ్యక్తిగతంగా ఇవ్వండి; మొదటి లాగిన్‌లో మార్చమని చెప్పండి. ఫోటో తీయవద్దు లేదా భద్రపరచవద్దు.",
-    created: "దంపతులు నమోదయ్యారు. వివరాలు ఒక్కసారి మాత్రమే చూపబడతాయి; తిరిగి పొందలేరు.",
+    secureSlip: "ఈ పత్రంలో ఒక తాత్కాలిక పాస్‌వర్డ్ ఉంది. దంపతులకే వ్యక్తిగతంగా ఇవ్వండి; మొదటి లాగిన్‌లో మార్చమని చెప్పండి. ఫోటో తీయవద్దు లేదా భద్రపరచవద్దు.",
+    created: "దంపతులు నమోదయ్యారు. ఆధారం ఒక్కసారి మాత్రమే చూపబడుతుంది; తిరిగి పొందలేరు.",
     selectDifferent: "గ్రామాలను లోడ్ చేయడానికి పీహెచ్‌సీని ఎంచుకోండి.",
   };
 
@@ -301,15 +297,9 @@ export default function CoupleRegistrationPage() {
               <p className="text-sm font-bold uppercase tracking-wide text-[#176e68]">Santhana Siri</p>
               <h2 className="mt-2 text-2xl font-bold text-[#183b56]">{text.accountSlip}</h2>
               <p className="mt-4 text-sm font-semibold">{text.coupleId}: <code>{credentials.coupleId}</code></p>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {[{ label: text.female, idLabel: text.femalePersonId, account: credentials.female }, { label: text.male, idLabel: text.malePersonId, account: credentials.male }].map(({ label, idLabel, account }) => (
-                  <section key={account.personId} className="rounded-xl border border-slate-200 p-4">
-                    <h3 className="font-bold text-[#183b56]">{label}</h3>
-                    <p className="mt-2 text-sm">{idLabel}: <code>{account.personId}</code></p>
-                    <p className="mt-2 text-sm">{text.username}: <code>{account.username}</code></p>
-                    <p className="mt-2 text-sm">{text.password}: <code className="break-all font-bold">{account.temporaryPassword}</code></p>
-                  </section>
-                ))}
+              <div className="mt-5 rounded-xl border border-slate-200 p-4">
+                <p className="mt-2 text-sm">{text.username}: <code>{credentials.username}</code></p>
+                <p className="mt-2 text-sm">{text.password}: <code className="break-all font-bold">{credentials.temporaryPassword}</code></p>
               </div>
               <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-slate-800">{text.secureSlip}</p>
               <div className="mt-5 flex flex-wrap gap-3 print:hidden">

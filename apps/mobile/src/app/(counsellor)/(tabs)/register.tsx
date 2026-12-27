@@ -138,8 +138,7 @@ export default function CoupleRegistrationScreen() {
         <PageHeader title={t('registrationComplete')} />
         <Panel title={`${t('coupleId')}: ${credentials.coupleId}`}>
           <InlineMessage tone="info">{t('registrationWarning')}</InlineMessage>
-          <Credential label={t('female')} username={credentials.female.username} password={credentials.female.temporaryPassword} />
-          <Credential label={t('male')} username={credentials.male.username} password={credentials.male.temporaryPassword} />
+          <Credential label={t('coupleId')} username={credentials.username} password={credentials.temporaryPassword} />
           <ActionButton
             label={t('done')}
             onPress={() => router.replace('/(counsellor)/(tabs)')}

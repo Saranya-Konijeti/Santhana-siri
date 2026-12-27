@@ -4,7 +4,7 @@ I built the couple registration workflow for counsellors. The form collects both
 
 The browser first asks the API for possible duplicates. The API returns only whether a match exists and whether it needs doctor review; it does not return another couple's identity. A counsellor can continue past an in-scope possible match only after giving a reason. The server checks again when it saves the registration.
 
-Each partner gets a separate account with a generated person ID as the username. Passwords are random and stored as Argon2 hashes. The API returns each temporary password once, and the web page keeps the printable credential slip in memory. The counsellor's couple list and overview use authenticated API requests, and the API limits them to active assignments.
+The couple gets one shared account using the generated couple ID as the username. The password is random and stored as an Argon2 hash. The API returns the temporary password once, and the web page keeps the printable credential slip in memory. The counsellor's couple list and overview use authenticated API requests, and the API limits them to active assignments.
 
 I also let counsellors list only their assigned PHCs and villages. The browser acceptance test checks registration, duplicate handling, the credential slip, the assigned-couple list and the overview. A service test checks rollback when a transaction step fails.
 

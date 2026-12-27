@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { EmptyState, Skeleton } from "@/components/ui";
+import { Skeleton } from "@/components/ui";
 import { apiRequest, logout, silentRefresh } from "@/lib/api-client";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useRouter } from "next/navigation";
@@ -25,6 +25,10 @@ export default function AppShellPage() {
     void (async () => {
       try {
         const result = await apiRequest<Principal>("/auth/me");
+        if (result.role === "COUPLE") {
+          router.replace("/app/patient");
+          return;
+        }
         setPrincipal(result);
       } catch {
         if (await silentRefresh()) {
@@ -66,10 +70,7 @@ export default function AppShellPage() {
             { label: language === "en" ? "Register couple" : "దంపతుల నమోదు", href: "/app/registration" },
             { label: language === "en" ? "My couples" : "నా దంపతులు", href: "/app/my-couples" },
           ]
-        : [
-            { label: language === "en" ? "Overview" : "సారాంశం", href: "/app" },
-            { label: language === "en" ? "Patient portal" : "రోగి పోర్టల్", href: "/app/patient" },
-          ];
+        : [];
 
   return (
     <div className="min-h-screen bg-[#f7fafc]">
@@ -95,15 +96,7 @@ export default function AppShellPage() {
               <h1 className="mt-4 text-3xl font-bold text-[#183b56]">{principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థలం"}</h1>
               {principal && principal.role !== "COUPLE" ? (
                 <AnalyticsDashboard role={principal.role} />
-              ) : (
-                <div className="mt-8">
-                  <EmptyState
-                    title={language === "en" ? "Patient portal" : "రోగి పోర్టల్"}
-                    description={language === "en" ? "Programme analytics are not available to couple accounts. Open your private portal to view information released for you." : "దంపతుల ఖాతాలకు కార్యక్రమ గణాంకాలు అందుబాటులో ఉండవు. మీకు విడుదల చేసిన సమాచారాన్ని చూడటానికి మీ వ్యక్తిగత పోర్టల్‌ను తెరవండి."}
-                  />
-                  <Link href="/app/patient" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-[#183b56] px-4 font-semibold text-white">{language === "en" ? "Open patient portal" : "రోగి పోర్టల్ తెరవండి"}</Link>
-                </div>
-              )}
+              ) : null}
             </>
           )}
         </main>

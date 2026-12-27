@@ -164,10 +164,8 @@ export class CouplesService {
       );
     }
 
-    const femaleTemporaryPassword = newTemporaryPassword();
-    const maleTemporaryPassword = newTemporaryPassword();
-    const femalePasswordHash = await argon2.hash(femaleTemporaryPassword);
-    const malePasswordHash = await argon2.hash(maleTemporaryPassword);
+    const temporaryPassword = newTemporaryPassword();
+    const passwordHash = await argon2.hash(temporaryPassword);
     const year = registrationDate.getUTCFullYear();
 
     return this.prisma.$transaction(
@@ -230,21 +228,11 @@ export class CouplesService {
         });
         await tx.user.create({
           data: {
-            username: femalePerson.personId,
+            username: coupleId,
             role: Role.COUPLE,
-            passwordHash: femalePasswordHash,
+            passwordHash,
             forcePasswordChange: true,
             personId: femalePerson.id,
-          },
-          select: { id: true },
-        });
-        await tx.user.create({
-          data: {
-            username: malePerson.personId,
-            role: Role.COUPLE,
-            passwordHash: malePasswordHash,
-            forcePasswordChange: true,
-            personId: malePerson.id,
           },
           select: { id: true },
         });
@@ -344,16 +332,8 @@ export class CouplesService {
 
         return {
           coupleId: couple.coupleId,
-          female: {
-            personId: femalePerson.personId,
-            username: femalePerson.personId,
-            temporaryPassword: femaleTemporaryPassword,
-          },
-          male: {
-            personId: malePerson.personId,
-            username: malePerson.personId,
-            temporaryPassword: maleTemporaryPassword,
-          },
+          username: couple.coupleId,
+          temporaryPassword,
         };
       },
       { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },

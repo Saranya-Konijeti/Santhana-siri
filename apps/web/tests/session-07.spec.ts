@@ -40,13 +40,9 @@ test("counsellor registers both partners, sees duplicate warning, and records a 
   const coupleId = await page.locator(".credential-slip code").first().textContent();
   expect(coupleId).toMatch(/^SL-WG-\d{4}-\d{6}-[0-9A-Z]$/);
   const credentialCodes = await page.locator(".credential-slip code").allTextContents();
-  expect(credentialCodes).toHaveLength(7);
-  expect(credentialCodes[1]).toMatch(/^SLP-WG-/);
-  expect(credentialCodes[2]).toMatch(/^SLP-WG-/);
-  expect(credentialCodes[3]).toMatch(/^Temp-/);
-  expect(credentialCodes[4]).toMatch(/^SLP-WG-/);
-  expect(credentialCodes[5]).toMatch(/^SLP-WG-/);
-  expect(credentialCodes[6]).toMatch(/^Temp-/);
+  expect(credentialCodes).toHaveLength(3);
+  expect(credentialCodes[1]).toBe(coupleId);
+  expect(credentialCodes[2]).toMatch(/^Temp-/);
   await expect(page.getByRole("button", { name: "Print credential slip" })).toBeVisible();
 
   await page.goto("/app/registration");
