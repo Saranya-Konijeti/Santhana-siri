@@ -1591,7 +1591,12 @@ export type CaseSheetClinicalSection = CaseSheetClinicalSave["section"];
 export type CounsellingCategory = z.infer<typeof counsellingCategorySchema>;
 export type CounsellingSessionDraft = z.infer<typeof counsellingSessionSchema>;
 export type CounsellingTopicCode = (typeof counsellingTopicCodes)[number];
-export type FollowUpVisitDraft = z.infer<typeof followUpVisitSchema>;
+export type FollowUpVisitDraft = Omit<
+  z.infer<typeof followUpVisitSchema>,
+  "contactStatus" | "progress"
+> & Partial<
+  Pick<z.infer<typeof followUpVisitSchema>, "contactStatus" | "progress">
+>;
 export type ReferralDraft = z.infer<typeof referralCreateSchema>;
 export type CaseSheetHistoryResponse = z.infer<
   typeof caseSheetHistoryResponseSchema

@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useParams } from "next/navigation";
 import { Button, Card } from "@/components/ui";
-import { ManagementLayout, type WorkspacePrincipal } from "@/components/ManagementLayout";
+import { ManagementLayout } from "@/components/ManagementLayout";
 import { useLanguage } from "@/components/LanguageProvider";
 import { apiRequest } from "@/lib/api-client";
 import {
@@ -295,7 +295,6 @@ function CaseSheetHistoryContent() {
   const params = useParams<{ coupleId: string }>();
   const coupleId = params.coupleId;
   const { language } = useLanguage();
-  const [principal, setPrincipal] = useState<WorkspacePrincipal | null>(null);
   const [history, setHistory] = useState<HistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -421,10 +420,6 @@ function CaseSheetHistoryContent() {
   useEffect(() => {
     loadFailureRef.current = text.loadFailure;
   }, [text.loadFailure]);
-
-  useEffect(() => {
-    void apiRequest<WorkspacePrincipal>("/auth/me").then(setPrincipal).catch(() => undefined);
-  }, []);
 
   const loadHistory = useCallback(async () => {
     setLoading(true);

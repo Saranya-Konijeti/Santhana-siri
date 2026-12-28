@@ -177,7 +177,9 @@ export class ClinicalWorkflowService {
       }),
     ]);
 
-    const authorIds = [...new Set(versions.map((version) => version.changedByUserId))];
+    const authorIds = [
+      ...new Set(versions.map((version) => version.changedByUserId)),
+    ];
     const authors = authorIds.length
       ? await this.prisma.user.findMany({
           where: {
@@ -378,9 +380,9 @@ export class ClinicalWorkflowService {
             summaryAddendum
               ? { changeSummary: 'Summary addendum draft' }
               : parsed.section === 'investigations' &&
-              parsed.data.removedRecordIds.length > 0
-              ? { changeSummary: 'Investigation sections archived' }
-              : undefined,
+                  parsed.data.removedRecordIds.length > 0
+                ? { changeSummary: 'Investigation sections archived' }
+                : undefined,
           );
           await this.audit(tx, principal, coupleId, 'SAVE_CASE_SHEET_CLINICAL');
           return {

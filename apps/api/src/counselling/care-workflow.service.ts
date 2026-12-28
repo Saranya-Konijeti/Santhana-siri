@@ -71,7 +71,9 @@ export class CareWorkflowService {
 
   private requireDoctor(principal: AuthPrincipal): void {
     if (principal.role !== Role.DOCTOR) {
-      throw new ForbiddenException('Only doctors can manage clinical follow-ups.');
+      throw new ForbiddenException(
+        'Only doctors can manage clinical follow-ups.',
+      );
     }
   }
 
@@ -295,7 +297,11 @@ export class CareWorkflowService {
     };
   }
 
-  async createFollowUp(principal: AuthPrincipal, coupleId: string, input: unknown) {
+  async createFollowUp(
+    principal: AuthPrincipal,
+    coupleId: string,
+    input: unknown,
+  ) {
     this.requireDoctor(principal);
     await this.requireAccess(principal, coupleId);
     const data = followUpPlanSchema.parse(input);
@@ -313,29 +319,48 @@ export class CareWorkflowService {
           instructions: data.instructions,
         },
       });
-      await this.audit(tx, principal, coupleId, 'CREATE_FOLLOW_UP', followUp.id);
+      await this.audit(
+        tx,
+        principal,
+        coupleId,
+        'CREATE_FOLLOW_UP',
+        followUp.id,
+      );
       return { ...followUp, dueDate: toDateOnly(followUp.dueDate) };
     });
   }
 
-  async updateFollowUp(principal: AuthPrincipal, coupleId: string, followUpId: string, input: unknown) {
+  async updateFollowUp(
+    principal: AuthPrincipal,
+    coupleId: string,
+    followUpId: string,
+    input: unknown,
+  ) {
     this.requireDoctor(principal);
     await this.requireAccess(principal, coupleId);
     const data = followUpPlanUpdateSchema.parse(input);
-    const existing = await this.prisma.followUp.findFirst({ where: { id: followUpId, coupleId } });
+    const existing = await this.prisma.followUp.findFirst({
+      where: { id: followUpId, coupleId },
+    });
     if (!existing) throw new NotFoundException();
     if (existing.status === 'COMPLETED' || existing.status === 'CANCELLED') {
-      throw new ForbiddenException('Completed or cancelled follow-ups cannot be edited.');
+      throw new ForbiddenException(
+        'Completed or cancelled follow-ups cannot be edited.',
+      );
     }
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.followUp.update({
         where: { id: followUpId },
         data: {
-          ...(data.dueDate !== undefined ? { dueDate: new Date(`${data.dueDate}T00:00:00.000Z`) } : {}),
+          ...(data.dueDate !== undefined
+            ? { dueDate: new Date(`${data.dueDate}T00:00:00.000Z`) }
+            : {}),
           ...(data.reason !== undefined ? { reason: data.reason } : {}),
           ...(data.type !== undefined ? { type: data.type } : {}),
           ...(data.priority !== undefined ? { priority: data.priority } : {}),
-          ...(data.instructions !== undefined ? { instructions: data.instructions } : {}),
+          ...(data.instructions !== undefined
+            ? { instructions: data.instructions }
+            : {}),
           updatedByUserId: principal.sub,
         },
       });
@@ -344,12 +369,19 @@ export class CareWorkflowService {
     });
   }
 
-  async cancelFollowUp(principal: AuthPrincipal, coupleId: string, followUpId: string) {
+  async cancelFollowUp(
+    principal: AuthPrincipal,
+    coupleId: string,
+    followUpId: string,
+  ) {
     this.requireDoctor(principal);
     await this.requireAccess(principal, coupleId);
-    const followUp = await this.prisma.followUp.findFirst({ where: { id: followUpId, coupleId } });
+    const followUp = await this.prisma.followUp.findFirst({
+      where: { id: followUpId, coupleId },
+    });
     if (!followUp) throw new NotFoundException();
-    if (followUp.status === 'COMPLETED') throw new ForbiddenException('Completed follow-ups cannot be cancelled.');
+    if (followUp.status === 'COMPLETED')
+      throw new ForbiddenException('Completed follow-ups cannot be cancelled.');
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.followUp.update({
         where: { id: followUpId },
@@ -360,18 +392,36 @@ export class CareWorkflowService {
     });
   }
 
-  async reviewFollowUpVisit(principal: AuthPrincipal, coupleId: string, visitId: string, input: unknown) {
+  async reviewFollowUpVisit(
+    principal: AuthPrincipal,
+    coupleId: string,
+    visitId: string,
+    input: unknown,
+  ) {
     this.requireDoctor(principal);
     await this.requireAccess(principal, coupleId);
     const data = followUpReviewSchema.parse(input);
-    const visit = await this.prisma.followUpVisit.findFirst({ where: { id: visitId, coupleId }, select: { id: true } });
+    const visit = await this.prisma.followUpVisit.findFirst({
+      where: { id: visitId, coupleId },
+      select: { id: true },
+    });
     if (!visit) throw new NotFoundException();
     return this.prisma.$transaction(async (tx) => {
       const updated = await tx.followUpVisit.update({
         where: { id: visitId },
-        data: { clinicalRemarks: data.clinicalRemarks, reviewedByUserId: principal.sub, reviewedAt: new Date() },
+        data: {
+          clinicalRemarks: data.clinicalRemarks,
+          reviewedByUserId: principal.sub,
+          reviewedAt: new Date(),
+        },
       });
-      await this.audit(tx, principal, coupleId, 'REVIEW_FOLLOW_UP_VISIT', visitId);
+      await this.audit(
+        tx,
+        principal,
+        coupleId,
+        'REVIEW_FOLLOW_UP_VISIT',
+        visitId,
+      );
       return updated;
     });
   }

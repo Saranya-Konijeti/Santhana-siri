@@ -821,11 +821,11 @@ describe('ClinicalWorkflowService', () => {
       changeSummary: 'Summary addendum draft',
     });
     expect(state.summary).toMatchObject({
-      signedAt: expect.any(Date),
       signedByUserId: doctor.sub,
       medicalOfficerName: 'Synthetic Medical Officer',
       provisionalDiagnosis: 'Updated synthetic diagnosis',
     });
+    expect(state.summary?.signedAt).toBeInstanceOf(Date);
   });
 
   it('allows a doctor to review results and request more information without altering result values', async () => {

@@ -177,7 +177,12 @@ export class CareWorkflowController {
     @Param('followUpId') followUpId: string,
     @Body() body: unknown,
   ) {
-    return this.care.updateFollowUp(principalFrom(request), coupleId, followUpId, body);
+    return this.care.updateFollowUp(
+      principalFrom(request),
+      coupleId,
+      followUpId,
+      body,
+    );
   }
 
   @Put('follow-ups/:followUpId/cancel')
@@ -186,7 +191,11 @@ export class CareWorkflowController {
     @Param('coupleId') coupleId: string,
     @Param('followUpId') followUpId: string,
   ) {
-    return this.care.cancelFollowUp(principalFrom(request), coupleId, followUpId);
+    return this.care.cancelFollowUp(
+      principalFrom(request),
+      coupleId,
+      followUpId,
+    );
   }
 
   @Put('follow-up-visits/:visitId/review')
@@ -197,7 +206,12 @@ export class CareWorkflowController {
     @Body() body: unknown,
   ) {
     const data = parseBody(followUpReviewSchema, body);
-    return this.care.reviewFollowUpVisit(principalFrom(request), coupleId, visitId, data);
+    return this.care.reviewFollowUpVisit(
+      principalFrom(request),
+      coupleId,
+      visitId,
+      data,
+    );
   }
 
   @Get('overdue-follow-ups')
