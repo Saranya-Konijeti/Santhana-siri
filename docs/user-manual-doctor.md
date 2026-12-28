@@ -19,18 +19,20 @@ Use only your own account. A doctor can review cases only in assigned PHCs; a do
 ## Review a case
 
 1. Open the case from the review queue or your permitted couple list.
-2. Read the saved female and male history/clinical sections separately.
+2. Review the counsellor-entered history and clinical assessment. History remains read-only in the doctor view; examination findings can be reviewed and versioned without erasing the counsellor's earlier entry.
 3. Review investigation entries and record your review using the version shown. A stale version must be reloaded rather than overwritten.
-4. Enter a review note or request that the counsellor complete permitted information.
-5. Sign off only when you have completed your clinical review. Sign-off applies to that version; later changes create a new version.
+4. Use the doctor clinical decisions section to record classification, risk assessment, management-plan decisions and the case summary. Add an observation or request more information when needed.
+5. Sign off only when you have completed your clinical review. Sign-off applies to that version; later changes create a new draft and preserve the signed version in history.
 6. Do not use the software to invent a diagnosis, urgency, prescription or referral priority. Clinical decisions remain the authorised clinician's responsibility.
 
 ## Documents, referrals and follow-up
 
-- Review uploaded documents. Explicitly release a document only to the intended partner(s) after checking category, visibility and consent.
+- Review uploaded documents and record the first review. Approve a reviewed document for release or reject it with a review note. Explicitly release a document only to the intended partner(s) after checking category, visibility and consent.
 - Revoke a release when required; subsequent access is checked again by the API.
-- Create or update referrals and follow-up records only according to the programme's approved clinical workflow.
-- Referral slips omit sexual history. Do not add confidential notes to general referral text.
+- Open **Referrals and follow-up** from the case. Create a referral with its reason, hospital, specialist and priority, then keep its status, appointment and outcome current. Referral slips omit sexual history; do not add confidential notes to general referral text.
+- Schedule a follow-up with its date, reason, type, priority and clinical instructions. You can edit or cancel an open follow-up. Completed or cancelled follow-ups remain in the couple's history.
+- Review the counsellor's contact, attendance, visit date and progress update. Add clinical remarks and schedule the next follow-up when needed. The author and update history are retained with the record.
+- Access follows your active doctor assignment to the couple's PHC. Counsellors can update care records only for couples actively assigned to them. Do not use another staff member's account to reach a case outside your scope.
 
 ## Safety
 
