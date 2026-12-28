@@ -17,6 +17,7 @@ import {
   counsellingSessionSchema,
   counsellingSessionStatusSchema,
   followUpVisitSchema,
+  followUpReviewSchema,
   referralCreateSchema,
   referralStatusUpdateSchema,
 } from '@santhana/validation';
@@ -158,6 +159,45 @@ export class CareWorkflowController {
       coupleId,
       data,
     );
+  }
+
+  @Post('follow-ups')
+  createFollowUp(
+    @Req() request: Request,
+    @Param('coupleId') coupleId: string,
+    @Body() body: unknown,
+  ) {
+    return this.care.createFollowUp(principalFrom(request), coupleId, body);
+  }
+
+  @Put('follow-ups/:followUpId')
+  updateFollowUp(
+    @Req() request: Request,
+    @Param('coupleId') coupleId: string,
+    @Param('followUpId') followUpId: string,
+    @Body() body: unknown,
+  ) {
+    return this.care.updateFollowUp(principalFrom(request), coupleId, followUpId, body);
+  }
+
+  @Put('follow-ups/:followUpId/cancel')
+  cancelFollowUp(
+    @Req() request: Request,
+    @Param('coupleId') coupleId: string,
+    @Param('followUpId') followUpId: string,
+  ) {
+    return this.care.cancelFollowUp(principalFrom(request), coupleId, followUpId);
+  }
+
+  @Put('follow-up-visits/:visitId/review')
+  reviewFollowUpVisit(
+    @Req() request: Request,
+    @Param('coupleId') coupleId: string,
+    @Param('visitId') visitId: string,
+    @Body() body: unknown,
+  ) {
+    const data = parseBody(followUpReviewSchema, body);
+    return this.care.reviewFollowUpVisit(principalFrom(request), coupleId, visitId, data);
   }
 
   @Get('overdue-follow-ups')

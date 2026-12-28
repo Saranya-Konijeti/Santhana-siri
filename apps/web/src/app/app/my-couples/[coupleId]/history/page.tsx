@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useParams } from "next/navigation";
 import { Button, Card } from "@/components/ui";
-import { ManagementLayout } from "@/components/ManagementLayout";
+import { ManagementLayout, type WorkspacePrincipal } from "@/components/ManagementLayout";
 import { useLanguage } from "@/components/LanguageProvider";
 import { apiRequest } from "@/lib/api-client";
 import {
@@ -30,6 +30,16 @@ type HistoryResponse = {
   lifestyleHistory: LifestyleHistory;
   statuses: Record<CaseSheetHistorySection, string>;
   sectionVersions: Record<CaseSheetHistorySection, number>;
+  versions: Array<{
+    id: string;
+    section: CaseSheetHistorySection;
+    versionNumber: number;
+    changedByUserId: string;
+    changedBy: { displayName: string; role: string } | null;
+    changedAt: string;
+    changeSummary: string | null;
+    signedLocked: boolean;
+  }>;
 };
 
 type FieldSpec = {
@@ -213,11 +223,13 @@ function HistoryField({
   language,
   name = field.name,
   value,
+  disabled = false,
 }: {
   field: FieldSpec;
   language: "en" | "te";
   name?: string;
   value: unknown;
+  disabled?: boolean;
 }) {
   const label = field.label[language];
   const className =
@@ -226,7 +238,7 @@ function HistoryField({
     return (
       <label className="block text-sm font-semibold">
         {label}
-        <select name={name} defaultValue={String(value ?? "")} className={className}>
+        <select name={name} defaultValue={String(value ?? "")} disabled={disabled} className={className}>
           {field.options?.map((option) => (
             <option key={option.value} value={option.value}>
               {option[language]}
@@ -245,6 +257,7 @@ function HistoryField({
           defaultValue={String(value ?? "")}
           maxLength={2000}
           rows={2}
+          disabled={disabled}
           className={`${className} min-h-20`}
         />
       </label>
@@ -263,6 +276,7 @@ function HistoryField({
             : undefined
         }
         defaultValue={String(value ?? "")}
+        disabled={disabled}
         className={className}
       />
     </label>
@@ -281,6 +295,7 @@ function CaseSheetHistoryContent() {
   const params = useParams<{ coupleId: string }>();
   const coupleId = params.coupleId;
   const { language } = useLanguage();
+  const [principal, setPrincipal] = useState<WorkspacePrincipal | null>(null);
   const [history, setHistory] = useState<HistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -331,6 +346,10 @@ function CaseSheetHistoryContent() {
     ? {
         title: "Case history",
         back: "Back to couple overview",
+        backDoctor: "Back to case review",
+        readOnly: "Doctor history review is read-only. Counsellor-entered history is preserved.",
+        author: "Entered by",
+        changedAt: "Updated",
         loading: "Loading saved history…",
         loadFailure: "Could not load the case history.",
         steps: ["Presenting complaint", "Female history", "Male history", "Sexual and couple history", "Lifestyle and family"],
@@ -364,6 +383,10 @@ function CaseSheetHistoryContent() {
     : {
         title: "కేసు చరిత్ర",
         back: "దంపతుల సారాంశానికి తిరిగి వెళ్లండి",
+        backDoctor: "కేసు సమీక్షకు తిరిగి వెళ్లండి",
+        readOnly: "వైద్యుడి చరిత్ర సమీక్ష వీక్షణ మాత్రమే. కౌన్సెలర్ నమోదు చేసిన చరిత్ర అలాగే ఉంటుంది.",
+        author: "నమోదు చేసినవారు",
+        changedAt: "నవీకరించిన సమయం",
         loading: "సేవ్ చేసిన చరిత్రను లోడ్ చేస్తున్నాం…",
         loadFailure: "కేసు చరిత్రను లోడ్ చేయలేకపోయాం.",
         steps: ["సంప్రదింపునకు కారణం", "మహిళ చరిత్ర", "పురుష చరిత్ర", "లైంగిక మరియు దంపతుల చరిత్ర", "జీవనశైలి మరియు కుటుంబం"],
@@ -398,6 +421,10 @@ function CaseSheetHistoryContent() {
   useEffect(() => {
     loadFailureRef.current = text.loadFailure;
   }, [text.loadFailure]);
+
+  useEffect(() => {
+    void apiRequest<WorkspacePrincipal>("/auth/me").then(setPrincipal).catch(() => undefined);
+  }, []);
 
   const loadHistory = useCallback(async () => {
     setLoading(true);
@@ -608,6 +635,7 @@ function CaseSheetHistoryContent() {
     fields: FieldSpec[],
     values: object,
     prefix = "",
+    disabled = false,
   ) {
     return (
       <div className="grid gap-4 sm:grid-cols-2">
@@ -618,6 +646,7 @@ function CaseSheetHistoryContent() {
             language={language}
             name={`${prefix}${field.name}`}
             value={Reflect.get(values, field.name)}
+            disabled={disabled}
           />
         ))}
       </div>
@@ -636,10 +665,11 @@ function CaseSheetHistoryContent() {
       allowedRoles={["COUNSELLOR", "DOCTOR"]}
       title={{ en: text.title, te: text.title }}
     >
-      {() => (
+      {({ role }) => (
         <div
           className="mt-5 space-y-5"
           onClickCapture={(event) => {
+            if (role === "DOCTOR") return;
             if (!dirtyRef.current || !(event.target instanceof Element)) return;
             const link = event.target.closest("a");
             if (link && !window.confirm(text.leaveWarning)) {
@@ -649,11 +679,12 @@ function CaseSheetHistoryContent() {
           }}
         >
           <a
-            href={`/app/my-couples/${encodeURIComponent(coupleId)}`}
+            href={role === "DOCTOR" ? "/app/case-review" : `/app/my-couples/${encodeURIComponent(coupleId)}`}
             className="inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline"
           >
-            ← {text.back}
+            ← {role === "DOCTOR" ? text.backDoctor : text.back}
           </a>
+          {role === "DOCTOR" && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{text.readOnly}</p>}
           {loading && <p role="status">{text.loading}</p>}
           {loadError && <p role="alert">{loadError}</p>}
           {history && (
@@ -664,9 +695,9 @@ function CaseSheetHistoryContent() {
                     <p className="text-sm text-slate-600">{text.step} {activeStep + 1} {text.of} {stepSections.length}</p>
                     <h2 className="mt-1 text-xl font-bold text-[#183b56]">{text.steps[activeStep]}</h2>
                   </div>
-                  <div aria-live="polite" className="rounded-full bg-[#eaf7f3] px-3 py-2 text-sm font-semibold text-[#176e68]">
+                  {role === "COUNSELLOR" && <div aria-live="polite" className="rounded-full bg-[#eaf7f3] px-3 py-2 text-sm font-semibold text-[#176e68]">
                     {saveState === "saving" ? text.saving : saveState === "error" ? text.notSaved : saveState === "unsaved" ? text.unsaved : text.saved}
-                  </div>
+                  </div>}
                 </div>
                 <ol className="mt-4 grid gap-2 sm:grid-cols-5">
                   {stepSections.map((section, index) => (
@@ -687,10 +718,19 @@ function CaseSheetHistoryContent() {
                     </li>
                   ))}
                 </ol>
+                {role === "DOCTOR" && (
+                  <ol className="mt-4 space-y-2">
+                    {history.versions.map((version) => (
+                      <li key={version.id} className="text-xs text-slate-500">
+                        {text.steps[stepSections.indexOf(version.section)] ?? version.section} · {text.author}: {version.changedBy?.displayName ?? version.changedByUserId} · {text.changedAt}: {new Date(version.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
+                      </li>
+                    ))}
+                  </ol>
+                )}
                 <p className="mt-3 text-sm text-slate-600">{text.incomplete}</p>
               </Card>
 
-              {saveError && (
+              {role === "COUNSELLOR" && saveError && (
                 <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900">
                   <p>{saveError}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -716,7 +756,7 @@ function CaseSheetHistoryContent() {
                   </details>
                 </Card>
                 <Card className="p-5">
-                  {renderFields(presentingFields, history.presentingComplaint)}
+                  {renderFields(presentingFields, history.presentingComplaint, "", role === "DOCTOR")}
                 </Card>
               </form>
 
@@ -729,15 +769,15 @@ function CaseSheetHistoryContent() {
               >
                 <Card className="border-l-4 border-l-pink-700 p-5">
                   <h3 className="mb-4 text-lg font-bold text-[#183b56]">{language === "en" ? "Menstrual history" : "నెలసరి చరిత్ర"}</h3>
-                  {renderFields(femaleFields.slice(0, 5), history.femaleHistory)}
+                  {renderFields(femaleFields.slice(0, 5), history.femaleHistory, "", role === "DOCTOR")}
                   <div className="mt-4">
-                    {renderFields(femaleFields.slice(5), history.femaleHistory)}
+                    {renderFields(femaleFields.slice(5), history.femaleHistory, "", role === "DOCTOR")}
                   </div>
                 </Card>
                 <Card className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <h3 className="text-lg font-bold text-[#183b56]">{language === "en" ? "Obstetric history" : "గర్భధారణ చరిత్ర"}</h3>
-                    <Button
+                    {role === "COUNSELLOR" && <Button
                       type="button"
                       onClick={() => {
                         const row = nextObstetricRow.current++;
@@ -746,7 +786,7 @@ function CaseSheetHistoryContent() {
                       }}
                     >
                       {text.addPregnancy}
-                    </Button>
+                    </Button>}
                   </div>
                   <div className="mt-4 space-y-4">
                     {obstetricRows.map((row, index) => {
@@ -768,6 +808,7 @@ function CaseSheetHistoryContent() {
                                   min={item.type === "number" ? 0 : undefined}
                                   max={item.type === "number" ? 999 : undefined}
                                   defaultValue={String(record?.[item.field as keyof typeof record] ?? "")}
+                                  disabled={role === "DOCTOR"}
                                   className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
                                 />
                               </label>
@@ -777,13 +818,14 @@ function CaseSheetHistoryContent() {
                               <textarea
                                 data-field="additionalDetails"
                                 defaultValue={record?.additionalDetails ?? ""}
+                                disabled={role === "DOCTOR"}
                                 rows={2}
                                 maxLength={2000}
                                 className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
                               />
                             </label>
                           </div>
-                          <Button
+                          {role === "COUNSELLOR" && <Button
                             type="button"
                             className="mt-3"
                             onClick={() => {
@@ -792,7 +834,7 @@ function CaseSheetHistoryContent() {
                             }}
                           >
                             {text.removePregnancy}
-                          </Button>
+                          </Button>}
                         </fieldset>
                       );
                     })}
@@ -807,7 +849,7 @@ function CaseSheetHistoryContent() {
                 onChange={() => markChanged("maleHistory")}
               >
                 <Card className="border-l-4 border-l-sky-700 p-5">
-                  {renderFields(maleFields, history.maleHistory)}
+                  {renderFields(maleFields, history.maleHistory, "", role === "DOCTOR")}
                 </Card>
               </form>
 
@@ -822,11 +864,11 @@ function CaseSheetHistoryContent() {
                   <p className="mt-2 text-sm text-slate-700">{text.confidentiality}</p>
                   <div className="mt-4 space-y-3">
                     <label className="flex min-h-11 items-start gap-3 text-sm">
-                      <input name="femaleConsent" type="checkbox" defaultChecked={history.sexualHistory.consentRecorded} className="mt-1 size-5" />
+                      <input name="femaleConsent" type="checkbox" defaultChecked={history.sexualHistory.consentRecorded} disabled={role === "DOCTOR"} className="mt-1 size-5" />
                       <span>{text.femaleConsent}</span>
                     </label>
                     <label className="flex min-h-11 items-start gap-3 text-sm">
-                      <input name="maleConsent" type="checkbox" defaultChecked={history.sexualHistory.consentRecorded} className="mt-1 size-5" />
+                      <input name="maleConsent" type="checkbox" defaultChecked={history.sexualHistory.consentRecorded} disabled={role === "DOCTOR"} className="mt-1 size-5" />
                       <span>{text.maleConsent}</span>
                     </label>
                   </div>
@@ -835,7 +877,7 @@ function CaseSheetHistoryContent() {
                       {text.consentRequired}
                     </p>
                   )}
-                  <fieldset disabled={!sexualConsentReady} className="mt-5">
+                  <fieldset disabled={!sexualConsentReady || role === "DOCTOR"} className="mt-5">
                     <legend className="sr-only">{text.consent}</legend>
                     {renderFields(sexualFields, history.sexualHistory)}
                   </fieldset>
@@ -860,14 +902,15 @@ function CaseSheetHistoryContent() {
                       lifestyleFields,
                       history.lifestyleHistory[partner],
                       `${partner}.`,
+                      role === "DOCTOR",
                     )}
                   </Card>
                 ))}
               </form>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <Button type="button" disabled={activeStep === 0} onClick={() => void moveStep(-1)}>{text.previous}</Button>
-                <Button type="button" disabled={activeStep === stepSections.length - 1} onClick={() => void moveStep(1)}>{text.next}</Button>
+                <Button type="button" disabled={activeStep === 0} onClick={() => setActiveStep((current) => Math.max(0, current - 1))}>{text.previous}</Button>
+                <Button type="button" disabled={activeStep === stepSections.length - 1} onClick={() => setActiveStep((current) => Math.min(stepSections.length - 1, current + 1))}>{text.next}</Button>
               </div>
             </>
           )}

@@ -15,6 +15,8 @@ import {
   counsellingSessionStatusSchema,
   counsellingTopicCodes,
   followUpVisitSchema,
+  followUpPlanSchema,
+  followUpReviewSchema,
   referralCreateSchema,
   referralStatusUpdateSchema,
   type CounsellingCategory,
@@ -55,14 +57,24 @@ type CareWorkflow = {
     purpose: string | null;
     location: string | null;
     status: string;
+    createdAt: string;
+    createdByUserId: string | null;
+    createdBy: { username: string; person: { name: string } | null } | null;
   }>;
   followUpVisits: Array<{
     id: string;
     visitDate: string;
+    createdAt: string;
+    createdByUserId: string | null;
+    createdBy: { username: string; person: { name: string } | null } | null;
     coupleAttended: string;
     treatmentInitiated: string;
     pregnancyAchieved: string;
     pregnancyOutcome: string | null;
+    contactStatus: string | null;
+    progress: string | null;
+    clinicalRemarks: string | null;
+    reviewedAt: string | null;
   }>;
   pregnancyOutcomes: Array<{
     id: string;
@@ -72,7 +84,7 @@ type CareWorkflow = {
     confirmationMethod: string | null;
   }>;
   investigations: Array<{ id: string; testName: string; status: string }>;
-  followUps: Array<{ id: string; dueDate: string; completedAt: string | null; status: string }>;
+  followUps: Array<{ id: string; dueDate: string; completedAt: string | null; status: string; reason: string | null; type: string; priority: string; instructions: string | null; createdByUserId: string | null; updatedByUserId: string | null; createdBy: { username: string; person: { name: string } | null } | null; updatedBy: { username: string; person: { name: string } | null } | null }>;
   overdueFollowUps: Array<{ id: string; dueDate: string; status: string }>;
 };
 
@@ -210,6 +222,7 @@ function CareWorkflowContent() {
   const text = language === "en" ? {
     title: "Counselling, referrals and follow-up",
     back: "Back to couple overview",
+    backDoctor: "Back to clinical review",
     loading: "Loading care workflow…",
     failed: "Could not load the care workflow.",
     pathway: "Standard couple-care pathway",
@@ -239,6 +252,8 @@ function CareWorkflowContent() {
     updateStatus: "Update status",
     appointments: "Appointments",
     appointmentDate: "Appointment date",
+    recordedBy: "Recorded by",
+    updatedBy: "Updated by",
     purpose: "Purpose",
     location: "Location",
     scheduleAppointment: "Schedule appointment",
@@ -272,6 +287,17 @@ function CareWorkflowContent() {
     furtherReferralRequired: "Further referral required",
     overdue: "Overdue follow-ups",
     noOverdue: "No overdue follow-ups.",
+    planFollowUp: "Schedule follow-up",
+    followUpReason: "Reason",
+    followUpType: "Type",
+    followUpPriority: "Priority",
+    instructions: "Clinical instructions",
+    saveFollowUp: "Save follow-up",
+    cancelFollowUp: "Cancel follow-up",
+    contactStatus: "Contact status",
+    progress: "Progress since last visit",
+    doctorRemarks: "Doctor's clinical remarks",
+    reviewUpdate: "Save review",
     completeVisit: "Record follow-up visit",
     chooseDueFollowUp: "Link to scheduled follow-up (optional)",
     pregnancyRecords: "Pregnancy outcomes (separate records)",
@@ -299,6 +325,7 @@ function CareWorkflowContent() {
   } : {
     title: "కౌన్సెలింగ్, రిఫరల్స్ మరియు తదుపరి సందర్శన",
     back: "దంపతుల సారాంశానికి తిరిగి",
+    backDoctor: "వైద్య సమీక్షకు తిరిగి",
     loading: "సంరక్షణ వర్క్‌ఫ్లోను లోడ్ చేస్తున్నాం…",
     failed: "సంరక్షణ వర్క్‌ఫ్లోను లోడ్ చేయలేకపోయాం.",
     pathway: "దంపతుల సంరక్షణ ప్రామాణిక మార్గం",
@@ -328,6 +355,8 @@ function CareWorkflowContent() {
     updateStatus: "స్థితిని మార్చండి",
     appointments: "అపాయింట్‌మెంట్లు",
     appointmentDate: "అపాయింట్‌మెంట్ తేదీ",
+    recordedBy: "నమోదు చేసినవారు",
+    updatedBy: "నవీకరించినవారు",
     purpose: "ఉద్దేశ్యం",
     location: "స్థలం",
     scheduleAppointment: "అపాయింట్‌మెంట్ షెడ్యూల్ చేయండి",
@@ -361,6 +390,17 @@ function CareWorkflowContent() {
     furtherReferralRequired: "మరింత రిఫరల్ అవసరమా",
     overdue: "ఆలస్యమైన తదుపరి సందర్శనలు",
     noOverdue: "ఆలస్యమైన సందర్శనలు లేవు.",
+    planFollowUp: "తదుపరి సందర్శన షెడ్యూల్ చేయండి",
+    followUpReason: "కారణం",
+    followUpType: "రకం",
+    followUpPriority: "ప్రాధాన్యత",
+    instructions: "వైద్య సూచనలు",
+    saveFollowUp: "తదుపరి సందర్శనను సేవ్ చేయండి",
+    cancelFollowUp: "రద్దు చేయండి",
+    contactStatus: "సంప్రదింపు స్థితి",
+    progress: "గత సందర్శన తర్వాత పురోగతి",
+    doctorRemarks: "వైద్యుని వ్యాఖ్యలు",
+    reviewUpdate: "సమీక్షను సేవ్ చేయండి",
     completeVisit: "తదుపరి సందర్శన నమోదు చేయండి",
     chooseDueFollowUp: "షెడ్యూల్ చేసిన సందర్శనతో లింక్ చేయండి (ఐచ్ఛికం)",
     pregnancyRecords: "గర్భధారణ ఫలితాలు (ప్రత్యేక రికార్డులు)",
@@ -533,6 +573,36 @@ function CareWorkflowContent() {
     if (saved) form.reset();
   }
 
+  async function saveFollowUpPlan(event: FormEvent<HTMLFormElement>, followUpId?: string) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const saved = await runSave(() => {
+      const data = followUpPlanSchema.parse(Object.fromEntries(values.entries()));
+      return apiRequest(`/couples/${encodeURIComponent(coupleId)}/care/follow-ups${followUpId ? `/${encodeURIComponent(followUpId)}` : ""}`, {
+        method: followUpId ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+    });
+    if (saved && !followUpId) form.reset();
+  }
+
+  async function cancelFollowUp(followUpId: string) {
+    await runSave(() => apiRequest(`/couples/${encodeURIComponent(coupleId)}/care/follow-ups/${encodeURIComponent(followUpId)}/cancel`, { method: "PUT" }));
+  }
+
+  async function reviewVisit(event: FormEvent<HTMLFormElement>, visitId: string) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = followUpReviewSchema.parse(Object.fromEntries(new FormData(form).entries()));
+    await runSave(() => apiRequest(`/couples/${encodeURIComponent(coupleId)}/care/follow-up-visits/${encodeURIComponent(visitId)}/review`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }));
+  }
+
   async function updateStatus(
     path: string,
     schema: typeof counsellingSessionStatusSchema | typeof referralStatusUpdateSchema | typeof appointmentStatusSchema,
@@ -586,10 +656,12 @@ function CareWorkflowContent() {
         <div className="mt-5 space-y-5">
           <div className="noPrint">
             <Link
-              href={`/app/my-couples/${encodeURIComponent(coupleId)}`}
+              href={role === "DOCTOR"
+                ? `/app/clinical-cases/${encodeURIComponent(coupleId)}`
+                : `/app/my-couples/${encodeURIComponent(coupleId)}`}
               className="inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline"
             >
-              ← {text.back}
+              ← {role === "DOCTOR" ? text.backDoctor : text.back}
             </Link>
             {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             {notice && <p role="status" className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
@@ -704,7 +776,7 @@ function CareWorkflowContent() {
               <div className="noPrint grid gap-5 lg:grid-cols-2">
                 <Card className="p-5">
                   <h2 className="text-xl font-bold text-[#183b56]">{text.appointments}</h2>
-                  {role === "COUNSELLOR" && <form key={workflow.appointments.length} className="mt-4 grid gap-3" onSubmit={(event) => void saveAppointment(event)}>
+                  {(role === "COUNSELLOR" || role === "DOCTOR") && <form key={workflow.appointments.length} className="mt-4 grid gap-3" onSubmit={(event) => void saveAppointment(event)}>
                     <label className="text-sm font-semibold">{text.appointmentDate}<input name="appointmentDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
                     <label className="text-sm font-semibold">{text.purpose}<input name="purpose" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
                     <label className="text-sm font-semibold">{text.location}<input name="location" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
@@ -715,6 +787,7 @@ function CareWorkflowContent() {
                       <li key={appointment.id} className="rounded-lg border border-slate-200 p-3">
                         <p className="font-semibold">{dateLabel(appointment.appointmentDate, language)} · {appointment.purpose ?? ""}</p>
                         <p className="text-sm text-slate-600">{appointment.location ?? ""}</p>
+                        <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {appointment.createdBy?.person?.name ?? appointment.createdBy?.username ?? appointment.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(appointment.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
                         {role === "COUNSELLOR" ? (
                           <form className="mt-2 flex gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/appointments/${encodeURIComponent(appointment.id)}/status`, appointmentStatusSchema, event)}>
                             <select name="status" defaultValue={appointment.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
@@ -787,6 +860,50 @@ function CareWorkflowContent() {
 
               <Card className="noPrint p-5">
                 <h2 className="text-xl font-bold text-[#183b56]">{text.followUp}</h2>
+                {role === "DOCTOR" && (
+                  <>
+                    <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpPlan(event)}>
+                      <label className="text-sm font-semibold">{text.visitDate}<input name="dueDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                      <label className="text-sm font-semibold">{text.followUpReason}<input name="reason" required maxLength={1000} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                      <label className="text-sm font-semibold">{text.followUpType}<select name="type" defaultValue="CLINICAL" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                        <option value="CLINICAL">{language === "en" ? "Clinical" : "వైద్య"}</option><option value="COUNSELLING">{language === "en" ? "Counselling" : "కౌన్సెలింగ్"}</option><option value="INVESTIGATION">{language === "en" ? "Investigation" : "పరీక్షలు"}</option><option value="REFERRAL">{language === "en" ? "Referral" : "రిఫరల్"}</option>
+                      </select></label>
+                      <label className="text-sm font-semibold">{text.followUpPriority}<select name="priority" defaultValue="ROUTINE" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                        <option value="ROUTINE">{language === "en" ? "Routine" : "సాధారణం"}</option><option value="SOON">{language === "en" ? "Soon" : "త్వరలో"}</option><option value="URGENT">{language === "en" ? "Urgent" : "అత్యవసరం"}</option>
+                      </select></label>
+                      <label className="text-sm font-semibold sm:col-span-2">{text.instructions}<textarea name="instructions" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>
+                      <div><Button type="submit">{text.saveFollowUp}</Button></div>
+                    </form>
+                    <h3 className="mt-5 font-semibold">{language === "en" ? "Follow-up history" : "తదుపరి సందర్శన చరిత్ర"}</h3>
+                    <ul className="mt-2 space-y-3">
+                      {workflow.followUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3">
+                        <p className="text-sm font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
+                        <p className="mt-1 text-sm">{item.reason ?? "—"}</p>
+                        {item.instructions && <p className="mt-1 text-sm text-slate-600">{item.instructions}</p>}
+                        <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {item.createdBy?.person?.name ?? item.createdBy?.username ?? item.createdByUserId ?? "—"}{item.updatedBy ? ` · ${text.updatedBy}: ${item.updatedBy.person?.name ?? item.updatedBy.username}` : ""}</p>
+                        {item.status !== "CANCELLED" && item.status !== "COMPLETED" && <div className="mt-2 flex flex-wrap gap-2">
+                          <form className="grid flex-1 gap-2 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpPlan(event, item.id)}>
+                            <input name="dueDate" type="date" aria-label={text.visitDate} defaultValue={item.dueDate} className="min-h-10 rounded-lg border border-slate-300 px-2" />
+                            <input name="reason" aria-label={text.followUpReason} defaultValue={item.reason ?? ""} className="min-h-10 rounded-lg border border-slate-300 px-2" />
+                            <select name="type" aria-label={text.followUpType} defaultValue={item.type} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2"><option value="CLINICAL">Clinical</option><option value="COUNSELLING">Counselling</option><option value="INVESTIGATION">Investigation</option><option value="REFERRAL">Referral</option></select>
+                            <select name="priority" aria-label={text.followUpPriority} defaultValue={item.priority} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2"><option value="ROUTINE">Routine</option><option value="SOON">Soon</option><option value="URGENT">Urgent</option></select>
+                            <input name="instructions" aria-label={text.instructions} defaultValue={item.instructions ?? ""} className="min-h-10 rounded-lg border border-slate-300 px-2 sm:col-span-2" />
+                            <Button type="submit">{text.saveFollowUp}</Button>
+                          </form>
+                          <Button type="button" onClick={() => void cancelFollowUp(item.id)}>{text.cancelFollowUp}</Button>
+                        </div>}
+                      </li>)}
+                    </ul>
+                  </>
+                )}
+                {role === "COUNSELLOR" && <ol className="mt-4 space-y-2" aria-label={language === "en" ? "Follow-up history" : "తదుపరి సందర్శన చరిత్ర"}>
+                  {workflow.followUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                    <p className="font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
+                    {item.reason && <p className="mt-1">{item.reason}</p>}
+                    {item.instructions && <p className="mt-1 text-slate-600">{text.instructions}: {item.instructions}</p>}
+                    <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {item.createdBy?.person?.name ?? item.createdBy?.username ?? item.createdByUserId ?? "—"}{item.updatedBy ? ` · ${text.updatedBy}: ${item.updatedBy.person?.name ?? item.updatedBy.username}` : ""}</p>
+                  </li>)}
+                </ol>}
                 {workflow.overdueFollowUps.length > 0 && (
                   <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
                     <h3 className="font-semibold">{text.overdue}</h3>
@@ -798,6 +915,7 @@ function CareWorkflowContent() {
                 {workflow.overdueFollowUps.length === 0 && <p className="mt-3 text-sm text-slate-600">{text.noOverdue}</p>}
                 <form key={workflow.followUpVisits.length} className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpVisit(event)}>
                   <label className="text-sm font-semibold">{text.visitDate}<input name="visitDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                  {role === "COUNSELLOR" && <label className="text-sm font-semibold">{text.contactStatus}<select name="contactStatus" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option><option value="REACHED">{language === "en" ? "Reached" : "సంప్రదించారు"}</option><option value="UNREACHABLE">{language === "en" ? "Unreachable" : "సంప్రదించలేకపోయారు"}</option><option value="CALL_BACK_REQUESTED">{language === "en" ? "Callback requested" : "తిరిగి కాల్ చేయమన్నారు"}</option></select></label>}
                   <label className="text-sm font-semibold">{text.chooseDueFollowUp}
                     <select name="followUpId" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
                       <option value="">{language === "en" ? "No scheduled visit" : "షెడ్యూల్ చేసిన సందర్శన లేదు"}</option>
@@ -818,6 +936,7 @@ function CareWorkflowContent() {
                       </select>
                     </label>
                   ))}
+                  {role === "COUNSELLOR" && <label className="text-sm font-semibold sm:col-span-2">{text.progress}<textarea name="progress" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>}
                   <label className="text-sm font-semibold">{text.treatmentDate}<input name="treatmentInitiationDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
                   <label className="text-sm font-semibold">{text.treatmentType}<input name="treatmentTypeText" maxLength={500} aria-describedby="treatment-guidance" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /><span id="treatment-guidance" className="mt-1 block text-xs font-normal text-slate-600">{text.treatmentHint}</span></label>
                   <label className="text-sm font-semibold">{text.treatmentFacility}<input name="treatmentFacility" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
@@ -835,7 +954,14 @@ function CareWorkflowContent() {
                   {workflow.followUpVisits.map((visit) => (
                     <li key={visit.id} className="rounded-lg border border-slate-200 p-3 text-sm">
                       {dateLabel(visit.visitDate, language)} · {text.coupleAttended}: {optionLabel(yesNoOptions, visit.coupleAttended, language)}
+                      {visit.contactStatus && <span className="ml-2">· {text.contactStatus}: {visit.contactStatus}</span>}
+                      <p className="mt-1 text-xs text-slate-500">
+                        {text.recordedBy}: {visit.createdBy?.person?.name ?? visit.createdBy?.username ?? visit.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(visit.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}
+                      </p>
                       {visit.pregnancyAchieved === "YES" && <span className="ml-2 font-semibold text-emerald-800">{text.pregnancyAchieved}: {optionLabel(outcomeOptions, visit.pregnancyOutcome ?? "ONGOING", language)}</span>}
+                      {visit.progress && <p className="mt-1">{text.progress}: {visit.progress}</p>}
+                      {visit.clinicalRemarks && <p className="mt-1">{text.doctorRemarks}: {visit.clinicalRemarks}</p>}
+                      {role === "DOCTOR" && <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => void reviewVisit(event, visit.id)}><input name="clinicalRemarks" aria-label={text.doctorRemarks} defaultValue={visit.clinicalRemarks ?? ""} maxLength={2000} className="min-h-10 min-w-56 flex-1 rounded-lg border border-slate-300 px-3" /><Button type="submit">{text.reviewUpdate}</Button></form>}
                     </li>
                   ))}
                 </ol>

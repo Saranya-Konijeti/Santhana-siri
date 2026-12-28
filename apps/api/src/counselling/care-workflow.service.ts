@@ -17,6 +17,9 @@ import {
   counsellingSessionSchema,
   counsellingSessionStatusSchema,
   followUpVisitSchema,
+  followUpPlanSchema,
+  followUpPlanUpdateSchema,
+  followUpReviewSchema,
   referralCreateSchema,
   referralStatusUpdateSchema,
 } from '@santhana/validation';
@@ -63,6 +66,12 @@ export class CareWorkflowService {
       throw new ForbiddenException(
         'Only counsellors can record counselling sessions.',
       );
+    }
+  }
+
+  private requireDoctor(principal: AuthPrincipal): void {
+    if (principal.role !== Role.DOCTOR) {
+      throw new ForbiddenException('Only doctors can manage clinical follow-ups.');
     }
   }
 
@@ -143,10 +152,26 @@ export class CareWorkflowService {
       }),
       this.prisma.appointment.findMany({
         where: { coupleId },
+        include: {
+          createdBy: {
+            select: {
+              username: true,
+              person: { select: { name: true } },
+            },
+          },
+        },
         orderBy: [{ appointmentDate: 'asc' }, { createdAt: 'desc' }],
       }),
       this.prisma.followUpVisit.findMany({
         where: { coupleId },
+        include: {
+          createdBy: {
+            select: {
+              username: true,
+              person: { select: { name: true } },
+            },
+          },
+        },
         orderBy: [{ visitDate: 'desc' }, { createdAt: 'desc' }],
       }),
       this.prisma.pregnancyOutcome.findMany({
@@ -161,11 +186,13 @@ export class CareWorkflowService {
       this.prisma.followUp.findMany({
         where: { coupleId },
         orderBy: { dueDate: 'asc' },
-        select: {
-          id: true,
-          dueDate: true,
-          completedAt: true,
-          status: true,
+        include: {
+          createdBy: {
+            select: { username: true, person: { select: { name: true } } },
+          },
+          updatedBy: {
+            select: { username: true, person: { select: { name: true } } },
+          },
         },
       }),
       this.prisma.caseSheetVersion.findMany({
@@ -268,6 +295,87 @@ export class CareWorkflowService {
     };
   }
 
+  async createFollowUp(principal: AuthPrincipal, coupleId: string, input: unknown) {
+    this.requireDoctor(principal);
+    await this.requireAccess(principal, coupleId);
+    const data = followUpPlanSchema.parse(input);
+    return this.prisma.$transaction(async (tx) => {
+      const followUp = await tx.followUp.create({
+        data: {
+          coupleId,
+          createdByUserId: principal.sub,
+          updatedByUserId: principal.sub,
+          dueDate: new Date(`${data.dueDate}T00:00:00.000Z`),
+          status: 'PENDING',
+          reason: data.reason,
+          type: data.type,
+          priority: data.priority,
+          instructions: data.instructions,
+        },
+      });
+      await this.audit(tx, principal, coupleId, 'CREATE_FOLLOW_UP', followUp.id);
+      return { ...followUp, dueDate: toDateOnly(followUp.dueDate) };
+    });
+  }
+
+  async updateFollowUp(principal: AuthPrincipal, coupleId: string, followUpId: string, input: unknown) {
+    this.requireDoctor(principal);
+    await this.requireAccess(principal, coupleId);
+    const data = followUpPlanUpdateSchema.parse(input);
+    const existing = await this.prisma.followUp.findFirst({ where: { id: followUpId, coupleId } });
+    if (!existing) throw new NotFoundException();
+    if (existing.status === 'COMPLETED' || existing.status === 'CANCELLED') {
+      throw new ForbiddenException('Completed or cancelled follow-ups cannot be edited.');
+    }
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.followUp.update({
+        where: { id: followUpId },
+        data: {
+          ...(data.dueDate !== undefined ? { dueDate: new Date(`${data.dueDate}T00:00:00.000Z`) } : {}),
+          ...(data.reason !== undefined ? { reason: data.reason } : {}),
+          ...(data.type !== undefined ? { type: data.type } : {}),
+          ...(data.priority !== undefined ? { priority: data.priority } : {}),
+          ...(data.instructions !== undefined ? { instructions: data.instructions } : {}),
+          updatedByUserId: principal.sub,
+        },
+      });
+      await this.audit(tx, principal, coupleId, 'UPDATE_FOLLOW_UP', followUpId);
+      return { ...updated, dueDate: toDateOnly(updated.dueDate) };
+    });
+  }
+
+  async cancelFollowUp(principal: AuthPrincipal, coupleId: string, followUpId: string) {
+    this.requireDoctor(principal);
+    await this.requireAccess(principal, coupleId);
+    const followUp = await this.prisma.followUp.findFirst({ where: { id: followUpId, coupleId } });
+    if (!followUp) throw new NotFoundException();
+    if (followUp.status === 'COMPLETED') throw new ForbiddenException('Completed follow-ups cannot be cancelled.');
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.followUp.update({
+        where: { id: followUpId },
+        data: { status: 'CANCELLED', updatedByUserId: principal.sub },
+      });
+      await this.audit(tx, principal, coupleId, 'CANCEL_FOLLOW_UP', followUpId);
+      return updated;
+    });
+  }
+
+  async reviewFollowUpVisit(principal: AuthPrincipal, coupleId: string, visitId: string, input: unknown) {
+    this.requireDoctor(principal);
+    await this.requireAccess(principal, coupleId);
+    const data = followUpReviewSchema.parse(input);
+    const visit = await this.prisma.followUpVisit.findFirst({ where: { id: visitId, coupleId }, select: { id: true } });
+    if (!visit) throw new NotFoundException();
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.followUpVisit.update({
+        where: { id: visitId },
+        data: { clinicalRemarks: data.clinicalRemarks, reviewedByUserId: principal.sub, reviewedAt: new Date() },
+      });
+      await this.audit(tx, principal, coupleId, 'REVIEW_FOLLOW_UP_VISIT', visitId);
+      return updated;
+    });
+  }
+
   /** Creates a consented counselling session and schedules any requested next visit atomically. */
   async createSession(
     principal: AuthPrincipal,
@@ -312,6 +420,7 @@ export class CareWorkflowService {
         await tx.appointment.create({
           data: {
             coupleId,
+            createdByUserId: principal.sub,
             appointmentDate,
             status: 'SCHEDULED',
             purpose: 'Counselling follow-up',
@@ -320,9 +429,10 @@ export class CareWorkflowService {
         await tx.followUp.create({
           data: {
             coupleId,
+            createdByUserId: principal.sub,
+            updatedByUserId: principal.sub,
             dueDate: appointmentDate,
             status: 'PENDING',
-            notes: null,
           },
         });
         await this.notifyActor(
@@ -379,7 +489,6 @@ export class CareWorkflowService {
     coupleId: string,
     input: unknown,
   ) {
-    this.requireCounsellor(principal);
     await this.requireAccess(principal, coupleId);
     const data = appointmentCreateSchema.parse(input);
     const appointmentDate = fromDateOnly(data.appointmentDate);
@@ -388,6 +497,7 @@ export class CareWorkflowService {
       const appointment = await tx.appointment.create({
         data: {
           coupleId,
+          createdByUserId: principal.sub,
           appointmentDate,
           status: 'SCHEDULED',
           purpose: data.purpose,
@@ -397,9 +507,10 @@ export class CareWorkflowService {
       await tx.followUp.create({
         data: {
           coupleId,
+          createdByUserId: principal.sub,
+          updatedByUserId: principal.sub,
           dueDate: appointmentDate,
           status: 'PENDING',
-          notes: null,
         },
       });
       await this.notifyActor(
@@ -487,6 +598,7 @@ export class CareWorkflowService {
         await tx.appointment.create({
           data: {
             coupleId,
+            createdByUserId: principal.sub,
             appointmentDate,
             status: 'SCHEDULED',
             purpose: 'Referral appointment',
@@ -496,9 +608,10 @@ export class CareWorkflowService {
         await tx.followUp.create({
           data: {
             coupleId,
+            createdByUserId: principal.sub,
+            updatedByUserId: principal.sub,
             dueDate: appointmentDate,
             status: 'PENDING',
-            notes: null,
           },
         });
       }
@@ -603,6 +716,7 @@ export class CareWorkflowService {
     coupleId: string,
     input: unknown,
   ) {
+    this.requireCounsellor(principal);
     await this.requireAccess(principal, coupleId);
     const { followUpId, ...data } = followUpVisitSchema.parse(input);
     return this.prisma.$transaction(async (tx) => {
@@ -621,6 +735,7 @@ export class CareWorkflowService {
       const visit = await tx.followUpVisit.create({
         data: {
           coupleId,
+          createdByUserId: principal.sub,
           visitDate: new Date(`${data.visitDate}T00:00:00.000Z`),
           coupleAttended: data.coupleAttended,
           investigationsCompleted: data.investigationsCompleted,
@@ -634,6 +749,8 @@ export class CareWorkflowService {
           pregnancyConfirmation: data.pregnancyConfirmation,
           pregnancyOutcome: data.pregnancyOutcome,
           furtherReferralRequired: data.furtherReferralRequired,
+          contactStatus: data.contactStatus,
+          progress: data.progress,
         },
       });
 

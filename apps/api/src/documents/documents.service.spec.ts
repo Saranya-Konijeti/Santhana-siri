@@ -315,6 +315,10 @@ describe('DocumentsService', () => {
       status: 'PENDING_REVIEW',
     });
     await documents.updateStatus(doctor, reportId, {
+      status: 'REVIEWED',
+      notes: 'Synthetic first review completed.',
+    });
+    await documents.updateStatus(doctor, reportId, {
       status: 'APPROVED_FOR_RELEASE',
     });
     await documents.updateStatus(doctor, reportId, {
@@ -325,6 +329,7 @@ describe('DocumentsService', () => {
     expect(state.report.status).toBe(DocumentStatus.RELEASED_TO_PATIENT);
     expect(state.reviews.map((review) => review.reviewStatus)).toEqual([
       DocumentStatus.PENDING_REVIEW,
+      DocumentStatus.REVIEWED,
       DocumentStatus.APPROVED_FOR_RELEASE,
       DocumentStatus.RELEASED_TO_PATIENT,
     ]);

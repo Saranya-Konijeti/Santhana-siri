@@ -359,6 +359,11 @@ export class DocumentsService {
     const allowed: Partial<Record<DocumentStatus, DocumentStatus[]>> = {
       [DocumentStatus.UPLOADED]: [DocumentStatus.PENDING_REVIEW],
       [DocumentStatus.PENDING_REVIEW]: [
+        DocumentStatus.REVIEWED,
+        DocumentStatus.APPROVED_FOR_RELEASE,
+        DocumentStatus.REJECTED,
+      ],
+      [DocumentStatus.REVIEWED]: [
         DocumentStatus.APPROVED_FOR_RELEASE,
         DocumentStatus.REJECTED,
       ],

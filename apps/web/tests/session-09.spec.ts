@@ -83,7 +83,7 @@ test("counsellors can add custom and catalogue investigations", async ({
   );
   await ovulatoryAssessment.selectOption("SUSPECTED");
   await ovulatoryFindings.fill("Synthetic counsellor assessment");
-  await assessmentForm.getByRole("button", { name: "Save section" }).click();
+  await assessmentForm.getByRole("button", { name: "Save Draft" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Saved to server" }),
   ).toBeVisible();

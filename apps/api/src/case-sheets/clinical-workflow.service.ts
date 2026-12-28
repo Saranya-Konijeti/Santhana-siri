@@ -42,11 +42,6 @@ const doctorSections: CaseSheetClinicalSection[] = [
   'managementPlan',
   'caseSummary',
 ];
-const counsellorSections: CaseSheetClinicalSection[] = [
-  'clinicalExamination',
-  'investigations',
-  'clinicalAssessmentDetails',
-];
 
 function dateOnly(value: Date | null | undefined): string | null {
   return value ? value.toISOString().slice(0, 10) : null;
@@ -182,6 +177,31 @@ export class ClinicalWorkflowService {
       }),
     ]);
 
+    const authorIds = [...new Set(versions.map((version) => version.changedByUserId))];
+    const authors = authorIds.length
+      ? await this.prisma.user.findMany({
+          where: {
+            id: { in: authorIds },
+            role: { in: [Role.DOCTOR, Role.COUNSELLOR] },
+          },
+          select: {
+            id: true,
+            role: true,
+            username: true,
+            person: { select: { name: true } },
+          },
+        })
+      : [];
+    const authorsById = new Map(
+      authors.map((author) => [
+        author.id,
+        {
+          displayName: author.person?.name?.trim() || author.username,
+          role: author.role,
+        },
+      ]),
+    );
+
     await this.prisma.auditLog.create({
       data: {
         actorUserId: principal.sub,
@@ -234,7 +254,10 @@ export class ClinicalWorkflowService {
           }
         : null,
       sectionVersions,
-      versions,
+      versions: versions.map((version) => ({
+        ...version,
+        changedBy: authorsById.get(version.changedByUserId) ?? null,
+      })),
     };
   }
 
@@ -246,12 +269,6 @@ export class ClinicalWorkflowService {
   ) {
     await this.requireClinicalAccess(principal, coupleId);
     const parsed = caseSheetClinicalSaveSchema.parse(input);
-    if (
-      principal.role === Role.DOCTOR &&
-      counsellorSections.includes(parsed.section)
-    ) {
-      throw new ForbiddenException('Doctors cannot change counsellor entries.');
-    }
     if (
       principal.role === Role.COUNSELLOR &&
       doctorSections.includes(parsed.section)
@@ -265,9 +282,16 @@ export class ClinicalWorkflowService {
           const latest = await tx.caseSheetVersion.findFirst({
             where: { coupleId, section: parsed.section },
             orderBy: { versionNumber: 'desc' },
-            select: { versionNumber: true },
+            select: { versionNumber: true, signedLocked: true },
           });
           const currentVersion = latest?.versionNumber ?? 0;
+          const summaryAddendum =
+            parsed.section === 'caseSummary' && latest?.signedLocked === true;
+          if (latest?.signedLocked && !summaryAddendum) {
+            throw new ConflictException(
+              'This clinical version is signed and locked. Save a new addendum instead.',
+            );
+          }
           if (currentVersion !== parsed.expectedVersion) {
             throw new ConflictException({
               message:
@@ -351,7 +375,9 @@ export class ClinicalWorkflowService {
             currentVersion + 1,
             parsed.data,
             principal,
-            parsed.section === 'investigations' &&
+            summaryAddendum
+              ? { changeSummary: 'Summary addendum draft' }
+              : parsed.section === 'investigations' &&
               parsed.data.removedRecordIds.length > 0
               ? { changeSummary: 'Investigation sections archived' }
               : undefined,
@@ -556,15 +582,27 @@ export class ClinicalWorkflowService {
     const date = nextFollowUpDate
       ? new Date(`${nextFollowUpDate}T00:00:00.000Z`)
       : null;
+    const existing = await tx.caseSummary.findUnique({
+      where: { coupleId },
+      select: {
+        signedByUserId: true,
+        signedAt: true,
+        medicalOfficerName: true,
+      },
+    });
     await tx.caseSummary.upsert({
       where: { coupleId },
       create: { coupleId, ...fields, nextFollowUpDate: date },
       update: {
         ...fields,
         nextFollowUpDate: date,
-        medicalOfficerName: null,
-        signedByUserId: null,
-        signedAt: null,
+        ...(existing?.signedAt
+          ? {
+              medicalOfficerName: existing.medicalOfficerName,
+              signedByUserId: existing.signedByUserId,
+              signedAt: existing.signedAt,
+            }
+          : {}),
       },
     });
   }

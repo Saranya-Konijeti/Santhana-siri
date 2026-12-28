@@ -186,6 +186,16 @@ function createHarness() {
         return version;
       }),
     },
+    user: {
+      findMany: jest.fn(({ where }: { where: { id: { in: string[] } } }) =>
+        where.id.in.map((id) => ({
+          id,
+          role: Role.COUNSELLOR,
+          username: id,
+          person: { name: 'Synthetic Counsellor' },
+        })),
+      ),
+    },
     partnerProfile: {
       findMany: jest
         .fn()

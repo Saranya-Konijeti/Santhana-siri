@@ -333,6 +333,21 @@ function createHarness() {
         user: { person: { name: 'Synthetic Medical Officer' } },
       }),
     },
+    user: {
+      findMany: jest.fn(({ where }: { where: { id: { in: string[] } } }) =>
+        where.id.in.map((id) => ({
+          id,
+          role: id === doctor.sub ? Role.DOCTOR : Role.COUNSELLOR,
+          username: id,
+          person: {
+            name:
+              id === doctor.sub
+                ? 'Synthetic Medical Officer'
+                : 'Synthetic Counsellor',
+          },
+        })),
+      ),
+    },
     couple: {
       findMany: jest.fn(({ where }: { where: unknown }) => {
         queueQuery.where = where;
@@ -641,6 +656,67 @@ describe('ClinicalWorkflowService', () => {
     expect(state.versions).toHaveLength(7);
   });
 
+  it('loads an empty clinical record for an in-scope doctor', async () => {
+    const { service, state, tx, requireCoupleAccess } = createHarness();
+
+    const result = await service.getClinical(doctor, coupleId);
+
+    expect(requireCoupleAccess).toHaveBeenCalledWith(doctor, coupleId);
+    expect(result).toMatchObject({
+      coupleId,
+      examinations: [],
+      investigations: [],
+      assessmentDetails: null,
+      preliminaryAssessment: null,
+      classification: null,
+      managementPlan: [],
+      caseSummary: null,
+      sectionVersions: {},
+    });
+    expect(tx.clinicalAssessmentDetails.findUnique).toHaveBeenCalledWith({
+      where: { coupleId },
+    });
+    expect(state.audits).toContainEqual(
+      expect.objectContaining({
+        actorUserId: doctor.sub,
+        coupleId,
+        action: 'VIEW_CASE_SHEET_CLINICAL',
+      }),
+    );
+  });
+
+  it('allows a doctor to add a versioned examination update without replacing the counsellor version', async () => {
+    const { service, state } = createHarness();
+    const examinationSave = saves.find(
+      (save) => save.section === 'clinicalExamination',
+    )!;
+
+    await service.saveClinical(counsellor, coupleId, examinationSave);
+    const doctorExamination = clinicalExaminationSchema.parse({
+      partners: examinations.partners.map((partner) => ({
+        ...partner,
+        otherSignificantFindings: 'Synthetic Doctor examination addendum',
+      })),
+    });
+    await service.saveClinical(doctor, coupleId, {
+      section: 'clinicalExamination',
+      expectedVersion: 1,
+      data: doctorExamination,
+    });
+
+    expect(state.versions).toHaveLength(2);
+    expect(state.versions[0]).toMatchObject({
+      changedByUserId: counsellor.sub,
+      versionNumber: 1,
+      snapshot: examinations,
+    });
+    expect(state.versions[1]).toMatchObject({
+      changedByUserId: doctor.sub,
+      versionNumber: 2,
+      snapshot: doctorExamination,
+    });
+  });
+
   it('archives removed investigation records in a versioned save and omits them from active results', async () => {
     const { service, state } = createHarness();
     const investigationSave = saves.find(
@@ -691,17 +767,17 @@ describe('ClinicalWorkflowService', () => {
     }
   });
 
-  it('rejects doctors editing counsellor-owned records and counsellors editing doctor-only decisions', async () => {
+  it('allows doctor edits to shared sections and rejects counsellor edits to doctor-only decisions', async () => {
     const { service } = createHarness();
-    await expect(
-      service.saveClinical(doctor, coupleId, saves[0]),
-    ).rejects.toBeInstanceOf(ForbiddenException);
-    await expect(
-      service.saveClinical(doctor, coupleId, saves[1]),
-    ).rejects.toBeInstanceOf(ForbiddenException);
-    await expect(
-      service.saveClinical(doctor, coupleId, saves[2]),
-    ).rejects.toBeInstanceOf(ForbiddenException);
+    for (const input of saves.slice(0, 3)) {
+      await expect(
+        service.saveClinical(doctor, coupleId, input),
+      ).resolves.toMatchObject({
+        section: input.section,
+        versionNumber: 1,
+        changedByUserId: doctor.sub,
+      });
+    }
     for (const input of saves.slice(4)) {
       await expect(
         service.saveClinical(counsellor, coupleId, input),
@@ -739,13 +815,15 @@ describe('ClinicalWorkflowService', () => {
     expect(state.versions).toHaveLength(2);
     expect(state.versions[0].signedLocked).toBe(true);
     expect(state.versions[1]).toMatchObject({
+      section: 'caseSummary',
       versionNumber: 2,
       signedLocked: false,
+      changeSummary: 'Summary addendum draft',
     });
     expect(state.summary).toMatchObject({
-      signedAt: null,
-      signedByUserId: null,
-      medicalOfficerName: null,
+      signedAt: expect.any(Date),
+      signedByUserId: doctor.sub,
+      medicalOfficerName: 'Synthetic Medical Officer',
       provisionalDiagnosis: 'Updated synthetic diagnosis',
     });
   });

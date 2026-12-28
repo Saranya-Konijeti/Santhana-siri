@@ -119,6 +119,31 @@ export class CaseSheetsService {
       }),
     ]);
 
+    const authorIds = [...new Set(versions.map((version) => version.changedByUserId))];
+    const authors = authorIds.length
+      ? await this.prisma.user.findMany({
+          where: {
+            id: { in: authorIds },
+            role: { in: [Role.DOCTOR, Role.COUNSELLOR] },
+          },
+          select: {
+            id: true,
+            role: true,
+            username: true,
+            person: { select: { name: true } },
+          },
+        })
+      : [];
+    const authorsById = new Map(
+      authors.map((author) => [
+        author.id,
+        {
+          displayName: author.person?.name?.trim() || author.username,
+          role: author.role,
+        },
+      ]),
+    );
+
     if (sexual?.encryptedPayload && !sexual.encryptedAtRest) {
       throw new Error('Sensitive history encryption metadata is inconsistent');
     }
@@ -194,7 +219,10 @@ export class CaseSheetsService {
             : SectionStatus.NOT_STARTED,
       },
       sectionVersions,
-      versions,
+      versions: versions.map((version) => ({
+        ...version,
+        changedBy: authorsById.get(version.changedByUserId) ?? null,
+      })),
     };
   }
 

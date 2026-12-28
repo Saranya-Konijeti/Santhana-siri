@@ -11,18 +11,25 @@ import {
 import { useLanguage } from "@/components/LanguageProvider";
 import { apiRequest } from "@/lib/api-client";
 import {
+  caseSummarySchema,
   caseSheetClinicalSaveSchema,
   clinicalAssessmentDetailsSchema,
+  clinicalClassificationSchema,
   clinicalExaminationPartnerSchema,
   clinicalExaminationSchema,
+  doctorReviewSchema,
   investigationRecordSchema,
   investigationsSchema,
   investigationReviewSchema,
+  managementPlanSchema,
   preliminaryClinicalAssessmentSchema,
+  type CaseSummaryDraft,
   type CaseSheetClinicalSection,
+  type ClinicalClassification,
   type ClinicalAssessmentDetails,
   type ClinicalExaminationPartner,
   type InvestigationRecord,
+  type ManagementPlanItem,
   type PreliminaryClinicalAssessment,
 } from "@santhana/validation";
 
@@ -58,6 +65,25 @@ type ClinicalResponse = {
   investigations: Array<ClinicalInvestigationDraft & { id: string }>;
   assessmentDetails: ClinicalAssessmentDetails;
   preliminaryAssessment: PreliminaryClinicalAssessment;
+  classification: ClinicalClassification | null;
+  managementPlan: ManagementPlanItem[];
+  caseSummary: CaseSummaryDraft & {
+    coupleId: string;
+    medicalOfficerName: string | null;
+    signedByUserId: string | null;
+    signedAt: string | null;
+  };
+  versions: Array<{
+    id: string;
+    section: string;
+    versionNumber: number;
+    changedByUserId: string;
+    changedBy?: { displayName: string | null; role: string } | null;
+    changedAt: string;
+    changeSummary: string | null;
+    signedLocked: boolean;
+    snapshot: unknown;
+  }>;
   sectionVersions: Record<string, number>;
 };
 
@@ -70,6 +96,8 @@ type ClinicalResponsePayload = Omit<
     investigationChecklist?: unknown;
   } | null;
   preliminaryAssessment: Record<string, unknown> | null;
+  classification: Record<string, unknown> | null;
+  caseSummary: Record<string, unknown> | null;
 };
 
 type FieldSpec = {
@@ -337,6 +365,52 @@ const assessmentFields: FieldSpec[] = [
   options: assessmentOptions,
 }));
 
+const classificationOptions = [
+  { value: "PRIMARY", en: "Primary infertility", te: "ప్రాథమిక సంతానలేమి" },
+  { value: "SECONDARY", en: "Secondary infertility", te: "ద్వితీయ సంతానలేమి" },
+  { value: "FEMALE_FACTOR", en: "Female factor", te: "మహిళా అంశం" },
+  { value: "MALE_FACTOR", en: "Male factor", te: "పురుష అంశం" },
+  { value: "COMBINED", en: "Combined factors", te: "సంయుక్త అంశాలు" },
+  { value: "UNEXPLAINED", en: "Unexplained infertility", te: "కారణం తెలియని సంతానలేమి" },
+  { value: "RECURRENT_PREGNANCY_LOSS", en: "Recurrent pregnancy loss", te: "పునరావృత గర్భ నష్టం" },
+  { value: "INFERTILITY_WITH_SEXUAL_DYSFUNCTION", en: "Infertility with sexual dysfunction", te: "లైంగిక సమస్యతో కూడిన సంతానలేమి" },
+] as const;
+
+const managementPlanOptions: Array<{
+  code: ManagementPlanItem["code"];
+  en: string;
+  te: string;
+}> = [
+  { code: "COUPLE_COUNSELLING", en: "Couple counselling", te: "దంపతుల కౌన్సెలింగ్" },
+  { code: "FERTILE_WINDOW_EDUCATION", en: "Fertile-window education", te: "సారవంతమైన సమయంపై అవగాహన" },
+  { code: "NUTRITION_WEIGHT_MANAGEMENT", en: "Nutrition and weight management", te: "పోషకాహారం మరియు బరువు నిర్వహణ" },
+  { code: "TOBACCO_ALCOHOL_CESSATION", en: "Tobacco and alcohol cessation", te: "పొగాకు, మద్యపానం నిలిపివేత" },
+  { code: "DIABETES_THYROID_MANAGEMENT", en: "Diabetes / thyroid management", te: "మధుమేహం / థైరాయిడ్ నిర్వహణ" },
+  { code: "MEDICATION_REVIEW", en: "Medication review", te: "మందుల సమీక్ష" },
+  { code: "FOLIC_ACID_COUNSELLING", en: "Folic acid counselling", te: "ఫోలిక్ యాసిడ్ కౌన్సెలింగ్" },
+  { code: "BASIC_INVESTIGATIONS", en: "Basic investigations", te: "ప్రాథమిక పరీక్షలు" },
+  { code: "MALE_PARTNER_EVALUATED", en: "Male partner evaluated", te: "పురుష భాగస్వామి మూల్యాంకనం" },
+  { code: "SPECIALIST_REFERRAL", en: "Specialist referral", te: "నిపుణుల రిఫరల్" },
+  { code: "FOLLOW_UP_DATE_ASSIGNED", en: "Follow-up date assigned", te: "తదుపరి తేదీ కేటాయింపు" },
+];
+
+const planStatusOptions = [
+  { value: "PENDING", en: "Pending", te: "పెండింగ్" },
+  { value: "COMPLETED", en: "Completed", te: "పూర్తయింది" },
+  { value: "NOT_APPLICABLE", en: "Not applicable", te: "వర్తించదు" },
+] as const;
+
+const referralPriorityOptions = [
+  { value: "GREEN", en: "GREEN — Routine", te: "GREEN — సాధారణం" },
+  { value: "AMBER", en: "AMBER — Priority", te: "AMBER — ప్రాధాన్యత" },
+  { value: "RED", en: "RED — Urgent", te: "RED — అత్యవసరం" },
+] as const;
+
+const doctorReviewActions = [
+  { value: "ADD_NOTE", en: "Add observation", te: "వైద్య పరిశీలన జోడించండి" },
+  { value: "REQUEST_MORE_INFORMATION", en: "Request information", te: "మరింత సమాచారం కోరండి" },
+] as const;
+
 const resultFields: FieldSpec[] = [
   { name: "result", label: { en: "Result", te: "ఫలితం" }, kind: "textarea" },
   { name: "units", label: { en: "Units", te: "యూనిట్లు" }, kind: "text" },
@@ -559,6 +633,89 @@ const assessmentCopy = {
   },
 } as const;
 
+const doctorWorkflowCopy = {
+  en: {
+    history: "Counsellor-entered history",
+    care: "Referrals and follow-up",
+    stage3: "Stage 3 — Doctor clinical decisions",
+    classification: "Clinical classification",
+    risk: "Risk assessment and referral priority",
+    management: "Primary-care management plan",
+    summary: "Final case summary",
+    summaryAddendumDraft: "This is a new draft after the signed version. Earlier signed versions remain in version history.",
+    observations: "Doctor observations and information requests",
+    action: "Action",
+    note: "Observation or information requested",
+    saveNote: "Save Doctor observation",
+    requestInformation: "Request information",
+    saveDraft: "Save Draft",
+    signOff: "Sign Off this version",
+    signed: "Signed version",
+    noSignedVersions: "No signed summary versions yet.",
+    historyTitle: "Version history",
+    version: "Version",
+    author: "Entered by",
+    changedAt: "Updated",
+    signedLabel: "Signed",
+    signedBy: "Signed by",
+    signedOn: "Signed on",
+    notRecorded: "Not recorded",
+    status: "Plan status",
+    planNotes: "Management notes",
+    followUpDate: "Follow-up date",
+    treatmentDecision: "Treatment required",
+    provisionalDiagnosis: "Provisional diagnosis",
+    riskFactors: "Identified risk factors",
+    managementAdvised: "Management advised",
+    referralRecommendation: "Referral recommendation",
+    referralPriority: "Referral priority",
+    nextFollowUpDate: "Next follow-up date",
+    treatmentRequiredDecision: "Treatment required decision",
+    markReviewed: "Mark Reviewed",
+    confirmation: "Sign off this summary version? The signed version will be preserved and locked.",
+  },
+  te: {
+    history: "కౌన్సెలర్ నమోదు చేసిన చరిత్ర",
+    care: "రిఫరల్స్ మరియు తదుపరి సందర్శన",
+    stage3: "దశ 3 — వైద్యుడి వైద్య నిర్ణయాలు",
+    classification: "వైద్య వర్గీకరణ",
+    risk: "ప్రమాద మూల్యాంకనం మరియు రిఫరల్ ప్రాధాన్యత",
+    management: "ప్రాథమిక సంరక్షణ నిర్వహణ ప్రణాళిక",
+    summary: "చివరి కేసు సారాంశం",
+    summaryAddendumDraft: "సంతకం చేసిన సంచిక తర్వాత ఇది కొత్త డ్రాఫ్ట్. మునుపటి సంతకం చేసిన సంచికలు సంచిక చరిత్రలో ఉంటాయి.",
+    observations: "వైద్యుడి పరిశీలనలు మరియు సమాచార అభ్యర్థనలు",
+    action: "చర్య",
+    note: "పరిశీలన లేదా కోరిన సమాచారం",
+    saveNote: "వైద్యుడి పరిశీలనను సేవ్ చేయండి",
+    requestInformation: "సమాచారం కోరండి",
+    saveDraft: "డ్రాఫ్ట్ సేవ్ చేయండి",
+    signOff: "ఈ సంచికపై సంతకం చేయండి",
+    signed: "సంతకం చేసిన సంచిక",
+    noSignedVersions: "ఇంకా సంతకం చేసిన సారాంశ సంచికలు లేవు.",
+    historyTitle: "సంచిక చరిత్ర",
+    version: "సంచిక",
+    author: "నమోదు చేసినవారు",
+    changedAt: "నవీకరించిన సమయం",
+    signedLabel: "సంతకం చేశారు",
+    signedBy: "సంతకం చేసినవారు",
+    signedOn: "సంతకం తేదీ",
+    notRecorded: "నమోదు కాలేదు",
+    status: "ప్రణాళిక స్థితి",
+    planNotes: "నిర్వహణ గమనికలు",
+    followUpDate: "తదుపరి సందర్శన తేదీ",
+    treatmentDecision: "చికిత్స అవసరం",
+    provisionalDiagnosis: "తాత్కాలిక నిర్ధారణ",
+    riskFactors: "గుర్తించిన ప్రమాద కారకాలు",
+    managementAdvised: "సూచించిన నిర్వహణ",
+    referralRecommendation: "రిఫరల్ సిఫార్సు",
+    referralPriority: "రిఫరల్ ప్రాధాన్యత",
+    nextFollowUpDate: "తదుపరి సందర్శన తేదీ",
+    treatmentRequiredDecision: "చికిత్స అవసరమనే నిర్ణయం",
+    markReviewed: "సమీక్ష పూర్తయింది",
+    confirmation: "ఈ సారాంశ సంచికపై సంతకం చేయాలా? సంతకం చేసిన సంచిక భద్రపరచబడి లాక్ అవుతుంది.",
+  },
+} as const;
+
 function ClinicalCaseContent() {
   const params = useParams<{ coupleId: string }>();
   const coupleId = params.coupleId;
@@ -579,6 +736,9 @@ function ClinicalCaseContent() {
   const [dirty, setDirty] = useState(false);
   const [bmiValues, setBmiValues] = useState<Record<string, number | null>>({});
   const [selectedCatalog, setSelectedCatalog] = useState("");
+  const [doctorReviewAction, setDoctorReviewAction] = useState<
+    "ADD_NOTE" | "REQUEST_MORE_INFORMATION"
+  >("ADD_NOTE");
   const dirtyRef = useRef(false);
   const dirtySectionsRef = useRef(new Set<string>());
   const customTestInputRef = useRef<HTMLInputElement>(null);
@@ -595,7 +755,7 @@ function ClinicalCaseContent() {
           loading: "Loading clinical case…",
           failed: "Could not load this clinical case.",
           retry: "Reload case",
-          save: "Save section",
+          save: "Save Draft",
           saved: "Saved to server",
           addTest: "Add selected catalogue test",
           testCatalog: "Investigation catalogue",
@@ -624,7 +784,7 @@ function ClinicalCaseContent() {
           loading: "వైద్య కేసును లోడ్ చేస్తున్నాం…",
           failed: "ఈ వైద్య కేసును లోడ్ చేయలేకపోయాం.",
           retry: "కేసును మళ్లీ లోడ్ చేయండి",
-          save: "విభాగాన్ని సేవ్ చేయండి",
+          save: "డ్రాఫ్ట్ సేవ్ చేయండి",
           saved: "సర్వర్‌లో సేవ్ అయింది",
           addTest: "ఎంచుకున్న కేటలాగ్ పరీక్షను జోడించండి",
           testCatalog: "పరీక్షల కేటలాగ్",
@@ -720,6 +880,28 @@ function ClinicalCaseContent() {
           preliminaryAssessment: preliminaryClinicalAssessmentSchema.parse(
             result.preliminaryAssessment ?? {},
           ),
+          classification: clinicalClassificationSchema.parse(
+            result.classification ?? {},
+          ),
+          managementPlan: managementPlanSchema.parse({
+            items: result.managementPlan ?? [],
+          }).items,
+          caseSummary: {
+            ...caseSummarySchema.parse(result.caseSummary ?? {}),
+            coupleId,
+            medicalOfficerName:
+              typeof result.caseSummary?.medicalOfficerName === "string"
+                ? result.caseSummary.medicalOfficerName
+                : null,
+            signedByUserId:
+              typeof result.caseSummary?.signedByUserId === "string"
+                ? result.caseSummary.signedByUserId
+                : null,
+            signedAt:
+              typeof result.caseSummary?.signedAt === "string"
+                ? result.caseSummary.signedAt
+                : null,
+          },
           sectionVersions: result.sectionVersions,
         };
         setClinical(normalized);
@@ -971,7 +1153,72 @@ function ClinicalCaseContent() {
     }
   }
 
-  const mayEditClinical = principal?.role === "COUNSELLOR";
+  async function saveDoctorReview(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const form = event.currentTarget;
+    try {
+      const values = new FormData(form);
+      const body = doctorReviewSchema.parse({
+        expectedVersion: sectionVersions.doctorReview ?? 0,
+        action: values.get("action"),
+        note: values.get("note"),
+        comparedVersionIds: [],
+      });
+      const saved = await apiRequest<{ versionNumber: number }>(
+        `/couples/${encodeURIComponent(coupleId)}/case-sheet/review`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
+      setSectionVersions((current) => ({
+        ...current,
+        doctorReview: saved.versionNumber,
+      }));
+      form.reset();
+      setDoctorReviewAction("ADD_NOTE");
+      setNotice(text.saved);
+      void readClinical(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Review save failed");
+    }
+  }
+
+  async function signOffSummary(form: HTMLFormElement) {
+    setError("");
+    if (!window.confirm(doctorWorkflowCopy[language].confirmation)) return;
+    try {
+      const data = caseSummarySchema.parse(
+        Object.fromEntries(new FormData(form).entries()),
+      );
+      const body = caseSheetClinicalSaveSchema.parse({
+        section: "caseSummary",
+        expectedVersion: sectionVersions.caseSummary ?? 0,
+        data,
+      });
+      const signed = await apiRequest<{ versionNumber: number }>(
+        `/couples/${encodeURIComponent(coupleId)}/case-sheet/sign-off`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        },
+      );
+      setSectionVersions((current) => ({
+        ...current,
+        caseSummary: signed.versionNumber,
+      }));
+      setNotice(text.saved);
+      void readClinical(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Sign-off failed");
+    }
+  }
+
+  const mayEditClinical =
+    principal?.role === "COUNSELLOR" || principal?.role === "DOCTOR";
   const mayEditDecisions = principal?.role === "DOCTOR";
   const mayEditPreliminaryAssessment = mayEditClinical || mayEditDecisions;
   const backHref =
@@ -1005,6 +1252,18 @@ function ClinicalCaseContent() {
               className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline"
             >
               {language === "en" ? "Medical documents" : "వైద్య పత్రాలు"}
+            </Link>
+            <Link
+              href={`/app/my-couples/${encodeURIComponent(coupleId)}/history`}
+              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline"
+            >
+              {doctorWorkflowCopy[language].history}
+            </Link>
+            <Link
+              href={`/app/care/${encodeURIComponent(coupleId)}`}
+              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline"
+            >
+              {doctorWorkflowCopy[language].care}
             </Link>
             {loading && <p role="status">{text.loading}</p>}
             {error && (
@@ -1147,13 +1406,6 @@ function ClinicalCaseContent() {
                     {mayEditClinical && (
                       <Button type="submit">{text.save}</Button>
                     )}
-                    {!mayEditClinical && (
-                      <p className="text-sm text-slate-600">
-                        {language === "en"
-                          ? "Doctor view is read-only; counsellor examination entries are unchanged."
-                          : "వైద్యుడి వీక్షణ మాత్రమే; కౌన్సెలర్ పరీక్ష నమోదు మారదు."}
-                      </p>
-                    )}
                   </form>
                 </Card>
 
@@ -1248,13 +1500,6 @@ function ClinicalCaseContent() {
                     })}
                     {mayEditClinical && (
                       <Button type="submit">{text.save}</Button>
-                    )}
-                    {!mayEditClinical && (
-                      <p className="text-sm text-slate-600">
-                        {language === "en"
-                          ? "Doctor view is read-only."
-                          : "వైద్యుడి వీక్షణ మాత్రమే."}
-                      </p>
                     )}
                   </form>
                 </Card>
@@ -1759,7 +2004,7 @@ function ClinicalCaseContent() {
                       <Button type="submit">{text.save}</Button>
                     </form>
                   )}
-                  {!mayEditClinical &&
+                  {principal?.role === "DOCTOR" &&
                     draftInvestigations.map((record) => (
                       <div
                         key={record.id}
@@ -1805,9 +2050,7 @@ function ClinicalCaseContent() {
                             />
                           </label>
                           <Button type="submit">
-                            {language === "en"
-                              ? "Save doctor review"
-                              : "వైద్యుడి సమీక్షను సేవ్ చేయండి"}
+                            {doctorWorkflowCopy[language].markReviewed}
                           </Button>
                         </form>
                       </div>
@@ -2023,6 +2266,286 @@ function ClinicalCaseContent() {
                     )}
                   </form>
                 </Card>
+
+                {mayEditDecisions && (
+                  <>
+                    <h2 className="border-b-2 border-[#176e68] pb-2 text-2xl font-bold text-[#183b56]">
+                      {doctorWorkflowCopy[language].stage3}
+                    </h2>
+
+                    <Card className="p-5">
+                      <h3 className="text-xl font-bold text-[#183b56]">
+                        {doctorWorkflowCopy[language].observations}
+                      </h3>
+                      <form className="mt-4 space-y-4" onSubmit={saveDoctorReview}>
+                        <label className="block text-sm font-semibold">
+                          {doctorWorkflowCopy[language].action}
+                          <select
+                            name="action"
+                            value={doctorReviewAction}
+                            onChange={(event) => setDoctorReviewAction(event.target.value as typeof doctorReviewAction)}
+                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                          >
+                            {doctorReviewActions.map((action) => (
+                              <option key={action.value} value={action.value}>
+                                {action[language]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="block text-sm font-semibold">
+                          {doctorWorkflowCopy[language].note}
+                          <textarea name="note" required minLength={1} maxLength={2000} rows={3} className="mt-1 min-h-24 w-full rounded-lg border border-slate-300 bg-white p-3" />
+                        </label>
+                        <Button type="submit" className="bg-[#176e68] text-white">
+                          {doctorReviewAction === "REQUEST_MORE_INFORMATION"
+                            ? doctorWorkflowCopy[language].requestInformation
+                            : doctorWorkflowCopy[language].saveNote}
+                        </Button>
+                      </form>
+                      {clinical.versions.filter((version) => version.section === "doctorReview").length > 0 && (
+                        <ol className="mt-5 space-y-2">
+                          {clinical.versions
+                            .filter((version) => version.section === "doctorReview")
+                            .map((version) => {
+                              const snapshot = version.snapshot as { action?: string; note?: string };
+                              return (
+                                <li key={version.id} className="rounded-lg bg-slate-50 p-3 text-sm">
+                                  <p className="font-semibold">{version.changedBy?.displayName ?? version.changedByUserId} · {new Date(version.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
+                                  <p className="mt-1">{snapshot.note}</p>
+                                </li>
+                              );
+                            })}
+                        </ol>
+                      )}
+                    </Card>
+
+                    <Card className="p-5">
+                      <h3 className="text-xl font-bold text-[#183b56]">
+                        {doctorWorkflowCopy[language].classification}
+                      </h3>
+                      <form
+                        className="mt-4 space-y-4"
+                        onChange={() => markChanged("clinicalClassification")}
+                        onSubmit={(event) => {
+                          const form = event.currentTarget;
+                          void saveSection(event, "clinicalClassification", () => {
+                            const selected = new FormData(form)
+                              .getAll("classifications")
+                              .map(String);
+                            return clinicalClassificationSchema.parse({
+                              classification: selected[0] ?? null,
+                              classifications: selected,
+                            });
+                          });
+                        }}
+                      >
+                        <fieldset className="grid gap-3 sm:grid-cols-2">
+                          {classificationOptions.map((option) => (
+                            <label key={option.value} className="flex min-h-11 items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+                              <input
+                                type="checkbox"
+                                name="classifications"
+                                value={option.value}
+                                defaultChecked={clinical.classification?.classifications.includes(option.value) ?? false}
+                                className="mt-1 size-4"
+                              />
+                              {option[language]}
+                            </label>
+                          ))}
+                        </fieldset>
+                        <Button type="submit" className="bg-[#176e68] text-white">
+                          {text.save}
+                        </Button>
+                      </form>
+                    </Card>
+
+                    <Card className="p-5">
+                      <h3 className="text-xl font-bold text-[#183b56]">
+                        {doctorWorkflowCopy[language].management}
+                      </h3>
+                      <form
+                        className="mt-4 space-y-4"
+                        onChange={() => markChanged("managementPlan")}
+                        onSubmit={(event) => {
+                          const form = event.currentTarget;
+                          void saveSection(event, "managementPlan", () => {
+                            const values = new FormData(form);
+                            return managementPlanSchema.parse({
+                              items: managementPlanOptions.map((option) => {
+                                const existing = clinical.managementPlan.find(
+                                  (item) => item.code === option.code,
+                                );
+                                return {
+                                  code: option.code,
+                                  status:
+                                    values.get(`${option.code}.status`) ??
+                                    existing?.status ??
+                                    "PENDING",
+                                  notes:
+                                    values.get(`${option.code}.notes`) ??
+                                    existing?.notes ??
+                                    "",
+                                  followUpDate:
+                                    values.get(`${option.code}.followUpDate`) ??
+                                    existing?.followUpDate ??
+                                    "",
+                                  treatmentRequiredDecision:
+                                    values.get(`${option.code}.treatmentRequiredDecision`) ??
+                                    existing?.treatmentRequiredDecision ??
+                                    "NOT_ASKED",
+                                };
+                              }),
+                            });
+                          });
+                        }}
+                      >
+                        <div className="space-y-3">
+                          {managementPlanOptions.map((option) => {
+                            const item = clinical.managementPlan.find(
+                              (candidate) => candidate.code === option.code,
+                            );
+                            return (
+                              <fieldset key={option.code} className="grid gap-3 rounded-lg border border-slate-200 p-4 sm:grid-cols-2">
+                                <legend className="px-2 text-sm font-semibold text-[#183b56]">{option[language]}</legend>
+                                <label className="block text-sm font-semibold">
+                                  {doctorWorkflowCopy[language].status}
+                                  <select name={`${option.code}.status`} defaultValue={item?.status ?? "PENDING"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                                    {planStatusOptions.map((status) => <option key={status.value} value={status.value}>{status[language]}</option>)}
+                                  </select>
+                                </label>
+                                <label className="block text-sm font-semibold">
+                                  {doctorWorkflowCopy[language].treatmentRequiredDecision}
+                                  <select name={`${option.code}.treatmentRequiredDecision`} defaultValue={item?.treatmentRequiredDecision ?? "NOT_ASKED"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                                    {answerOptions.map((answer) => <option key={answer.value} value={answer.value}>{answer[language]}</option>)}
+                                  </select>
+                                </label>
+                                <label className="block text-sm font-semibold sm:col-span-2">
+                                  {doctorWorkflowCopy[language].planNotes}
+                                  <textarea name={`${option.code}.notes`} defaultValue={item?.notes ?? ""} maxLength={2000} rows={2} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 bg-white p-3" />
+                                </label>
+                                {option.code === "FOLLOW_UP_DATE_ASSIGNED" && (
+                                  <label className="block text-sm font-semibold">
+                                    {doctorWorkflowCopy[language].followUpDate}
+                                    <input name={`${option.code}.followUpDate`} type="date" defaultValue={item?.followUpDate ?? ""} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3" />
+                                  </label>
+                                )}
+                              </fieldset>
+                            );
+                          })}
+                        </div>
+                        <Button type="submit" className="bg-[#176e68] text-white">{doctorWorkflowCopy[language].saveDraft}</Button>
+                      </form>
+                    </Card>
+
+                    <Card className="p-5">
+                      <h3 className="text-xl font-bold text-[#183b56]">
+                        {doctorWorkflowCopy[language].summary}
+                      </h3>
+                      {clinical.caseSummary.signedAt && (
+                        <p role="status" className="mt-3 rounded-lg bg-[#eaf7f3] p-3 text-sm text-[#176e68]">
+                          {doctorWorkflowCopy[language].signedLabel}: {clinical.caseSummary.medicalOfficerName ?? doctorWorkflowCopy[language].notRecorded} · {new Date(clinical.caseSummary.signedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
+                        </p>
+                      )}
+                      {clinical.caseSummary.signedAt && clinical.versions.some((version) => version.section === "caseSummary" && !version.signedLocked) && (
+                        <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{doctorWorkflowCopy[language].summaryAddendumDraft}</p>
+                      )}
+                      <form
+                        className="mt-4 space-y-4"
+                        onChange={() => markChanged("caseSummary")}
+                        onSubmit={(event) => {
+                          const form = event.currentTarget;
+                          void saveSection(event, "caseSummary", () =>
+                            caseSummarySchema.parse(
+                              Object.fromEntries(new FormData(form).entries()),
+                            ),
+                          );
+                        }}
+                      >
+                        <Field
+                          spec={{ name: "provisionalDiagnosis", label: { en: doctorWorkflowCopy.en.provisionalDiagnosis, te: doctorWorkflowCopy.te.provisionalDiagnosis }, kind: "textarea" }}
+                          language={language}
+                          value={clinical.caseSummary.provisionalDiagnosis}
+                        />
+                        <Field
+                          spec={{ name: "identifiedRiskFactors", label: { en: doctorWorkflowCopy.en.riskFactors, te: doctorWorkflowCopy.te.riskFactors }, kind: "textarea" }}
+                          language={language}
+                          value={clinical.caseSummary.identifiedRiskFactors}
+                        />
+                        <Field
+                          spec={{ name: "managementAdvised", label: { en: doctorWorkflowCopy.en.managementAdvised, te: doctorWorkflowCopy.te.managementAdvised }, kind: "textarea" }}
+                          language={language}
+                          value={clinical.caseSummary.managementAdvised}
+                        />
+                        <Field
+                          spec={{ name: "referralRecommendation", label: { en: doctorWorkflowCopy.en.referralRecommendation, te: doctorWorkflowCopy.te.referralRecommendation }, kind: "textarea" }}
+                          language={language}
+                          value={clinical.caseSummary.referralRecommendation}
+                        />
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field
+                            spec={{ name: "referralPriority", label: { en: doctorWorkflowCopy.en.referralPriority, te: doctorWorkflowCopy.te.referralPriority }, kind: "select", options: [{ value: "", en: doctorWorkflowCopy.en.notRecorded, te: doctorWorkflowCopy.te.notRecorded }, ...referralPriorityOptions] }}
+                            language={language}
+                            value={clinical.caseSummary.referralPriority}
+                          />
+                          <Field
+                            spec={{ name: "treatmentRequiredDecision", label: { en: doctorWorkflowCopy.en.treatmentRequiredDecision, te: doctorWorkflowCopy.te.treatmentRequiredDecision }, kind: "select", options: answerOptions }}
+                            language={language}
+                            value={clinical.caseSummary.treatmentRequiredDecision}
+                          />
+                          <Field
+                            spec={{ name: "nextFollowUpDate", label: { en: doctorWorkflowCopy.en.nextFollowUpDate, te: doctorWorkflowCopy.te.nextFollowUpDate }, kind: "date" }}
+                            language={language}
+                            value={clinical.caseSummary.nextFollowUpDate}
+                          />
+                        </div>
+                        <div className="flex flex-wrap gap-3">
+                          <Button type="submit" className="bg-[#176e68] text-white">{doctorWorkflowCopy[language].saveDraft}</Button>
+                          <Button type="button" onClick={(event) => {
+                            const form = event.currentTarget.form;
+                            if (form) void signOffSummary(form);
+                          }} className="border border-[#176e68] text-[#176e68]">{doctorWorkflowCopy[language].signOff}</Button>
+                        </div>
+                      </form>
+                    </Card>
+
+                    <Card className="p-5">
+                      <h3 className="text-xl font-bold text-[#183b56]">{doctorWorkflowCopy[language].historyTitle}</h3>
+                      {clinical.versions.length === 0 ? (
+                        <p className="mt-3 text-sm text-slate-600">{doctorWorkflowCopy[language].noSignedVersions}</p>
+                      ) : (
+                        <ol className="mt-4 space-y-3">
+                          {clinical.versions.map((version) => {
+                            const summarySnapshot = version.section === "caseSummary" && version.signedLocked
+                              ? version.snapshot as Partial<CaseSummaryDraft> & { medicalOfficerName?: string; signedAt?: string }
+                              : null;
+                            return (
+                              <li key={version.id} className="rounded-lg border border-slate-200 p-4 text-sm">
+                                <p className="font-semibold text-[#183b56]">
+                                  {version.section.replaceAll(/([A-Z])/g, " $1")} · {doctorWorkflowCopy[language].version} {version.versionNumber}
+                                </p>
+                                <p className="mt-1 text-slate-600">
+                                  {version.changedBy?.displayName ?? version.changedByUserId} ({version.changedBy?.role ?? doctorWorkflowCopy[language].notRecorded}) · {new Date(version.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
+                                  {version.signedLocked ? ` · ${doctorWorkflowCopy[language].signedLabel}` : ""}
+                                </p>
+                                {version.changeSummary && <p className="mt-1 text-slate-600">{version.changeSummary}</p>}
+                                {summarySnapshot && (
+                                  <div className="mt-3 space-y-1 border-t border-slate-100 pt-3">
+                                    {summarySnapshot.provisionalDiagnosis && <p>{doctorWorkflowCopy[language].provisionalDiagnosis}: {summarySnapshot.provisionalDiagnosis}</p>}
+                                    {summarySnapshot.identifiedRiskFactors && <p>{doctorWorkflowCopy[language].riskFactors}: {summarySnapshot.identifiedRiskFactors}</p>}
+                                    {summarySnapshot.managementAdvised && <p>{doctorWorkflowCopy[language].managementAdvised}: {summarySnapshot.managementAdvised}</p>}
+                                    {summarySnapshot.referralRecommendation && <p>{doctorWorkflowCopy[language].referralRecommendation}: {summarySnapshot.referralRecommendation}</p>}
+                                    <p>{doctorWorkflowCopy[language].signedBy}: {summarySnapshot.medicalOfficerName ?? doctorWorkflowCopy[language].notRecorded}</p>
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                    </Card>
+                  </>
+                )}
 
               </>
             )}

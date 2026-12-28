@@ -12,6 +12,7 @@ type PartnerSex = "FEMALE" | "MALE";
 type DocumentStatus =
   | "UPLOADED"
   | "PENDING_REVIEW"
+  | "REVIEWED"
   | "APPROVED_FOR_RELEASE"
   | "RELEASED_TO_PATIENT"
   | "REJECTED"
@@ -85,10 +86,13 @@ function CoupleDocumentsContent() {
         uploaded: "Uploaded",
         uploadedBy: "Uploaded by",
         status: "Status",
+        firstReviewStatus: "1st review completed",
         reviewNotes: "Review notes",
         recipients: "Release to",
         sendReview: "Submit for review",
         approve: "Approve for release",
+        firstReviewComplete: "Mark 1st review completed",
+        scheduleFollowUp: "Schedule follow-up",
         reject: "Reject",
         release: "Release to selected partner(s)",
         revoke: "Revoke patient access",
@@ -118,10 +122,13 @@ function CoupleDocumentsContent() {
         uploaded: "అప్‌లోడ్ తేదీ",
         uploadedBy: "అప్‌లోడ్ చేసినవారు",
         status: "స్థితి",
+        firstReviewStatus: "1వ సమీక్ష పూర్తయింది",
         reviewNotes: "సమీక్ష గమనికలు",
         recipients: "విడుదల చేయవలసినవారు",
         sendReview: "సమీక్షకు పంపండి",
         approve: "విడుదలకు ఆమోదించండి",
+        firstReviewComplete: "1వ సమీక్ష పూర్తయినట్లు గుర్తించండి",
+        scheduleFollowUp: "తదుపరి సందర్శన షెడ్యూల్ చేయండి",
         reject: "తిరస్కరించండి",
         release: "ఎంచుకున్న భాగస్వామికి విడుదల చేయండి",
         revoke: "రోగి ప్రాప్యతను ఉపసంహరించండి",
@@ -319,7 +326,7 @@ function CoupleDocumentsContent() {
                       </p>
                       {report.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{report.description}</p>}
                       <p className="mt-2 text-xs text-slate-500">{text.uploaded}: {new Date(report.uploadedAt).toLocaleDateString(language === "en" ? "en" : "te-IN")} · {text.uploadedBy}: {report.uploadedByUserId}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#176e68]">{text.status}: {report.status.replaceAll("_", " ")}</p>
+                      <p className="mt-1 text-sm font-semibold text-[#176e68]">{text.status}: {report.status === "REVIEWED" ? text.firstReviewStatus : report.status.replaceAll("_", " ")}</p>
                       {latestReview?.reviewNotes && <p className="mt-2 text-sm text-slate-700">{text.reviewNotes}: {latestReview.reviewNotes}</p>}
                       {report.status !== "RELEASED_TO_PATIENT" && <p className="mt-1 text-xs text-slate-500">{text.private}</p>}
                     </div>
@@ -364,6 +371,19 @@ function CoupleDocumentsContent() {
                       )}
                       {principal.role === "DOCTOR" && report.status === "PENDING_REVIEW" && (
                         <>
+                          <button type="button" onClick={() => void changeStatus(report, "REVIEWED")} className="min-h-11 rounded-lg bg-[#176e68] px-4 text-sm font-semibold text-white">
+                            {text.firstReviewComplete}
+                          </button>
+                          <button type="button" onClick={() => void changeStatus(report, "REJECTED")} className="min-h-11 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-800">
+                            {text.reject}
+                          </button>
+                        </>
+                      )}
+                      {principal.role === "DOCTOR" && report.status === "REVIEWED" && (
+                        <>
+                          <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#176e68] px-4 text-sm font-semibold text-[#176e68]">
+                            {text.scheduleFollowUp}
+                          </Link>
                           <button type="button" onClick={() => void changeStatus(report, "APPROVED_FOR_RELEASE")} className="min-h-11 rounded-lg bg-[#176e68] px-4 text-sm font-semibold text-white">
                             {text.approve}
                           </button>

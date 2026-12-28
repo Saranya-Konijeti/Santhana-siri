@@ -179,6 +179,11 @@ model User {
   auditActions        AuditLog[]         @relation("AuditActor")
   doctorProfile       DoctorProfile?
   counsellorProfile   CounsellorProfile?
+  recordedAppointments Appointment[]      @relation("AppointmentRecorder")
+  recordedFollowUpVisits FollowUpVisit[] @relation("FollowUpVisitRecorder")
+  createdFollowUps       FollowUp[]      @relation("FollowUpCreator")
+  updatedFollowUps       FollowUp[]      @relation("FollowUpUpdater")
+  reviewedFollowUpVisits FollowUpVisit[] @relation("FollowUpVisitReviewer")
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
   archivedAt          DateTime?
@@ -938,6 +943,8 @@ model Appointment {
   id              String   @id @default(cuid())
   coupleId        String
   couple          Couple   @relation(fields: [coupleId], references: [id])
+  createdByUserId String?
+  createdBy       User?    @relation("AppointmentRecorder", fields: [createdByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   appointmentDate DateTime
   status          String
   purpose         String?
@@ -947,27 +954,40 @@ model Appointment {
 
   @@index([coupleId, appointmentDate])
   @@index([appointmentDate, status])
+  @@index([createdByUserId])
 }
 
 model FollowUp {
-  id          String    @id @default(cuid())
-  coupleId    String
-  couple      Couple    @relation(fields: [coupleId], references: [id])
-  dueDate     DateTime
-  completedAt DateTime?
-  status      String
-  notes       String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  coupleId        String
+  couple          Couple    @relation(fields: [coupleId], references: [id])
+  createdByUserId String?
+  createdBy       User?     @relation("FollowUpCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  updatedByUserId String?
+  updatedBy       User?     @relation("FollowUpUpdater", fields: [updatedByUserId], references: [id], onDelete: SetNull)
+  dueDate         DateTime
+  completedAt     DateTime?
+  status          String
+  notes           String?
+  reason          String?
+  type            String    @default("CLINICAL")
+  priority        String    @default("ROUTINE")
+  instructions    String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([coupleId, dueDate])
   @@index([dueDate, status])
+  @@index([createdByUserId])
+  @@index([updatedByUserId])
 }
 
 model FollowUpVisit {
   id                      String                @id @default(cuid())
   coupleId                String
   couple                  Couple                @relation(fields: [coupleId], references: [id])
+  createdByUserId         String?
+  createdBy               User?                 @relation("FollowUpVisitRecorder", fields: [createdByUserId], references: [id], onDelete: SetNull, onUpdate: Cascade)
   visitDate               DateTime
   coupleAttended          YesNoUnknown          @default(NOT_ASKED)
   investigationsCompleted YesNoUnknown          @default(NOT_ASKED)
@@ -981,10 +1001,17 @@ model FollowUpVisit {
   pregnancyConfirmation   String?
   pregnancyOutcome        PregnancyOutcomeType?
   furtherReferralRequired YesNoUnknown          @default(NOT_ASKED)
+  contactStatus           String?
+  progress                String?
+  clinicalRemarks         String?
+  reviewedByUserId        String?
+  reviewedBy              User?                 @relation("FollowUpVisitReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  reviewedAt              DateTime?
   createdAt               DateTime              @default(now())
   updatedAt               DateTime              @updatedAt
 
   @@index([coupleId, visitDate])
+  @@index([createdByUserId])
 }
 
 model TreatmentRecord {

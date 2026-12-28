@@ -1335,6 +1335,11 @@ export const followUpVisitSchema = z
         .default(null),
     ),
     furtherReferralRequired: yesNoUnknownSchema,
+    contactStatus: z.preprocess(
+      (value) => (value === "" || value === undefined ? null : value),
+      z.enum(["REACHED", "UNREACHABLE", "CALL_BACK_REQUESTED"]).nullable().default(null),
+    ),
+    progress: clinicalText(2000),
   })
   .superRefine((visit, context) => {
     if (
@@ -1367,6 +1372,20 @@ export const followUpVisitSchema = z
       });
     }
   });
+
+export const followUpPlanSchema = z.object({
+  dueDate: requiredClinicalDate,
+  reason: z.string().trim().min(2).max(1000),
+  type: z.enum(["CLINICAL", "COUNSELLING", "INVESTIGATION", "REFERRAL"]),
+  priority: z.enum(["ROUTINE", "SOON", "URGENT"]),
+  instructions: clinicalText(2000),
+});
+
+export const followUpPlanUpdateSchema = followUpPlanSchema.partial();
+
+export const followUpReviewSchema = z.object({
+  clinicalRemarks: clinicalText(2000),
+});
 
 export const counsellorCareWorkflowSchema = z.object({
   coupleId: z.string(),
@@ -1499,6 +1518,7 @@ export const documentPartnerScopeSchema = z.enum(["FEMALE", "MALE", "BOTH"]);
 export const documentStatusSchema = z.enum([
   "UPLOADED",
   "PENDING_REVIEW",
+  "REVIEWED",
   "APPROVED_FOR_RELEASE",
   "RELEASED_TO_PATIENT",
   "REJECTED",
