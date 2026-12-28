@@ -1397,11 +1397,35 @@ export const counsellorCareWorkflowSchema = z.object({
       sessionDate: z.string(),
       category: counsellingCategorySchema,
       status: z.string(),
+      mode: z.enum(["IN_PERSON", "OTHER"]).optional(),
+      participants: z.string().nullable().optional(),
+      consentRecordedBeforeStart: z.boolean().optional(),
       topics: z.array(z.string()),
+      topicsFreeText: z.string().nullable().optional(),
+      assessmentNotes: z.string().nullable().optional(),
       counsellingProvided: z.string().nullable(),
+      recommendations: z.string().nullable().optional(),
+      summaryForCouple: z.string().nullable().optional(),
+      referralRequired: z.string().optional(),
+      followUpRequired: z.string().optional(),
       nextAppointmentDate: z.string().nullable(),
+      createdAt: z.string().optional(),
     }),
   ),
+  appointments: z
+    .array(
+      z
+        .object({
+          id: z.string(),
+          appointmentDate: z.string(),
+          purpose: z.string().nullable(),
+          location: z.string().nullable(),
+          status: z.string(),
+          createdAt: z.string(),
+        })
+        .passthrough(),
+    )
+    .optional(),
   referrals: z.array(
     z
       .object({
@@ -1443,6 +1467,10 @@ export const counsellorCareWorkflowSchema = z.object({
       dueDate: z.string(),
       completedAt: z.string().nullable(),
       status: z.string(),
+      reason: z.string().nullable().optional(),
+      type: z.string().optional(),
+      priority: z.string().optional(),
+      instructions: z.string().nullable().optional(),
     }),
   ),
   overdueFollowUps: z.array(

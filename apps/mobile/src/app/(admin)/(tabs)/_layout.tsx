@@ -28,6 +28,14 @@ export default function AdminTabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: t('adminDashboard') }} />
       <Tabs.Screen name="counsellors" options={{ title: t('counsellorMonitoring') }} />
+      <Tabs.Screen
+        name="staff"
+        options={{ title: language === 'en' ? 'Staff' : 'సిబ్బంది' }}
+      />
+      <Tabs.Screen
+        name="locations"
+        options={{ title: language === 'en' ? 'PHCs & villages' : 'పీహెచ్‌సీలు & గ్రామాలు' }}
+      />
     </Tabs>
   );
 }

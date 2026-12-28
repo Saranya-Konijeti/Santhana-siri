@@ -57,6 +57,7 @@ export default function AppShellPage() {
     ? [
         { label: language === "en" ? "Overview" : "సారాంశం", href: "/app" },
         { label: language === "en" ? "Staff" : "సిబ్బంది", href: "/app/staff" },
+        { label: language === "en" ? "Counsellors & teams" : "కౌన్సెలర్లు & బృందాలు", href: "/app/counsellors" },
         { label: language === "en" ? "PHCs & villages" : "పీహెచ్‌సీలు & గ్రామాలు", href: "/app/locations" },
       ]
     : principal?.role === "DOCTOR"

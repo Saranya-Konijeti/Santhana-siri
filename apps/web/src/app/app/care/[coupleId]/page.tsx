@@ -1,6 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Button, Card } from "@/components/ui";
@@ -34,9 +41,19 @@ type CareWorkflow = {
     sessionDate: string;
     category: CounsellingCategory;
     status: "SCHEDULED" | "COMPLETED" | "MISSED" | "CANCELLED";
+    mode: "IN_PERSON" | "OTHER";
+    participants: string | null;
+    consentRecordedBeforeStart: boolean;
     topics: string[];
+    topicsFreeText: string | null;
+    assessmentNotes: string | null;
     counsellingProvided: string | null;
+    recommendations: string | null;
+    summaryForCouple: string | null;
+    referralRequired: string;
+    followUpRequired: string;
     nextAppointmentDate: string | null;
+    createdAt: string;
   }>;
   referrals: Array<{
     id: string;
@@ -207,6 +224,23 @@ function caughtErrorMessage(caught: unknown, fallback: string) {
   return caught instanceof Error ? caught.message : fallback;
 }
 
+function HistoryDisclosure({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <details className="mt-3">
+      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-[#176e68] hover:bg-slate-50">
+        {label}
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  );
+}
+
 function CareWorkflowContent() {
   const params = useParams<{ coupleId: string }>();
   const coupleId = params.coupleId;
@@ -214,6 +248,8 @@ function CareWorkflowContent() {
   const [workflow, setWorkflow] = useState<CareWorkflow | null>(null);
   const [notifications, setNotifications] = useState<CareNotification[]>([]);
   const [category, setCategory] = useState<CounsellingCategory>("INFERTILITY");
+  const [treatmentInitiated, setTreatmentInitiated] = useState("NOT_ASKED");
+  const [pregnancyAchieved, setPregnancyAchieved] = useState("NOT_ASKED");
   const [printSlip, setPrintSlip] = useState<ReferralSlip | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -246,6 +282,11 @@ function CareWorkflowContent() {
     followUpRequired: "Follow-up required",
     nextAppointmentDate: "Next appointment date",
     saveSession: "Save counselling session",
+    history: "History",
+    sessionDetails: "Session details",
+    notRecorded: "Not recorded",
+    consentRecorded: "Consent recorded before session",
+    no: "No",
     sessionHistory: "Session history",
     noSessions: "No counselling sessions recorded.",
     status: "Status",
@@ -349,6 +390,11 @@ function CareWorkflowContent() {
     followUpRequired: "తదుపరి సందర్శన అవసరమా",
     nextAppointmentDate: "తదుపరి అపాయింట్‌మెంట్ తేదీ",
     saveSession: "కౌన్సెలింగ్ సెషన్ సేవ్ చేయండి",
+    history: "చరిత్ర",
+    sessionDetails: "సెషన్ వివరాలు",
+    notRecorded: "నమోదు కాలేదు",
+    consentRecorded: "సెషన్ ముందు సమ్మతి నమోదు చేయబడింది",
+    no: "కాదు",
     sessionHistory: "సెషన్ చరిత్ర",
     noSessions: "కౌన్సెలింగ్ సెషన్లు నమోదు కాలేదు.",
     status: "స్థితి",
@@ -570,7 +616,11 @@ function CareWorkflowContent() {
         body: JSON.stringify(data),
       });
     });
-    if (saved) form.reset();
+    if (saved) {
+      form.reset();
+      setTreatmentInitiated("NOT_ASKED");
+      setPregnancyAchieved("NOT_ASKED");
+    }
   }
 
   async function saveFollowUpPlan(event: FormEvent<HTMLFormElement>, followUpId?: string) {
@@ -646,6 +696,49 @@ function CareWorkflowContent() {
     };
     return translations[code]?.[language] ?? code;
   };
+
+  const completedSessions = workflow?.sessions.filter(
+    (session) => session.status === "COMPLETED",
+  ) ?? [];
+  const currentSessions = workflow?.sessions.filter(
+    (session) => session.status === "SCHEDULED",
+  ) ?? [];
+  const sessionHistory = workflow?.sessions.filter(
+    (session) => session.status !== "SCHEDULED",
+  ) ?? [];
+  const completedAppointments = workflow?.appointments.filter(
+    (appointment) => appointment.status === "COMPLETED",
+  ) ?? [];
+  const currentAppointments = workflow?.appointments.filter(
+    (appointment) => appointment.status === "SCHEDULED",
+  ) ?? [];
+  const appointmentHistory = workflow?.appointments.filter(
+    (appointment) => appointment.status !== "SCHEDULED",
+  ) ?? [];
+  const completedReferrals = workflow?.referrals.filter(
+    (referral) => referral.status === "OUTCOME_RECORDED",
+  ) ?? [];
+  const currentReferrals = workflow?.referrals.filter(
+    (referral) =>
+      referral.status !== "OUTCOME_RECORDED" &&
+      referral.status !== "NOT_ATTENDED" &&
+      referral.status !== "CANCELLED",
+  ) ?? [];
+  const referralHistory = workflow?.referrals.filter(
+    (referral) =>
+      referral.status === "OUTCOME_RECORDED" ||
+      referral.status === "NOT_ATTENDED" ||
+      referral.status === "CANCELLED",
+  ) ?? [];
+  const activeFollowUps = workflow?.followUps.filter(
+    (item) => item.status !== "COMPLETED" && item.status !== "CANCELLED",
+  ) ?? [];
+  const followUpHistoryPlans = workflow?.followUps.filter(
+    (item) => item.status === "COMPLETED" || item.status === "CANCELLED",
+  ) ?? [];
+  const hasFollowUpHistory =
+    (workflow?.followUpVisits.length ?? 0) > 0 ||
+    (workflow?.followUps.some((item) => item.status === "COMPLETED") ?? false);
 
   return (
     <ManagementLayout
@@ -747,29 +840,112 @@ function CareWorkflowContent() {
                   </label>
                   <div className="sm:col-span-2"><Button type="submit">{text.saveSession}</Button></div>
                 </form>}
-                <h3 className="mt-6 font-semibold">{text.sessionHistory}</h3>
-                {workflow.sessions.length === 0 ? <p className="mt-2 text-sm text-slate-600">{text.noSessions}</p> : (
-                  <ul className="mt-3 space-y-3">
-                    {workflow.sessions.map((session) => (
-                      <li key={session.id} className="rounded-xl border border-slate-200 p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <p className="font-semibold">
-                            {optionLabel(categories, session.category, language)} · {dateLabel(session.sessionDate, language)}
-                          </p>
-                          {role === "COUNSELLOR" ? (
-                            <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/sessions/${encodeURIComponent(session.id)}/status`, counsellingSessionStatusSchema, event)}>
-                              <label className="sr-only" htmlFor={`session-status-${session.id}`}>{text.status}</label>
-                              <select id={`session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
-                                {text.sessionStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
-                              </select>
-                              <Button type="submit">{text.updateStatus}</Button>
-                            </form>
-                          ) : <p className="text-sm text-slate-600">{text.status}: {optionLabel(text.sessionStatuses, session.status, language)}</p>}
-                        </div>
-                        <p className="mt-2 text-sm text-slate-600">{session.topics.map((topic) => topics[topic as CounsellingTopicCode]?.[language] ?? topic).join(", ")}</p>
+                {currentSessions.length > 0 && (
+                  <ul className="mt-6 space-y-3">
+                    {currentSessions.map((session) => (
+                      <li key={session.id}>
+                        <details className="rounded-xl border border-slate-200">
+                          <summary className="cursor-pointer list-none p-4">
+                            <span className="font-semibold">
+                              {optionLabel(categories, session.category, language)} · {dateLabel(session.sessionDate, language)}
+                            </span>
+                            <span className="mt-1 block text-sm text-slate-600">
+                              {text.sessionDetails}
+                            </span>
+                          </summary>
+                          <div className="border-t border-slate-200 p-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <p className="text-sm text-slate-600">
+                                {text.status}: {optionLabel(text.sessionStatuses, session.status, language)}
+                              </p>
+                              {role === "COUNSELLOR" && (
+                                <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/sessions/${encodeURIComponent(session.id)}/status`, counsellingSessionStatusSchema, event)}>
+                                  <label className="sr-only" htmlFor={`session-status-${session.id}`}>{text.status}</label>
+                                  <select id={`session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                    {text.sessionStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                                  </select>
+                                  <Button type="submit">{text.updateStatus}</Button>
+                                </form>
+                              )}
+                            </div>
+                            <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                              <div><dt className="font-semibold">{text.mode}</dt><dd className="mt-1 text-slate-700">{session.mode === "IN_PERSON" ? text.inPerson : text.other}</dd></div>
+                              <div><dt className="font-semibold">{text.participants}</dt><dd className="mt-1 whitespace-pre-wrap text-slate-700">{session.participants ?? text.notRecorded}</dd></div>
+                              <div><dt className="font-semibold">{text.consentRecorded}</dt><dd className="mt-1 text-slate-700">{session.consentRecordedBeforeStart ? text.completed : text.no}</dd></div>
+                              <div><dt className="font-semibold">{text.nextAppointmentDate}</dt><dd className="mt-1 text-slate-700">{session.nextAppointmentDate ? dateLabel(session.nextAppointmentDate, language) : text.notRecorded}</dd></div>
+                            </dl>
+                            <div className="mt-4 space-y-3 text-sm">
+                              <div><p className="font-semibold">{text.topics}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.topics.map((topic) => topics[topic as CounsellingTopicCode]?.[language] ?? topic).join(", ") || text.notRecorded}</p></div>
+                              <div><p className="font-semibold">{text.topicsFreeText}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.topicsFreeText ?? text.notRecorded}</p></div>
+                              <div><p className="font-semibold">{text.assessmentNotes}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.assessmentNotes ?? text.notRecorded}</p></div>
+                              <div><p className="font-semibold">{text.counsellingProvided}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.counsellingProvided ?? text.notRecorded}</p></div>
+                              <div><p className="font-semibold">{text.recommendations}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.recommendations ?? text.notRecorded}</p></div>
+                              <div><p className="font-semibold">{text.summaryForCouple}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.summaryForCouple ?? text.notRecorded}</p></div>
+                              <div><p className="font-semibold">{text.referralRequired}</p><p className="mt-1 text-slate-700">{optionLabel(yesNoOptions, session.referralRequired, language)}</p></div>
+                              <div><p className="font-semibold">{text.followUpRequired}</p><p className="mt-1 text-slate-700">{optionLabel(yesNoOptions, session.followUpRequired, language)}</p></div>
+                            </div>
+                            <p className="mt-4 text-xs text-slate-500">{new Date(session.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
+                          </div>
+                        </details>
                       </li>
                     ))}
                   </ul>
+                )}
+                {workflow.sessions.length === 0 && (
+                  <p className="mt-6 text-sm text-slate-600">{text.noSessions}</p>
+                )}
+                {completedSessions.length > 0 && (
+                  <HistoryDisclosure label={text.history}>
+                    <ul className="space-y-3">
+                      {sessionHistory.map((session) => (
+                        <li key={session.id}>
+                          <details className="rounded-xl border border-slate-200">
+                            <summary className="cursor-pointer list-none p-4">
+                              <span className="font-semibold">
+                                {optionLabel(categories, session.category, language)} · {dateLabel(session.sessionDate, language)}
+                              </span>
+                              <span className="mt-1 block text-sm text-slate-600">
+                                {text.sessionDetails}
+                              </span>
+                            </summary>
+                            <div className="border-t border-slate-200 p-4">
+                              <div className="flex flex-wrap items-center justify-between gap-3">
+                                <p className="text-sm text-slate-600">
+                                  {text.status}: {optionLabel(text.sessionStatuses, session.status, language)}
+                                </p>
+                                {role === "COUNSELLOR" && (
+                                  <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/sessions/${encodeURIComponent(session.id)}/status`, counsellingSessionStatusSchema, event)}>
+                                    <label className="sr-only" htmlFor={`history-session-status-${session.id}`}>{text.status}</label>
+                                    <select id={`history-session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                      {text.sessionStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                                    </select>
+                                    <Button type="submit">{text.updateStatus}</Button>
+                                  </form>
+                                )}
+                              </div>
+                              <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                                <div><dt className="font-semibold">{text.mode}</dt><dd className="mt-1 text-slate-700">{session.mode === "IN_PERSON" ? text.inPerson : text.other}</dd></div>
+                                <div><dt className="font-semibold">{text.participants}</dt><dd className="mt-1 whitespace-pre-wrap text-slate-700">{session.participants ?? text.notRecorded}</dd></div>
+                                <div><dt className="font-semibold">{text.consentRecorded}</dt><dd className="mt-1 text-slate-700">{session.consentRecordedBeforeStart ? text.completed : text.no}</dd></div>
+                                <div><dt className="font-semibold">{text.nextAppointmentDate}</dt><dd className="mt-1 text-slate-700">{session.nextAppointmentDate ? dateLabel(session.nextAppointmentDate, language) : text.notRecorded}</dd></div>
+                              </dl>
+                              <div className="mt-4 space-y-3 text-sm">
+                                <div><p className="font-semibold">{text.topics}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.topics.map((topic) => topics[topic as CounsellingTopicCode]?.[language] ?? topic).join(", ") || text.notRecorded}</p></div>
+                                <div><p className="font-semibold">{text.topicsFreeText}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.topicsFreeText ?? text.notRecorded}</p></div>
+                                <div><p className="font-semibold">{text.assessmentNotes}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.assessmentNotes ?? text.notRecorded}</p></div>
+                                <div><p className="font-semibold">{text.counsellingProvided}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.counsellingProvided ?? text.notRecorded}</p></div>
+                                <div><p className="font-semibold">{text.recommendations}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.recommendations ?? text.notRecorded}</p></div>
+                                <div><p className="font-semibold">{text.summaryForCouple}</p><p className="mt-1 whitespace-pre-wrap text-slate-700">{session.summaryForCouple ?? text.notRecorded}</p></div>
+                                <div><p className="font-semibold">{text.referralRequired}</p><p className="mt-1 text-slate-700">{optionLabel(yesNoOptions, session.referralRequired, language)}</p></div>
+                                <div><p className="font-semibold">{text.followUpRequired}</p><p className="mt-1 text-slate-700">{optionLabel(yesNoOptions, session.followUpRequired, language)}</p></div>
+                              </div>
+                              <p className="mt-4 text-xs text-slate-500">{new Date(session.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
+                            </div>
+                          </details>
+                        </li>
+                      ))}
+                    </ul>
+                  </HistoryDisclosure>
                 )}
               </Card>
 
@@ -782,8 +958,8 @@ function CareWorkflowContent() {
                     <label className="text-sm font-semibold">{text.location}<input name="location" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
                     <Button type="submit">{text.scheduleAppointment}</Button>
                   </form>}
-                  <ul className="mt-4 space-y-2">
-                    {workflow.appointments.map((appointment) => (
+                  {currentAppointments.length > 0 && <ul className="mt-4 space-y-2">
+                    {currentAppointments.map((appointment) => (
                       <li key={appointment.id} className="rounded-lg border border-slate-200 p-3">
                         <p className="font-semibold">{dateLabel(appointment.appointmentDate, language)} · {appointment.purpose ?? ""}</p>
                         <p className="text-sm text-slate-600">{appointment.location ?? ""}</p>
@@ -798,7 +974,28 @@ function CareWorkflowContent() {
                         ) : <p className="mt-2 text-sm text-slate-600">{text.status}: {optionLabel(appointmentStatuses, appointment.status, language)}</p>}
                       </li>
                     ))}
-                  </ul>
+                  </ul>}
+                  {completedAppointments.length > 0 && (
+                    <HistoryDisclosure label={text.history}>
+                      <ul className="space-y-2">
+                        {appointmentHistory.map((appointment) => (
+                          <li key={appointment.id} className="rounded-lg border border-slate-200 p-3">
+                            <p className="font-semibold">{dateLabel(appointment.appointmentDate, language)} · {appointment.purpose ?? ""}</p>
+                            <p className="text-sm text-slate-600">{appointment.location ?? ""}</p>
+                            <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {appointment.createdBy?.person?.name ?? appointment.createdBy?.username ?? appointment.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(appointment.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
+                            {role === "COUNSELLOR" ? (
+                              <form className="mt-2 flex gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/appointments/${encodeURIComponent(appointment.id)}/status`, appointmentStatusSchema, event)}>
+                                <select name="status" defaultValue={appointment.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                  {appointmentStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                                </select>
+                                <Button type="submit">{text.updateStatus}</Button>
+                              </form>
+                            ) : <p className="mt-2 text-sm text-slate-600">{text.status}: {optionLabel(appointmentStatuses, appointment.status, language)}</p>}
+                          </li>
+                        ))}
+                      </ul>
+                    </HistoryDisclosure>
+                  )}
                 </Card>
 
                 <Card className="p-5">
@@ -832,8 +1029,8 @@ function CareWorkflowContent() {
                     )}
                     <Button type="submit">{text.createReferral}</Button>
                   </form>
-                  <ul className="mt-4 space-y-4">
-                    {workflow.referrals.map((referral) => (
+                  {currentReferrals.length > 0 && <ul className="mt-4 space-y-4">
+                    {currentReferrals.map((referral) => (
                       <li key={referral.id} className="rounded-xl border border-slate-200 p-4">
                         <p className="font-semibold">{referral.referralId} · {dateLabel(referral.referralDate, language)}</p>
                         <p className="mt-1 text-sm">{referral.hospitalInstitution} · {optionLabel(priorityOptions, referral.priority, language)}</p>
@@ -854,7 +1051,34 @@ function CareWorkflowContent() {
                         </ol>
                       </li>
                     ))}
-                  </ul>
+                  </ul>}
+                  {completedReferrals.length > 0 && (
+                    <HistoryDisclosure label={text.history}>
+                      <ul className="space-y-4">
+                        {referralHistory.map((referral) => (
+                          <li key={referral.id} className="rounded-xl border border-slate-200 p-4">
+                            <p className="font-semibold">{referral.referralId} · {dateLabel(referral.referralDate, language)}</p>
+                            <p className="mt-1 text-sm">{referral.hospitalInstitution} · {optionLabel(priorityOptions, referral.priority, language)}</p>
+                            <p className="mt-1 text-sm text-slate-600">{referral.reason}</p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <Button type="button" onClick={() => void printReferral(referral.id)}>{text.referralSlip}</Button>
+                              <form className="flex flex-wrap gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/referrals/${encodeURIComponent(referral.id)}/status`, referralStatusUpdateSchema, event)}>
+                                <select name="status" defaultValue={referral.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                  {text.referralStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                                </select>
+                                <input name="outcome" maxLength={2000} aria-label={text.referralOutcomeInput} placeholder={text.referralOutcomeInput} className="min-h-10 min-w-36 rounded-lg border border-slate-300 px-2" />
+                                <input name="followUpNotes" maxLength={2000} aria-label={text.referralFollowUpInput} placeholder={text.referralFollowUpInput} className="min-h-10 min-w-36 rounded-lg border border-slate-300 px-2" />
+                                <Button type="submit">{text.updateStatus}</Button>
+                              </form>
+                            </div>
+                            <ol className="mt-3 space-y-1 text-xs text-slate-600">
+                              {referral.statusHistory.map((item, index) => <li key={`${referral.id}-${index}`}>{optionLabel(text.referralStatuses, item.status, language)} · {new Date(item.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}{item.note ? ` · ${item.note}` : ""}</li>)}
+                            </ol>
+                          </li>
+                        ))}
+                      </ul>
+                    </HistoryDisclosure>
+                  )}
                 </Card>
               </div>
 
@@ -874,9 +1098,8 @@ function CareWorkflowContent() {
                       <label className="text-sm font-semibold sm:col-span-2">{text.instructions}<textarea name="instructions" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>
                       <div><Button type="submit">{text.saveFollowUp}</Button></div>
                     </form>
-                    <h3 className="mt-5 font-semibold">{language === "en" ? "Follow-up history" : "తదుపరి సందర్శన చరిత్ర"}</h3>
-                    <ul className="mt-2 space-y-3">
-                      {workflow.followUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3">
+                    <ul className="mt-5 space-y-3">
+                      {activeFollowUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3">
                         <p className="text-sm font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
                         <p className="mt-1 text-sm">{item.reason ?? "—"}</p>
                         {item.instructions && <p className="mt-1 text-sm text-slate-600">{item.instructions}</p>}
@@ -896,8 +1119,8 @@ function CareWorkflowContent() {
                     </ul>
                   </>
                 )}
-                {role === "COUNSELLOR" && <ol className="mt-4 space-y-2" aria-label={language === "en" ? "Follow-up history" : "తదుపరి సందర్శన చరిత్ర"}>
-                  {workflow.followUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                {role === "COUNSELLOR" && <ol className="mt-4 space-y-2" aria-label={language === "en" ? "Active follow-ups" : "సక్రియ తదుపరి సందర్శనలు"}>
+                  {activeFollowUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
                     <p className="font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
                     {item.reason && <p className="mt-1">{item.reason}</p>}
                     {item.instructions && <p className="mt-1 text-slate-600">{text.instructions}: {item.instructions}</p>}
@@ -913,58 +1136,92 @@ function CareWorkflowContent() {
                   </div>
                 )}
                 {workflow.overdueFollowUps.length === 0 && <p className="mt-3 text-sm text-slate-600">{text.noOverdue}</p>}
-                <form key={workflow.followUpVisits.length} className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpVisit(event)}>
-                  <label className="text-sm font-semibold">{text.visitDate}<input name="visitDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                  {role === "COUNSELLOR" && <label className="text-sm font-semibold">{text.contactStatus}<select name="contactStatus" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option><option value="REACHED">{language === "en" ? "Reached" : "సంప్రదించారు"}</option><option value="UNREACHABLE">{language === "en" ? "Unreachable" : "సంప్రదించలేకపోయారు"}</option><option value="CALL_BACK_REQUESTED">{language === "en" ? "Callback requested" : "తిరిగి కాల్ చేయమన్నారు"}</option></select></label>}
-                  <label className="text-sm font-semibold">{text.chooseDueFollowUp}
-                    <select name="followUpId" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
-                      <option value="">{language === "en" ? "No scheduled visit" : "షెడ్యూల్ చేసిన సందర్శన లేదు"}</option>
-                      {workflow.followUps.filter((item) => !item.completedAt && item.status !== "CANCELLED").map((item) => <option key={item.id} value={item.id}>{dateLabel(item.dueDate, language)} · {item.status}</option>)}
-                    </select>
-                  </label>
-                  {[
-                    ["coupleAttended", text.coupleAttended],
-                    ["investigationsCompleted", text.investigationsCompleted],
-                    ["specialistConsultation", text.specialistConsultation],
-                    ["treatmentInitiated", text.treatmentInitiated],
-                    ["pregnancyAchieved", text.pregnancyAchieved],
-                    ["furtherReferralRequired", text.furtherReferralRequired],
-                  ].map(([name, label]) => (
-                    <label key={name} className="text-sm font-semibold">{label}
-                      <select name={name} defaultValue="NOT_ASKED" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
-                        {yesNoOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                {role === "COUNSELLOR" && (
+                  <form key={workflow.followUpVisits.length} className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpVisit(event)}>
+                    <label className="text-sm font-semibold">{text.visitDate}<input name="visitDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.contactStatus}<select name="contactStatus" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option><option value="REACHED">{language === "en" ? "Reached" : "సంప్రదించారు"}</option><option value="UNREACHABLE">{language === "en" ? "Unreachable" : "సంప్రదించలేకపోయారు"}</option><option value="CALL_BACK_REQUESTED">{language === "en" ? "Callback requested" : "తిరిగి కాల్ చేయమన్నారు"}</option></select></label>
+                    <label className="text-sm font-semibold">{text.chooseDueFollowUp}
+                      <select name="followUpId" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                        <option value="">{language === "en" ? "No scheduled visit" : "షెడ్యూల్ చేసిన సందర్శన లేదు"}</option>
+                        {workflow.followUps.filter((item) => !item.completedAt && item.status !== "CANCELLED").map((item) => <option key={item.id} value={item.id}>{dateLabel(item.dueDate, language)} · {item.status}</option>)}
                       </select>
                     </label>
-                  ))}
-                  {role === "COUNSELLOR" && <label className="text-sm font-semibold sm:col-span-2">{text.progress}<textarea name="progress" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>}
-                  <label className="text-sm font-semibold">{text.treatmentDate}<input name="treatmentInitiationDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                  <label className="text-sm font-semibold">{text.treatmentType}<input name="treatmentTypeText" maxLength={500} aria-describedby="treatment-guidance" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /><span id="treatment-guidance" className="mt-1 block text-xs font-normal text-slate-600">{text.treatmentHint}</span></label>
-                  <label className="text-sm font-semibold">{text.treatmentFacility}<input name="treatmentFacility" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                  <label className="text-sm font-semibold">{text.pregnancyDate}<input name="pregnancyAchievedDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                  <label className="text-sm font-semibold">{text.pregnancyConfirmation}<input name="pregnancyConfirmation" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                  <label className="text-sm font-semibold">{text.pregnancyOutcome}
-                    <select name="pregnancyOutcome" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
-                      <option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option>
-                      {outcomeOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
-                    </select>
-                  </label>
-                  <div className="sm:col-span-2"><Button type="submit">{text.completeVisit}</Button></div>
-                </form>
-                <ol className="mt-5 space-y-2">
-                  {workflow.followUpVisits.map((visit) => (
-                    <li key={visit.id} className="rounded-lg border border-slate-200 p-3 text-sm">
-                      {dateLabel(visit.visitDate, language)} · {text.coupleAttended}: {optionLabel(yesNoOptions, visit.coupleAttended, language)}
-                      {visit.contactStatus && <span className="ml-2">· {text.contactStatus}: {visit.contactStatus}</span>}
-                      <p className="mt-1 text-xs text-slate-500">
-                        {text.recordedBy}: {visit.createdBy?.person?.name ?? visit.createdBy?.username ?? visit.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(visit.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}
-                      </p>
-                      {visit.pregnancyAchieved === "YES" && <span className="ml-2 font-semibold text-emerald-800">{text.pregnancyAchieved}: {optionLabel(outcomeOptions, visit.pregnancyOutcome ?? "ONGOING", language)}</span>}
-                      {visit.progress && <p className="mt-1">{text.progress}: {visit.progress}</p>}
-                      {visit.clinicalRemarks && <p className="mt-1">{text.doctorRemarks}: {visit.clinicalRemarks}</p>}
-                      {role === "DOCTOR" && <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => void reviewVisit(event, visit.id)}><input name="clinicalRemarks" aria-label={text.doctorRemarks} defaultValue={visit.clinicalRemarks ?? ""} maxLength={2000} className="min-h-10 min-w-56 flex-1 rounded-lg border border-slate-300 px-3" /><Button type="submit">{text.reviewUpdate}</Button></form>}
-                    </li>
-                  ))}
-                </ol>
+                    {[
+                      ["coupleAttended", text.coupleAttended],
+                      ["investigationsCompleted", text.investigationsCompleted],
+                      ["specialistConsultation", text.specialistConsultation],
+                      ["treatmentInitiated", text.treatmentInitiated],
+                      ["pregnancyAchieved", text.pregnancyAchieved],
+                      ["furtherReferralRequired", text.furtherReferralRequired],
+                    ].map(([name, label]) => (
+                      <label key={name} className="text-sm font-semibold">{label}
+                        <select
+                          name={name}
+                          defaultValue="NOT_ASKED"
+                          onChange={(event) => {
+                            if (name === "treatmentInitiated") setTreatmentInitiated(event.target.value);
+                            if (name === "pregnancyAchieved") setPregnancyAchieved(event.target.value);
+                          }}
+                          className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                        >
+                          {yesNoOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                        </select>
+                      </label>
+                    ))}
+                    <label className="text-sm font-semibold sm:col-span-2">{text.progress}<textarea name="progress" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>
+                    <label className="text-sm font-semibold">{text.treatmentDate}<input name="treatmentInitiationDate" type="date" required={treatmentInitiated === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.treatmentType}<input name="treatmentTypeText" maxLength={500} required={treatmentInitiated === "YES"} aria-describedby="treatment-guidance" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /><span id="treatment-guidance" className="mt-1 block text-xs font-normal text-slate-600">{text.treatmentHint}</span></label>
+                    <label className="text-sm font-semibold">{text.treatmentFacility}<input name="treatmentFacility" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.pregnancyDate}<input name="pregnancyAchievedDate" type="date" required={pregnancyAchieved === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.pregnancyConfirmation}<input name="pregnancyConfirmation" maxLength={500} required={pregnancyAchieved === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.pregnancyOutcome}
+                      <select name="pregnancyOutcome" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                        <option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option>
+                        {outcomeOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
+                      </select>
+                    </label>
+                    <div className="sm:col-span-2"><Button type="submit">{text.completeVisit}</Button></div>
+                  </form>
+                )}
+                {hasFollowUpHistory && (
+                  <HistoryDisclosure label={text.history}>
+                    {role === "DOCTOR" && (
+                      <ul className="space-y-3">
+                        {followUpHistoryPlans.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3">
+                          <p className="text-sm font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
+                          <p className="mt-1 text-sm">{item.reason ?? "—"}</p>
+                          {item.instructions && <p className="mt-1 text-sm text-slate-600">{item.instructions}</p>}
+                          <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {item.createdBy?.person?.name ?? item.createdBy?.username ?? item.createdByUserId ?? "—"}{item.updatedBy ? ` · ${text.updatedBy}: ${item.updatedBy.person?.name ?? item.updatedBy.username}` : ""}</p>
+                        </li>)}
+                      </ul>
+                    )}
+                    {role === "COUNSELLOR" && (
+                      <ol className="space-y-2" aria-label={language === "en" ? "Follow-up history" : "తదుపరి సందర్శన చరిత్ర"}>
+                        {followUpHistoryPlans.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                          <p className="font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
+                          {item.reason && <p className="mt-1">{item.reason}</p>}
+                          {item.instructions && <p className="mt-1 text-slate-600">{text.instructions}: {item.instructions}</p>}
+                          <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {item.createdBy?.person?.name ?? item.createdBy?.username ?? item.createdByUserId ?? "—"}{item.updatedBy ? ` · ${text.updatedBy}: ${item.updatedBy.person?.name ?? item.updatedBy.username}` : ""}</p>
+                        </li>)}
+                      </ol>
+                    )}
+                    <ol className="mt-3 space-y-2">
+                      {workflow.followUpVisits.map((visit) => (
+                        <li key={visit.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                          {dateLabel(visit.visitDate, language)} · {text.coupleAttended}: {optionLabel(yesNoOptions, visit.coupleAttended, language)}
+                          {visit.contactStatus && <span className="ml-2">· {text.contactStatus}: {visit.contactStatus}</span>}
+                          <p className="mt-1 text-xs text-slate-500">
+                            {text.recordedBy}: {visit.createdBy?.person?.name ?? visit.createdBy?.username ?? visit.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(visit.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}
+                          </p>
+                          {visit.pregnancyAchieved === "YES" && <span className="ml-2 font-semibold text-emerald-800">{text.pregnancyAchieved}: {optionLabel(outcomeOptions, visit.pregnancyOutcome ?? "ONGOING", language)}</span>}
+                          {visit.progress && <p className="mt-1">{text.progress}: {visit.progress}</p>}
+                          {visit.clinicalRemarks && <p className="mt-1">{text.doctorRemarks}: {visit.clinicalRemarks}</p>}
+                          {role === "DOCTOR" && <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => void reviewVisit(event, visit.id)}><input name="clinicalRemarks" aria-label={text.doctorRemarks} defaultValue={visit.clinicalRemarks ?? ""} maxLength={2000} className="min-h-10 min-w-56 flex-1 rounded-lg border border-slate-300 px-3" /><Button type="submit">{text.reviewUpdate}</Button></form>}
+                        </li>
+                      ))}
+                    </ol>
+                  </HistoryDisclosure>
+                )}
                 <h3 className="mt-6 font-semibold">{text.pregnancyRecords}</h3>
                 {workflow.pregnancyOutcomes.length === 0 ? <p className="mt-2 text-sm text-slate-600">{text.noPregnancies}</p> : (
                   <ul className="mt-2 space-y-2">

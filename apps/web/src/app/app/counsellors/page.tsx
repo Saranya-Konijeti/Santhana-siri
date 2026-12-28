@@ -336,11 +336,11 @@ export default function CounsellorManagementPage() {
   }
 
   return (
-    <ManagementLayout allowedRoles={["DOCTOR"]} title={{ en: "Counsellors & teams", te: "కౌన్సెలర్లు & బృందాలు" }}>
-      {() => (
+    <ManagementLayout allowedRoles={["ADMIN", "DOCTOR"]} title={{ en: "Counsellors & teams", te: "కౌన్సెలర్లు & బృందాలు" }}>
+      {({ role }) => (
         <div className="mt-6 space-y-6">
           {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-          <Card className="p-5 sm:p-6">
+          {role === "DOCTOR" && <Card className="p-5 sm:p-6">
             <h2 className="text-xl font-bold text-[#183b56]">{text.addCounsellor}</h2>
             <form onSubmit={createCounsellor} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-sm font-semibold">{text.name}<Input name="counsellor-name" className="mt-2" required minLength={2} maxLength={128} /></label>
@@ -363,7 +363,7 @@ export default function CounsellorManagementPage() {
             {temporaryPassword && <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4" aria-live="polite">
               <p className="font-semibold text-[#183b56]">{text.oneTimePassword}</p><code data-testid="temporary-password" className="mt-2 block break-all text-lg">{temporaryPassword}</code><p className="mt-2 text-sm text-slate-700">{text.secureShare}</p>
             </div>}
-          </Card>
+          </Card>}
 
           <Card className="p-5 sm:p-6">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

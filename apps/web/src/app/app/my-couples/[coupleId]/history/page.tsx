@@ -713,15 +713,6 @@ function CaseSheetHistoryContent() {
                     </li>
                   ))}
                 </ol>
-                {role === "DOCTOR" && (
-                  <ol className="mt-4 space-y-2">
-                    {history.versions.map((version) => (
-                      <li key={version.id} className="text-xs text-slate-500">
-                        {text.steps[stepSections.indexOf(version.section)] ?? version.section} · {text.author}: {version.changedBy?.displayName ?? version.changedByUserId} · {text.changedAt}: {new Date(version.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
-                      </li>
-                    ))}
-                  </ol>
-                )}
                 <p className="mt-3 text-sm text-slate-600">{text.incomplete}</p>
               </Card>
 
