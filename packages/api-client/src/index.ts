@@ -290,7 +290,6 @@ export class ApiClient {
       await this.request('/organisation/counsellors'),
     );
   }
-
   async getCounsellorActivity(profileId: string): Promise<CounsellorActivity> {
     return counsellorActivitySchema.parse(
       await this.request(

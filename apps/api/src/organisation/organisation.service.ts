@@ -214,7 +214,6 @@ export class OrganisationService {
       orderBy: { createdAt: 'asc' },
     });
   }
-
   async createDoctor(
     principal: AuthPrincipal,
     input: {

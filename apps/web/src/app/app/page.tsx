@@ -57,6 +57,7 @@ export default function AppShellPage() {
     ? [
         { label: language === "en" ? "Overview" : "సారాంశం", href: "/app" },
         { label: language === "en" ? "Staff" : "సిబ్బంది", href: "/app/staff" },
+        { label: language === "en" ? "Counsellors & teams" : "కౌన్సెలర్లు & బృందాలు", href: "/app/counsellors" },
         { label: language === "en" ? "PHCs & villages" : "పీహెచ్‌సీలు & గ్రామాలు", href: "/app/locations" },
       ]
     : principal?.role === "DOCTOR"
@@ -88,6 +89,9 @@ export default function AppShellPage() {
             <button type="button" onClick={() => setMenuOpen((value) => !value)} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3" aria-expanded={menuOpen}><span className="hidden text-sm sm:inline">{principal?.username ?? "Profile"}</span></button>
           </div>
         </header>
+        {principal && <nav aria-label={language === "en" ? "Application navigation" : "అప్లికేషన్ నావిగేషన్"} className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-2 lg:hidden">
+          {navigation.map((item) => <Link key={item.href} href={item.href} aria-current={item.href === "/app" ? "page" : undefined} className={`flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm ${item.href === "/app" ? "bg-[#183b56] text-white" : "text-slate-700 hover:bg-slate-100"}`}>{item.label}</Link>)}
+        </nav>}
         {menuOpen && <div role="menu" className="absolute right-4 top-16 z-40 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"><p className="px-3 py-2 text-xs text-slate-500">{principal ? roleLabel[principal.role] : ""}</p><button type="button" role="menuitem" className="min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-slate-50" onClick={() => { void logout().finally(() => router.replace("/")); }}>{language === "en" ? "Sign out" : "సైన్ అవుట్"}</button></div>}
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
           {loading ? <div className="grid gap-4 md:grid-cols-3"><Skeleton /><Skeleton /><Skeleton /></div> : (

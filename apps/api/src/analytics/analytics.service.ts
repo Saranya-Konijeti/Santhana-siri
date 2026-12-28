@@ -491,6 +491,30 @@ export class AnalyticsService {
       .map((couple) => this.toRegisterRow(couple));
   }
 
+  async getRegisterPage(
+    principal: AuthPrincipal,
+    filter: AnalyticsFilter,
+    page: number,
+    pageSize: number,
+  ) {
+    const { from, toExclusive } = this.dateRange(filter);
+    const where = this.coupleWhere(principal, filter, { from, toExclusive });
+    const [total, records] = await Promise.all([
+      this.prisma.couple.count({ where }),
+      this.prisma.couple.findMany({
+        where,
+        select: coupleAnalyticsSelect,
+        orderBy: { registration: { registrationDate: 'asc' } },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+    const rows = records
+      .filter((couple) => couple.registration !== null)
+      .map((couple) => this.toRegisterRow(couple));
+    return { rows, total, page, pageSize };
+  }
+
   private toRegisterRow(couple: SelectedCouple) {
     const statusFor = (sex: Sex) => {
       const history =

@@ -18,6 +18,7 @@ import type { Request, Response } from 'express';
 import {
   analyticsExportQuerySchema,
   analyticsFilterSchema,
+  analyticsRegisterQuerySchema,
   announcementCreateSchema,
   announcementUpdateSchema,
 } from '@santhana/validation';
@@ -58,10 +59,10 @@ export class AnalyticsController {
 
   @Get('register')
   getRegister(@Req() request: Request, @Query() query: unknown) {
-    return this.analytics.getRegister(
-      this.principal(request),
-      this.parseFilter(query),
-    );
+    const parsed = analyticsRegisterQuerySchema.safeParse(query);
+    if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
+    const { page, pageSize, ...filter } = parsed.data;
+    return this.analytics.getRegisterPage(this.principal(request), filter, page, pageSize);
   }
 
   @Get('register/export')
@@ -82,6 +83,11 @@ export class AnalyticsController {
     const principal = this.principal(request);
     const { format, language, ...filter } = parsed.data;
     const rows = await this.analytics.getRegister(principal, filter);
+    if (filter.villageId && rows.length < 5) {
+      throw new BadRequestException(
+        'This village export is hidden because fewer than five records match.',
+      );
+    }
     const data = await this.exports.generate(rows, format, language);
     await this.analytics.auditRegisterExport(principal);
     const contentTypes: Record<RegisterExportFormat, string> = {

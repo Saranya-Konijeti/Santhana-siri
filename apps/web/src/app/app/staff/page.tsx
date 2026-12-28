@@ -15,7 +15,6 @@ type Doctor = {
   user: { id: string; username: string; active: boolean; person: { name: string } | null };
   phcAssignments: { phc: Phc }[];
 };
-type Team = { id: string; name: string; active: boolean; members: { counsellorId: string }[] };
 
 const pageSize = 8;
 
@@ -23,7 +22,6 @@ export default function StaffManagementPage() {
   const { language } = useLanguage();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [phcs, setPhcs] = useState<Phc[]>([]);
-  const [teams, setTeams] = useState<Team[]>([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -31,7 +29,6 @@ export default function StaffManagementPage() {
   const [saving, setSaving] = useState(false);
   const [temporaryPassword, setTemporaryPassword] = useState("");
   const [success, setSuccess] = useState("");
-  const [teamName, setTeamName] = useState("");
   const [editing, setEditing] = useState<Doctor | null>(null);
   const [confirming, setConfirming] = useState<Doctor | null>(null);
   const [assigning, setAssigning] = useState<Doctor | null>(null);
@@ -62,9 +59,6 @@ export default function StaffManagementPage() {
     assignPhc: "Assign PHC",
     activate: "Activate",
     deactivate: "Deactivate",
-    teams: "Counselling teams",
-    teamName: "Team name",
-    addTeam: "Create team",
     temporaryPassword: "One-time temporary password",
     sharePassword: "Share this once through the programme's approved secure channel. It will not be shown again.",
     previous: "Previous",
@@ -99,9 +93,6 @@ export default function StaffManagementPage() {
     assignPhc: "పీహెచ్‌సీ కేటాయించండి",
     activate: "సక్రియం చేయండి",
     deactivate: "నిష్క్రియం చేయండి",
-    teams: "కౌన్సెలింగ్ బృందాలు",
-    teamName: "బృందం పేరు",
-    addTeam: "బృందాన్ని సృష్టించండి",
     temporaryPassword: "ఒక్కసారి చూపించే తాత్కాలిక పాస్‌వర్డ్",
     sharePassword: "కార్యక్రమం ఆమోదించిన సురక్షిత మార్గంలో మాత్రమే పంచుకోండి. మళ్లీ చూపించబడదు.",
     previous: "మునుపటి",
@@ -117,14 +108,12 @@ export default function StaffManagementPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [doctorRows, phcRows, teamRows] = await Promise.all([
+      const [doctorRows, phcRows] = await Promise.all([
         apiRequest<Doctor[]>("/organisation/doctors"),
         apiRequest<Phc[]>("/organisation/phcs"),
-        apiRequest<Team[]>("/organisation/teams"),
       ]);
       setDoctors(doctorRows);
       setPhcs(phcRows);
-      setTeams(teamRows);
       setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not load staff records");
@@ -228,25 +217,6 @@ export default function StaffManagementPage() {
     }
   }
 
-  async function createTeam(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    try {
-      await apiRequest("/organisation/teams", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: teamName, active: true }),
-      });
-      setTeamName("");
-      setSuccess(language === "en" ? "Counselling team created." : "కౌన్సెలింగ్ బృందం సృష్టించబడింది.");
-      await loadData();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Could not create team");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   return (
     <ManagementLayout allowedRoles={["ADMIN"]} title={{ en: "Staff management", te: "సిబ్బంది నిర్వహణ" }}>
       {() => (
@@ -316,18 +286,6 @@ export default function StaffManagementPage() {
               <p aria-live="polite" className="text-sm text-slate-600">{text.page} {page} / {pageCount} · {filteredDoctors.length}</p>
               <Button disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))} className="border border-slate-300 px-3">{text.next}</Button>
             </div>
-          </Card>
-
-          <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#183b56]">{text.teams}</h2>
-            <form onSubmit={createTeam} className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <label htmlFor="team-name" className="sr-only">{text.teamName}</label>
-              <Input id="team-name" value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={text.teamName} required minLength={2} maxLength={128} />
-              <Button type="submit" disabled={saving} className="shrink-0 bg-[#176e68] text-white">{text.addTeam}</Button>
-            </form>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {teams.map((team) => <li key={team.id} className="rounded-xl border border-slate-200 p-4"><p className="font-semibold text-[#183b56]">{team.name}</p><p className="mt-1 text-sm text-slate-600">{team.members.length} {language === "en" ? "members" : "సభ్యులు"}</p></li>)}
-            </ul>
           </Card>
 
           <Dialog open={Boolean(editing)} title={text.edit} onClose={() => setEditing(null)}>

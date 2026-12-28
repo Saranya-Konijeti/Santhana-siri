@@ -1671,6 +1671,16 @@ export const analyticsFilterSchema = analyticsFilterFieldsSchema.refine(
   { message: "The start date must not be after the end date", path: ["to"] },
 );
 
+export const analyticsRegisterQuerySchema = analyticsFilterFieldsSchema
+  .extend({
+    page: z.coerce.number().int().min(1).default(1),
+    pageSize: z.coerce.number().int().min(1).max(100).default(25),
+  })
+  .refine(validDateRange, {
+    message: "The start date must not be after the end date",
+    path: ["to"],
+  });
+
 export const analyticsExportQuerySchema = analyticsFilterFieldsSchema
   .extend({
     format: z.enum(["csv", "xlsx", "pdf"]),

@@ -109,7 +109,6 @@ export class OrganisationController {
     const principal = (request as unknown as { user: AuthPrincipal }).user;
     return this.organisation.listDoctors(principal);
   }
-
   @Patch('doctors/:profileId')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)

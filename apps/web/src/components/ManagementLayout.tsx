@@ -18,6 +18,7 @@ const navigation = {
   ADMIN: [
     { href: "/app", label: { en: "Overview", te: "సారాంశం" } },
     { href: "/app/staff", label: { en: "Staff", te: "సిబ్బంది" } },
+    { href: "/app/counsellors", label: { en: "Counsellors & teams", te: "కౌన్సెలర్లు & బృందాలు" } },
     { href: "/app/locations", label: { en: "PHCs & villages", te: "పీహెచ్‌సీలు & గ్రామాలు" } },
   ],
   DOCTOR: [

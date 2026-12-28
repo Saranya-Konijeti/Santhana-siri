@@ -50,6 +50,7 @@ export default function CounsellorManagementPage() {
   const [confirming, setConfirming] = useState<Counsellor | null>(null);
   const [designation, setDesignation] = useState("");
   const [selectedTeam, setSelectedTeam] = useState("");
+  const [teamName, setTeamName] = useState("");
   const [teamMember, setTeamMember] = useState("");
   const [coupleQuery, setCoupleQuery] = useState("");
   const [coupleResults, setCoupleResults] = useState<CoupleSearchResult[]>([]);
@@ -93,6 +94,8 @@ export default function CounsellorManagementPage() {
     page: "Page",
     noRows: "No counsellors match these filters.",
     team: "Counselling teams",
+    teamName: "Team name",
+    createTeam: "Create team",
     chooseTeam: "Choose team",
     chooseCounsellor: "Choose counsellor",
     addMember: "Add team member",
@@ -148,6 +151,8 @@ export default function CounsellorManagementPage() {
     page: "పేజీ",
     noRows: "ఈ వడపోతలకు కౌన్సెలర్లు లేరు.",
     team: "కౌన్సెలింగ్ బృందాలు",
+    teamName: "బృందం పేరు",
+    createTeam: "బృందాన్ని సృష్టించండి",
     chooseTeam: "బృందాన్ని ఎంచుకోండి",
     chooseCounsellor: "కౌన్సెలర్‌ను ఎంచుకోండి",
     addMember: "బృంద సభ్యుడిని చేర్చండి",
@@ -286,6 +291,26 @@ export default function CounsellorManagementPage() {
     }
   }
 
+  async function createTeam(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await apiRequest("/organisation/teams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: teamName, active: true }),
+      });
+      setTeamName("");
+      setSuccess(language === "en" ? "Counselling team created." : "కౌన్సెలింగ్ బృందం సృష్టించబడింది.");
+      await loadData();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not create team");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function searchCouples(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -336,8 +361,8 @@ export default function CounsellorManagementPage() {
   }
 
   return (
-    <ManagementLayout allowedRoles={["DOCTOR"]} title={{ en: "Counsellors & teams", te: "కౌన్సెలర్లు & బృందాలు" }}>
-      {() => (
+    <ManagementLayout allowedRoles={["ADMIN", "DOCTOR"]} title={{ en: "Counsellors & teams", te: "కౌన్సెలర్లు & బృందాలు" }}>
+      {(principal) => (
         <div className="mt-6 space-y-6">
           {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           <Card className="p-5 sm:p-6">
@@ -410,6 +435,11 @@ export default function CounsellorManagementPage() {
           <div className="grid gap-6 xl:grid-cols-2">
             <Card className="p-5 sm:p-6">
               <h2 className="text-xl font-bold text-[#183b56]">{text.team}</h2>
+              {principal.role === "ADMIN" && <form onSubmit={createTeam} className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <label htmlFor="team-name" className="sr-only">{text.teamName}</label>
+                <Input id="team-name" value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={text.teamName} required minLength={2} maxLength={128} />
+                <Button type="submit" disabled={saving} className="shrink-0 bg-[#176e68] text-white">{text.createTeam}</Button>
+              </form>}
               {teams.length ? <form onSubmit={addTeamMember} className="mt-4 grid gap-3 sm:grid-cols-3">
                 <label className="sr-only" htmlFor="team-select">{text.chooseTeam}</label>
                 <select id="team-select" value={selectedTeam} onChange={(event) => setSelectedTeam(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3">

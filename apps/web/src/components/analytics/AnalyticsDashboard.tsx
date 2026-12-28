@@ -38,6 +38,16 @@ const text = {
     subtitle: "Aggregated programme information within your authorised scope.",
     from: "From",
     to: "To",
+    period: "Quick date range",
+    thisMonth: "This month",
+    thisQuarter: "This quarter",
+    thisYear: "This year",
+    kpiNote: "Some KPI rules are still awaiting programme approval. Figures marked provisional are not final official results.",
+    notStarted: "Treatment not started",
+    showing: "Showing",
+    of: "of",
+    previous: "Previous",
+    next: "Next",
     phc: "PHC / UPHC",
     village: "Village",
     doctor: "Doctor",
@@ -81,10 +91,10 @@ const text = {
       casesRequiringAttention: "Cases needing assessment or referral",
     },
     createAnnouncement: "Create announcement",
-    titleEnglish: "Title (English)",
-    titleTelugu: "Title (Telugu)",
-    bodyEnglish: "Message (English)",
-    bodyTelugu: "Message (Telugu)",
+    titleEnglish: "Title",
+    titleTelugu: "Title",
+    bodyEnglish: "Message",
+    bodyTelugu: "Message",
     publishNow: "Publish now",
     saveAnnouncement: "Save announcement",
     announcements: "Announcements",
@@ -123,6 +133,16 @@ const text = {
     subtitle: "మీకు అనుమతించిన పరిధిలోని సమగ్ర కార్యక్రమ సమాచారం.",
     from: "తేదీ నుండి",
     to: "తేదీ వరకు",
+    period: "త్వరిత తేదీ పరిధి",
+    thisMonth: "ఈ నెల",
+    thisQuarter: "ఈ త్రైమాసికం",
+    thisYear: "ఈ సంవత్సరం",
+    kpiNote: "కొన్ని KPI లెక్కల నియమాలకు కార్యక్రమ ఆమోదం ఇంకా రావాల్సి ఉంది. తాత్కాలికంగా గుర్తించిన సంఖ్యలు అధికారిక తుది ఫలితాలు కావు.",
+    notStarted: "చికిత్స ఇంకా ప్రారంభం కాలేదు",
+    showing: "చూపిస్తున్నవి",
+    of: "లో",
+    previous: "మునుపటి",
+    next: "తదుపరి",
     phc: "పీహెచ్‌సీ / యూపీహెచ్‌సీ",
     village: "గ్రామం",
     doctor: "వైద్యుడు",
@@ -166,10 +186,10 @@ const text = {
       casesRequiringAttention: "మూల్యాంకనం లేదా రిఫరల్ అవసరమైన కేసులు",
     },
     createAnnouncement: "ప్రకటనను సృష్టించండి",
-    titleEnglish: "శీర్షిక (ఆంగ్లం)",
-    titleTelugu: "శీర్షిక (తెలుగు)",
-    bodyEnglish: "సందేశం (ఆంగ్లం)",
-    bodyTelugu: "సందేశం (తెలుగు)",
+    titleEnglish: "శీర్షిక",
+    titleTelugu: "శీర్షిక",
+    bodyEnglish: "సందేశం",
+    bodyTelugu: "సందేశం",
     publishNow: "ఇప్పుడే ప్రచురించండి",
     saveAnnouncement: "ప్రకటనను భద్రపరచండి",
     announcements: "ప్రకటనలు",
@@ -209,6 +229,18 @@ function dateInput(value: Date): string {
   return value.toISOString().slice(0, 10);
 }
 
+function localDateInput(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+function periodRange(period: "month" | "quarter" | "year", now = new Date()) {
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const startMonth = period === "year" ? 0 : period === "quarter" ? Math.floor(month / 3) * 3 : month;
+  const startDay = localDateInput(year, startMonth + 1, 1);
+  return { from: startDay, to: localDateInput(year, month + 1, now.getDate()) };
+}
+
 function filterQuery(filter: AnalyticsFilter): string {
   const query = new URLSearchParams({ from: filter.from, to: filter.to });
   for (const key of [
@@ -237,6 +269,9 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
   });
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [register, setRegister] = useState<PhcRegisterRow[]>([]);
+  const [registerTotal, setRegisterTotal] = useState(0);
+  const [registerPage, setRegisterPage] = useState(1);
+  const registerPageSize = 25;
   const [options, setOptions] = useState<AnalyticsFilterOptions | null>(null);
   const [announcements, setAnnouncements] = useState<AnnouncementResponse[]>([]);
   const [managedAnnouncements, setManagedAnnouncements] = useState<AnnouncementResponse[]>([]);
@@ -289,14 +324,9 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       setLoading(true);
       setError("");
       try {
-        const suffix = `?${filterKey}`;
-        const [nextDashboard, nextRegister] = await Promise.all([
-          apiRequest<DashboardData>(`/analytics/dashboard${suffix}`),
-          apiRequest<PhcRegisterRow[]>(`/analytics/register${suffix}`),
-        ]);
+        const nextDashboard = await apiRequest<DashboardData>(`/analytics/dashboard?${filterKey}`);
         if (active) {
           setDashboard(nextDashboard);
-          setRegister(nextRegister);
         }
       } catch (cause) {
         if (active) {
@@ -311,6 +341,21 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
     };
   }, [filterKey, t.failed]);
 
+  useEffect(() => {
+    let active = true;
+    void apiRequest<{ rows: PhcRegisterRow[]; total: number }>(
+      `/analytics/register?${filterKey}&page=${registerPage}&pageSize=${registerPageSize}`,
+    ).then((result) => {
+      if (active) {
+        setRegister(result.rows);
+        setRegisterTotal(result.total);
+      }
+    }).catch((cause: unknown) => {
+      if (active) setError(cause instanceof Error ? cause.message : t.failed);
+    });
+    return () => { active = false; };
+  }, [filterKey, registerPage, t.failed]);
+
   function setFilterValue(
     key: keyof AnalyticsFilter,
     value: string,
@@ -320,6 +365,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       [key]: value || undefined,
       ...(key === "phcId" ? { villageId: undefined } : {}),
     }));
+    setRegisterPage(1);
   }
 
   async function download(format: ExportFormat) {
@@ -504,6 +550,10 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="text-xl font-bold text-[#183b56]">{t.title}</h2>
         <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2" aria-label={t.period}>
+          <span className="mr-1 text-sm font-medium text-slate-700">{t.period}</span>
+          {([ ["month", t.thisMonth], ["quarter", t.thisQuarter], ["year", t.thisYear] ] as const).map(([period, label]) => <button key={period} type="button" onClick={() => { setFilter((current) => ({ ...current, ...periodRange(period) })); setRegisterPage(1); }} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium text-[#183b56] hover:bg-slate-50">{label}</button>)}
+        </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-sm font-medium text-slate-700">{t.from}
             <input type="date" value={filter.from} onChange={(event) => setFilterValue("from", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
@@ -548,6 +598,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       {loading ? <p className="rounded-xl bg-white p-6 text-slate-600" role="status">{t.loading}</p> : dashboard ? (
         <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            <p className="sm:col-span-2 xl:col-span-5 text-sm text-slate-600">{t.kpiNote}</p>
             {dashboard.kpis.map((kpi) => (
               <article key={kpi.code} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="text-sm font-semibold leading-5 text-slate-700">{t.kpis[kpi.code]}</h3>
@@ -559,6 +610,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
                       : `${kpi.rate}%`}
                 </p>
                 {kpi.denominator !== null && <p className="mt-1 text-xs text-slate-500">{formatNumber(kpi.numerator, language)} / {formatNumber(kpi.denominator, language)}</p>}
+                {kpi.code === "TREATMENT_INITIATION" && kpi.denominator !== null && <p className="mt-1 text-xs text-slate-600">{t.notStarted}: {formatNumber(Math.max(0, kpi.denominator - kpi.numerator), language)}</p>}
                 {kpi.provisional && <span className="mt-2 inline-block rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900">{t.provisional}</span>}
               </article>
             ))}
@@ -661,6 +713,13 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
           </table>
           {!register.length && !loading && <p className="p-6 text-center text-sm text-slate-500">{t.noRows}</p>}
         </div>
+        {registerTotal > 0 && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4">
+          <p className="text-sm text-slate-600" aria-live="polite">{t.showing} {Math.min((registerPage - 1) * registerPageSize + 1, registerTotal)}–{Math.min(registerPage * registerPageSize, registerTotal)} {t.of} {formatNumber(registerTotal, language)}</p>
+          <div className="flex gap-2">
+            <button type="button" disabled={registerPage <= 1 || loading} onClick={() => setRegisterPage((page) => Math.max(1, page - 1))} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm disabled:opacity-50">{t.previous}</button>
+            <button type="button" disabled={registerPage * registerPageSize >= registerTotal || loading} onClick={() => setRegisterPage((page) => page + 1)} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm disabled:opacity-50">{t.next}</button>
+          </div>
+        </div>}
       </section>
 
       {role === "ADMIN" && <section className="grid gap-5 xl:grid-cols-2">
