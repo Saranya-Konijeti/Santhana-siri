@@ -9,6 +9,9 @@
   --magenta: #900040;
   --magenta-dark: #720035;
   --magenta-soft: #fdf2f6;
+  --pink: #900040;
+  --pink-dark: #720035;
+  --pink-soft: #fdf2f6;
   --gold: #d59619;
   --gold-text: #94620e;
   --gold-soft: #fff8eb;
@@ -33,6 +36,9 @@
   --color-magenta: var(--magenta);
   --color-magenta-dark: var(--magenta-dark);
   --color-magenta-soft: var(--magenta-soft);
+  --color-pink: var(--pink);
+  --color-pink-dark: var(--pink-dark);
+  --color-pink-soft: var(--pink-soft);
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
   --color-gold-soft: var(--gold-soft);
@@ -48,10 +54,32 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Noto Sans", "Noto Sans Telugu", Arial, sans-serif;
+}
+
+.brand-page-background {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(48rem 32rem at 100% 0%, rgb(213 150 25 / 12%), transparent 72%),
+    radial-gradient(42rem 30rem at 0% 32%, rgb(144 0 64 / 6%), transparent 72%),
+    linear-gradient(180deg, #faf7f2 0%, #ffffff 52%, #faf7f2 100%);
+  background-repeat: no-repeat;
+}
+
+.brand-card-surface {
+  background-image: linear-gradient(145deg, #ffffff 0%, rgb(253 246 236 / 68%) 100%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--pink) 22%, white);
+  color: var(--navy-dark);
 }
 
 a, button, input, select, textarea {
@@ -60,6 +88,19 @@ a, button, input, select, textarea {
 
 button, a {
   touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

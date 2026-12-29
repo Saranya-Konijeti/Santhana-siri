@@ -18,14 +18,14 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       {...props}
-      className={`min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-[#1e293b] placeholder:text-slate-400 focus:border-[#002060] focus:outline-none focus:ring-2 focus:ring-[#002060]/15 ${props.className ?? ""}`}
+      className={`min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3 text-[#1e293b] placeholder:text-slate-400 focus:border-[#002060] focus:outline-none focus:ring-2 focus:ring-[#002060]/15 ${props.className ?? ""}`}
     />
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-2xl border border-[#e7dfd4] bg-white shadow-[0_12px_35px_rgba(12,44,109,0.07)] ${className}`}>
+    <div className={`brand-card-surface rounded-2xl border border-[#002060]/20 border-t-[#900040]/35 bg-white shadow-[0_12px_35px_rgba(0,32,96,0.07)] ${className}`}>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center">
+    <div className="rounded-xl border border-dashed border-[#002060]/30 px-6 py-10 text-center">
       <p className="font-semibold text-[#002060]">{title}</p>
       <p className="mt-2 text-sm text-slate-600">{description}</p>
     </div>

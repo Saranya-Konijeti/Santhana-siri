@@ -1800,6 +1800,13 @@ export const phcRegisterRowSchema = z.object({
   followUpStatus: z.string(),
 });
 
+export const analyticsRegisterPageSchema = z.object({
+  rows: z.array(phcRegisterRowSchema),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
+});
+
 export const analyticsFilterOptionsSchema = z.object({
   phcs: z.array(
     z.object({ id: z.string(), code: z.string(), name: z.string() }),
@@ -1844,6 +1851,9 @@ export type AnalyticsFilterOptions = z.infer<
   typeof analyticsFilterOptionsSchema
 >;
 export type PhcRegisterRow = z.infer<typeof phcRegisterRowSchema>;
+export type AnalyticsRegisterPage = z.infer<
+  typeof analyticsRegisterPageSchema
+>;
 export type AnnouncementCreate = z.infer<typeof announcementCreateSchema>;
 export type AnnouncementUpdate = z.infer<typeof announcementUpdateSchema>;
 export type AnnouncementResponse = z.infer<typeof announcementResponseSchema>;

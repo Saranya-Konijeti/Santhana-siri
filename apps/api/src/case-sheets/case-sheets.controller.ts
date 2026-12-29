@@ -44,4 +44,13 @@ export class CaseSheetsController {
     const principal = (request as unknown as { user: AuthPrincipal }).user;
     return this.caseSheets.saveHistory(principal, coupleId, parsed.data);
   }
+
+  @Put('complete')
+  async completeHistory(
+    @Req() request: Request,
+    @Param('coupleId') coupleId: string,
+  ) {
+    const principal = (request as unknown as { user: AuthPrincipal }).user;
+    return this.caseSheets.completeHistory(principal, coupleId);
+  }
 }

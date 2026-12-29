@@ -87,7 +87,7 @@ export function ManagementLayout({
   const pageTitle = title[language];
 
   return (
-    <div className="min-h-screen bg-[#faf7f2] lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="brand-page-background min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="bg-[#002060] p-4 text-white lg:min-h-screen lg:p-5">
         <Link
           href={principal?.role === "COUPLE" ? "/app/patient" : "/app"}
@@ -108,7 +108,9 @@ export function ManagementLayout({
                   href={item.href}
                   aria-current={pathname === item.href ? "page" : undefined}
                   className={`flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm ${
-                    pathname === item.href ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10"
+                    pathname === item.href
+                      ? "border-l-4 border-[#d59619] bg-white/15 pl-2.5 text-white"
+                      : "text-white/75 hover:bg-white/10"
                   }`}
                 >
                   {label}
@@ -119,7 +121,7 @@ export function ManagementLayout({
         )}
       </aside>
       <div className="min-w-0">
-        <header className="flex min-h-16 items-center justify-between border-b border-[#e7dfd4] bg-white px-4 sm:px-6">
+        <header className="flex min-h-16 items-center justify-between border-b-2 border-[#002060] bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white lg:hidden">
               <BrandLogo size={36} alt="Santhana Siri" />
@@ -132,7 +134,7 @@ export function ManagementLayout({
           <div className="flex items-center gap-2">
             <LanguageSwitch />
             {principal && <span className="hidden text-sm text-slate-600 sm:inline">{principal.username}</span>}
-            <button type="button" onClick={() => void signOut()} className="min-h-11 rounded-lg border border-slate-200 px-3 text-sm font-semibold">
+            <button type="button" onClick={() => void signOut()} className="min-h-11 rounded-lg border border-[#002060]/20 px-3 text-sm font-semibold transition hover:border-[#002060]/50 hover:bg-[#eef1f7] hover:text-[#002060]">
               {language === "en" ? "Sign out" : "సైన్ అవుట్"}
             </button>
           </div>
@@ -143,7 +145,9 @@ export function ManagementLayout({
             <span className="mx-2">/</span>
             <span className="text-[#002060]">{pageTitle}</span>
           </nav>
-          <h1 className="mt-4 text-3xl font-bold text-[#002060]">{pageTitle}</h1>
+          <h1 className="mt-4 border-l-4 border-[#d59619] pl-4 text-3xl font-bold text-[#002060]">
+            {pageTitle}
+          </h1>
           {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           {loading ? (
             <p role="status" className="mt-8 text-slate-600">{language === "en" ? "Loading secure workspace…" : "సురక్షిత కార్యస్థలాన్ని లోడ్ చేస్తున్నాం…"}</p>

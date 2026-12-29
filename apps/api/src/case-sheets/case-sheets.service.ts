@@ -215,10 +215,13 @@ export class CaseSheetsService {
         maleHistory: male?.status ?? SectionStatus.NOT_STARTED,
         sexualHistory: sexual?.status ?? SectionStatus.NOT_STARTED,
         lifestyleHistory:
-          femaleLifestyle?.status === SectionStatus.IN_PROGRESS ||
-          maleLifestyle?.status === SectionStatus.IN_PROGRESS
-            ? SectionStatus.IN_PROGRESS
-            : SectionStatus.NOT_STARTED,
+          femaleLifestyle?.status === SectionStatus.COMPLETE &&
+          maleLifestyle?.status === SectionStatus.COMPLETE
+            ? SectionStatus.COMPLETE
+            : femaleLifestyle?.status === SectionStatus.IN_PROGRESS ||
+                maleLifestyle?.status === SectionStatus.IN_PROGRESS
+              ? SectionStatus.IN_PROGRESS
+              : SectionStatus.NOT_STARTED,
       },
       sectionVersions,
       versions: versions.map((version) => ({
@@ -467,5 +470,109 @@ export class CaseSheetsService {
       }
       throw error;
     }
+  }
+
+  /** Marks the counsellor-entered history complete after all five sections are saved. */
+  async completeHistory(principal: AuthPrincipal, coupleId: string) {
+    if (principal.role !== Role.COUNSELLOR) {
+      throw new ForbiddenException('Only counsellors can complete history.');
+    }
+    await this.requireHistoryAccess(principal, coupleId);
+    return this.prisma.$transaction(async (tx) => {
+      const [
+        registration,
+        female,
+        male,
+        sexual,
+        lifestyle,
+        savedSections,
+        completionVersion,
+      ] = await Promise.all([
+        tx.coupleRegistration.findUnique({
+          where: { coupleId },
+          select: { id: true },
+        }),
+        tx.femaleMedicalHistory.findUnique({
+          where: { coupleId },
+          select: { coupleId: true },
+        }),
+        tx.maleMedicalHistory.findUnique({
+          where: { coupleId },
+          select: { coupleId: true },
+        }),
+        tx.sexualHistory.findUnique({
+          where: { coupleId },
+          select: { consentRecorded: true },
+        }),
+        tx.lifestyleHistory.findMany({
+          where: { coupleId },
+          select: { partnerSex: true },
+        }),
+        tx.caseSheetVersion.findMany({
+          where: { coupleId, section: { in: historySections } },
+          distinct: ['section'],
+          select: { section: true },
+        }),
+        tx.caseSheetVersion.count({
+          where: { coupleId, section: 'historyCompletion' },
+        }),
+      ]);
+      const completeSections = new Set(savedSections.map((row) => row.section));
+      if (
+        !registration ||
+        !female ||
+        !male ||
+        !sexual?.consentRecorded ||
+        !lifestyle.some((row) => row.partnerSex === Sex.FEMALE) ||
+        !lifestyle.some((row) => row.partnerSex === Sex.MALE) ||
+        historySections.some((section) => !completeSections.has(section))
+      ) {
+        throw new BadRequestException(
+          'Save all history sections and record both partners’ consent before completing history.',
+        );
+      }
+      await Promise.all([
+        tx.coupleRegistration.update({
+          where: { coupleId },
+          data: { historyStatus: SectionStatus.COMPLETE },
+        }),
+        tx.femaleMedicalHistory.update({
+          where: { coupleId },
+          data: { status: SectionStatus.COMPLETE },
+        }),
+        tx.maleMedicalHistory.update({
+          where: { coupleId },
+          data: { status: SectionStatus.COMPLETE },
+        }),
+        tx.sexualHistory.update({
+          where: { coupleId },
+          data: { status: SectionStatus.COMPLETE },
+        }),
+        tx.lifestyleHistory.updateMany({
+          where: { coupleId },
+          data: { status: SectionStatus.COMPLETE },
+        }),
+        tx.caseSheetVersion.create({
+          data: {
+            coupleId,
+            section: 'historyCompletion',
+            versionNumber: completionVersion + 1,
+            snapshot: { status: SectionStatus.COMPLETE },
+            changedByUserId: principal.sub,
+            changeSummary: 'History completed',
+          },
+        }),
+        tx.auditLog.create({
+          data: {
+            actorUserId: principal.sub,
+            coupleId,
+            action: 'COMPLETE_CASE_SHEET_HISTORY',
+            entityType: 'CASE_SHEET',
+            entityId: coupleId,
+          },
+        }),
+      ]);
+      return { coupleId, status: SectionStatus.COMPLETE };
+    });
   }
 }

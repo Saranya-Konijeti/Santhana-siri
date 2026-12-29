@@ -5,7 +5,7 @@ import { useLanguage } from "./LanguageProvider";
 export function LanguageSwitch() {
   const { language, setLanguage } = useLanguage();
   return (
-    <div className="flex rounded-lg border border-[#e7dfd4] bg-white p-1" aria-label="Language">
+    <div className="flex rounded-lg border border-[#002060]/20 bg-white p-1" aria-label="Language">
       {(["en", "te"] as const).map((option) => (
         <button
           key={option}

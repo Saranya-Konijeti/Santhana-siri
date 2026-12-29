@@ -362,7 +362,7 @@ export default function PatientPortalPage() {
                         </div>
                         {notification.readAt
                           ? <span className="text-xs text-slate-500">{text.read}</span>
-                          : <button type="button" disabled={busyId === notification.id} onClick={() => void markRead(notification.id)} className="min-h-11 rounded-lg border border-slate-300 px-3 text-xs font-semibold disabled:opacity-60">{text.markRead}</button>}
+                          : <button type="button" disabled={busyId === notification.id} onClick={() => void markRead(notification.id)} className="min-h-11 rounded-lg border border-[#002060]/30 px-3 text-xs font-semibold disabled:opacity-60">{text.markRead}</button>}
                       </li>
                     ))}
                   </ul>

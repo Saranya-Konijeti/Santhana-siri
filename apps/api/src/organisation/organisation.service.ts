@@ -672,10 +672,22 @@ export class OrganisationService {
     return this.prisma.couple.findMany({
       where: {
         archivedAt: null,
-        OR: searchTerms.flatMap((term) => [
-          { coupleId: { contains: term, mode: 'insensitive' as const } },
-          { id: term },
-        ]),
+        OR: [
+          ...searchTerms.flatMap((term) => [
+            { coupleId: { contains: term, mode: 'insensitive' as const } },
+            { id: term },
+          ]),
+          {
+            registration: {
+              is: { femaleName: { contains: query, mode: 'insensitive' } },
+            },
+          },
+          {
+            registration: {
+              is: { maleName: { contains: query, mode: 'insensitive' } },
+            },
+          },
+        ],
         ...(principal.role === Role.DOCTOR
           ? {
               phc: {
@@ -693,6 +705,7 @@ export class OrganisationService {
         id: true,
         coupleId: true,
         status: true,
+        registration: { select: { femaleName: true, maleName: true } },
         phc: { select: { code: true, name: true } },
         assignments: {
           where: { active: true },

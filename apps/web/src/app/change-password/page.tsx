@@ -48,11 +48,13 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#faf7f2] px-4">
+    <main className="brand-page-background grid min-h-screen place-items-center px-4">
       <Card className="w-full max-w-md p-8">
         <div className="mb-4 flex items-center gap-3">
           <BrandLogo size={44} alt="Santhana Siri" />
-          <h1 className="text-2xl font-bold text-[#002060]">{copy.title}</h1>
+          <h1 className="text-2xl font-bold text-[#002060]">
+            {copy.title}
+          </h1>
         </div>
         {success ? (
           <div className="mt-5"><p className="text-slate-600">{copy.success}</p><Button className="mt-5 bg-[#002060] text-white hover:bg-[#00184a]" onClick={() => router.replace("/app")}>{copy.continue}</Button></div>

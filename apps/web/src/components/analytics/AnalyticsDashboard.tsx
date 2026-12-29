@@ -19,9 +19,9 @@ import {
   type AnalyticsDashboard as DashboardData,
   type AnalyticsFilterOptions,
   type AnalyticsFilter,
+  type AnalyticsRegisterPage,
   type AnnouncementResponse,
   type AnnouncementCreate,
-  type PhcRegisterRow,
 } from "@santhana/validation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { ChartsWrapper } from "@/components/ChartsWrapper";
@@ -30,24 +30,20 @@ import { apiDownload, apiRequest } from "@/lib/api-client";
 type Role = "ADMIN" | "DOCTOR" | "COUNSELLOR";
 type ExportFormat = "csv" | "xlsx" | "pdf";
 
-const colors = ["#002060", "#900040", "#d59619", "#16724b", "#4b78a8"];
+const colors = ["#002060", "#900040", "#d59619", "#16724b", "#00184a"];
 
 const text = {
   en: {
     title: "Programme dashboard",
     subtitle: "Aggregated programme information within your authorised scope.",
-    from: "From",
-    to: "To",
     period: "Quick date range",
     thisMonth: "This month",
     thisQuarter: "This quarter",
     thisYear: "This year",
     kpiNote: "Some KPI rules are still awaiting programme approval. Figures marked provisional are not final official results.",
     notStarted: "Treatment not started",
-    showing: "Showing",
-    of: "of",
-    previous: "Previous",
-    next: "Next",
+    from: "From",
+    to: "To",
     phc: "PHC / UPHC",
     village: "Village",
     doctor: "Doctor",
@@ -61,8 +57,13 @@ const text = {
     totalVisits: "Page visits",
     uniqueVisits: "Daily unique browsers (summed)",
     register: "PHC infertility register",
+    registerPages: "Register pagination",
     export: "Export",
     download: "Download",
+    previous: "Previous",
+    next: "Next",
+    page: "Page",
+    of: "of",
     noRows: "No register rows match these filters.",
     noData: "No data for this period.",
     loading: "Loading programme data…",
@@ -91,10 +92,10 @@ const text = {
       casesRequiringAttention: "Cases needing assessment or referral",
     },
     createAnnouncement: "Create announcement",
-    titleEnglish: "Title",
-    titleTelugu: "Title",
-    bodyEnglish: "Message",
-    bodyTelugu: "Message",
+    titleEnglish: "Title (English)",
+    titleTelugu: "Title (Telugu)",
+    bodyEnglish: "Message (English)",
+    bodyTelugu: "Message (Telugu)",
     publishNow: "Publish now",
     saveAnnouncement: "Save announcement",
     announcements: "Announcements",
@@ -131,18 +132,14 @@ const text = {
   te: {
     title: "కార్యక్రమ డాష్‌బోర్డ్",
     subtitle: "మీకు అనుమతించిన పరిధిలోని సమగ్ర కార్యక్రమ సమాచారం.",
-    from: "తేదీ నుండి",
-    to: "తేదీ వరకు",
     period: "త్వరిత తేదీ పరిధి",
     thisMonth: "ఈ నెల",
     thisQuarter: "ఈ త్రైమాసికం",
     thisYear: "ఈ సంవత్సరం",
     kpiNote: "కొన్ని KPI లెక్కల నియమాలకు కార్యక్రమ ఆమోదం ఇంకా రావాల్సి ఉంది. తాత్కాలికంగా గుర్తించిన సంఖ్యలు అధికారిక తుది ఫలితాలు కావు.",
     notStarted: "చికిత్స ఇంకా ప్రారంభం కాలేదు",
-    showing: "చూపిస్తున్నవి",
-    of: "లో",
-    previous: "మునుపటి",
-    next: "తదుపరి",
+    from: "తేదీ నుండి",
+    to: "తేదీ వరకు",
     phc: "పీహెచ్‌సీ / యూపీహెచ్‌సీ",
     village: "గ్రామం",
     doctor: "వైద్యుడు",
@@ -156,8 +153,13 @@ const text = {
     totalVisits: "పేజీ సందర్శనలు",
     uniqueVisits: "రోజువారీ ప్రత్యేక బ్రౌజర్ల మొత్తం",
     register: "పీహెచ్‌సీ సంతానలేమి నమోదు పుస్తకం",
+    registerPages: "నమోదు పేజీలు",
     export: "ఎగుమతి",
     download: "డౌన్‌లోడ్",
+    previous: "మునుపటి",
+    next: "తదుపరి",
+    page: "పేజీ",
+    of: "లో",
     noRows: "ఈ ఫిల్టర్‌లకు సరిపోయే నమోదు వరుసలు లేవు.",
     noData: "ఈ కాలానికి సమాచారం లేదు.",
     loading: "కార్యక్రమ సమాచారాన్ని లోడ్ చేస్తోంది…",
@@ -186,10 +188,10 @@ const text = {
       casesRequiringAttention: "మూల్యాంకనం లేదా రిఫరల్ అవసరమైన కేసులు",
     },
     createAnnouncement: "ప్రకటనను సృష్టించండి",
-    titleEnglish: "శీర్షిక",
-    titleTelugu: "శీర్షిక",
-    bodyEnglish: "సందేశం",
-    bodyTelugu: "సందేశం",
+    titleEnglish: "శీర్షిక (ఆంగ్లం)",
+    titleTelugu: "శీర్షిక (తెలుగు)",
+    bodyEnglish: "సందేశం (ఆంగ్లం)",
+    bodyTelugu: "సందేశం (తెలుగు)",
     publishNow: "ఇప్పుడే ప్రచురించండి",
     saveAnnouncement: "ప్రకటనను భద్రపరచండి",
     announcements: "ప్రకటనలు",
@@ -237,8 +239,10 @@ function periodRange(period: "month" | "quarter" | "year", now = new Date()) {
   const year = now.getFullYear();
   const month = now.getMonth();
   const startMonth = period === "year" ? 0 : period === "quarter" ? Math.floor(month / 3) * 3 : month;
-  const startDay = localDateInput(year, startMonth + 1, 1);
-  return { from: startDay, to: localDateInput(year, month + 1, now.getDate()) };
+  return {
+    from: localDateInput(year, startMonth + 1, 1),
+    to: localDateInput(year, month + 1, now.getDate()),
+  };
 }
 
 function filterQuery(filter: AnalyticsFilter): string {
@@ -268,10 +272,13 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
     return { from: `${now.getFullYear()}-01-01`, to: dateInput(now) };
   });
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
-  const [register, setRegister] = useState<PhcRegisterRow[]>([]);
-  const [registerTotal, setRegisterTotal] = useState(0);
   const [registerPage, setRegisterPage] = useState(1);
-  const registerPageSize = 25;
+  const [registerResult, setRegisterResult] = useState<AnalyticsRegisterPage>({
+    rows: [],
+    total: 0,
+    page: 1,
+    pageSize: 25,
+  });
   const [options, setOptions] = useState<AnalyticsFilterOptions | null>(null);
   const [announcements, setAnnouncements] = useState<AnnouncementResponse[]>([]);
   const [managedAnnouncements, setManagedAnnouncements] = useState<AnnouncementResponse[]>([]);
@@ -295,22 +302,25 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
     let active = true;
     void (async () => {
       try {
-        const [nextOptions, nextAnnouncements, nextManaged] = await Promise.all([
-          apiRequest<AnalyticsFilterOptions>("/analytics/filters"),
-          apiRequest<AnnouncementResponse[]>("/analytics/announcements"),
-          role === "ADMIN"
-            ? apiRequest<AnnouncementResponse[]>("/analytics/announcements/manage")
-            : Promise.resolve([]),
-        ]);
+        const [optionsResult, announcementsResult, managedResult] =
+          await Promise.allSettled([
+            apiRequest<AnalyticsFilterOptions>("/analytics/filters"),
+            apiRequest<AnnouncementResponse[]>("/analytics/announcements"),
+            role === "ADMIN"
+              ? apiRequest<AnnouncementResponse[]>("/analytics/announcements/manage")
+              : Promise.resolve([]),
+          ]);
         if (active) {
-          setOptions(nextOptions);
-          setAnnouncements(nextAnnouncements);
-          setManagedAnnouncements(nextManaged);
+          if (optionsResult.status === "fulfilled") setOptions(optionsResult.value);
+          if (announcementsResult.status === "fulfilled") {
+            setAnnouncements(announcementsResult.value);
+          }
+          if (managedResult.status === "fulfilled") {
+            setManagedAnnouncements(managedResult.value);
+          }
         }
-      } catch (cause) {
-        if (active) {
-          setError(cause instanceof Error ? cause.message : t.failed);
-        }
+      } catch {
+        // Optional filters and announcements must not hide the dashboard.
       }
     })();
     return () => {
@@ -324,9 +334,16 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       setLoading(true);
       setError("");
       try {
-        const nextDashboard = await apiRequest<DashboardData>(`/analytics/dashboard?${filterKey}`);
+        const suffix = `?${filterKey}`;
+        const [nextDashboard, nextRegister] = await Promise.all([
+          apiRequest<DashboardData>(`/analytics/dashboard${suffix}`),
+          apiRequest<AnalyticsRegisterPage>(
+            `/analytics/register${suffix}&page=${registerPage}`,
+          ),
+        ]);
         if (active) {
           setDashboard(nextDashboard);
+          setRegisterResult(nextRegister);
         }
       } catch (cause) {
         if (active) {
@@ -339,33 +356,18 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
     return () => {
       active = false;
     };
-  }, [filterKey, t.failed]);
-
-  useEffect(() => {
-    let active = true;
-    void apiRequest<{ rows: PhcRegisterRow[]; total: number }>(
-      `/analytics/register?${filterKey}&page=${registerPage}&pageSize=${registerPageSize}`,
-    ).then((result) => {
-      if (active) {
-        setRegister(result.rows);
-        setRegisterTotal(result.total);
-      }
-    }).catch((cause: unknown) => {
-      if (active) setError(cause instanceof Error ? cause.message : t.failed);
-    });
-    return () => { active = false; };
   }, [filterKey, registerPage, t.failed]);
 
   function setFilterValue(
     key: keyof AnalyticsFilter,
     value: string,
   ) {
+    setRegisterPage(1);
     setFilter((current) => ({
       ...current,
       [key]: value || undefined,
       ...(key === "phcId" ? { villageId: undefined } : {}),
     }));
-    setRegisterPage(1);
   }
 
   async function download(format: ExportFormat) {
@@ -544,49 +546,53 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
             ["followUpsDue", dashboard.activity.followUpsDue],
           ] as const
     : [];
+  const registerPageCount = Math.max(
+    1,
+    Math.ceil(registerResult.total / registerResult.pageSize),
+  );
 
   return (
     <div className="mt-7 space-y-7">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-xl font-bold text-[#002060]">{t.title}</h2>
+      <section className="rounded-2xl border border-[#002060]/20 border-t-[#900040]/40 bg-white p-5 sm:p-6">
+        <h2 className="border-l-4 border-[#d59619] pl-3 text-xl font-bold text-[#002060]">{t.title}</h2>
         <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2" aria-label={t.period}>
           <span className="mr-1 text-sm font-medium text-slate-700">{t.period}</span>
-          {([ ["month", t.thisMonth], ["quarter", t.thisQuarter], ["year", t.thisYear] ] as const).map(([period, label]) => <button key={period} type="button" onClick={() => { setFilter((current) => ({ ...current, ...periodRange(period) })); setRegisterPage(1); }} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium text-[#183b56] hover:bg-slate-50">{label}</button>)}
+          {([["month", t.thisMonth], ["quarter", t.thisQuarter], ["year", t.thisYear]] as const).map(([period, label]) => <button key={period} type="button" onClick={() => { setRegisterPage(1); setFilter((current) => ({ ...current, ...periodRange(period) })); }} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm font-medium text-[#002060] hover:bg-slate-50">{label}</button>)}
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-sm font-medium text-slate-700">{t.from}
-            <input type="date" value={filter.from} onChange={(event) => setFilterValue("from", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+            <input type="date" value={filter.from} onChange={(event) => setFilterValue("from", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 px-3" />
           </label>
           <label className="text-sm font-medium text-slate-700">{t.to}
-            <input type="date" value={filter.to} onChange={(event) => setFilterValue("to", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+            <input type="date" value={filter.to} onChange={(event) => setFilterValue("to", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 px-3" />
           </label>
           <label className="text-sm font-medium text-slate-700">{t.phc}
-            <select value={filter.phcId ?? ""} onChange={(event) => setFilterValue("phcId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.phcId ?? ""} onChange={(event) => setFilterValue("phcId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options?.phcs.map((item) => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t.village}
-            <select value={filter.villageId ?? ""} onChange={(event) => setFilterValue("villageId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.villageId ?? ""} onChange={(event) => setFilterValue("villageId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options?.villages.filter((item) => !filter.phcId || item.phcId === filter.phcId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
           {options?.doctors.length ? <label className="text-sm font-medium text-slate-700">{t.doctor}
-            <select value={filter.doctorId ?? ""} onChange={(event) => setFilterValue("doctorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.doctorId ?? ""} onChange={(event) => setFilterValue("doctorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options.doctors.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label> : null}
           {options?.counsellors.length ? <label className="text-sm font-medium text-slate-700">{t.counsellor}
-            <select value={filter.counsellorId ?? ""} onChange={(event) => setFilterValue("counsellorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.counsellorId ?? ""} onChange={(event) => setFilterValue("counsellorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options.counsellors.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label> : null}
           <label className="text-sm font-medium text-slate-700">{t.status}
-            <select value={filter.status ?? ""} onChange={(event) => setFilterValue("status", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.status ?? ""} onChange={(event) => setFilterValue("status", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options?.statuses.map((status) => <option key={status} value={status}>{statusLabel[status] ?? status}</option>)}
             </select>
@@ -599,8 +605,8 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
         <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             <p className="sm:col-span-2 xl:col-span-5 text-sm text-slate-600">{t.kpiNote}</p>
-            {dashboard.kpis.map((kpi) => (
-              <article key={kpi.code} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            {dashboard.kpis.map((kpi, index) => (
+              <article key={kpi.code} className={`rounded-2xl border bg-white p-4 shadow-sm ${index % 2 === 0 ? "border-[#900040]/25" : "border-[#d59619]/45"}`}>
                 <h3 className="text-sm font-semibold leading-5 text-slate-700">{t.kpis[kpi.code]}</h3>
                 <p className="mt-3 text-2xl font-bold text-[#002060]">
                   {kpi.code === "REGISTERED"
@@ -617,10 +623,10 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
           </section>
 
           <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {activityItems.map(([key, value]) => value !== null && (
-              <article key={key} className="rounded-xl border border-slate-200 bg-white p-4">
+            {activityItems.map(([key, value], index) => value !== null && (
+              <article key={key} className={`rounded-xl border bg-white p-4 ${index % 2 === 0 ? "border-[#900040]/20" : "border-[#d59619]/35"}`}>
                 <h3 className="text-sm font-medium leading-5 text-slate-600">{t.activity[key]}</h3>
-                <p className="mt-2 text-xl font-bold text-[#002060]">{formatNumber(value, language)}</p>
+                <p className={`mt-2 text-xl font-bold ${index % 2 === 0 ? "text-[#900040]" : "text-[#94620e]"}`}>{formatNumber(value, language)}</p>
               </article>
             ))}
           </section>
@@ -644,7 +650,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
                   <XAxis dataKey="label" angle={-25} textAnchor="end" interval={0} />
                   <YAxis allowDecimals={false} />
                   <Tooltip position={{ x: 0 }} />
-                  <Bar dataKey="count" name={t.registrations} fill="#4b78a8" radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="count" name={t.registrations} fill="#00184a" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer> : <p className="py-16 text-center text-sm text-slate-500">{t.noData}</p>}
             </ChartsWrapper>
@@ -678,8 +684,8 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
         </>
       ) : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 sm:p-5">
+      <section className="overflow-hidden rounded-2xl border border-[#002060]/20 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#002060]/20 p-4 sm:p-5">
           <h2 className="text-lg font-bold text-[#002060]">{t.register}</h2>
           <div className="flex flex-wrap gap-2" aria-label={t.export}>
             {(["csv", "xlsx", "pdf"] as const).map((format) => (
@@ -696,7 +702,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
               <tr>{t.columns.map((column) => <th key={column} scope="col" className="px-3 py-3">{column}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {register.map((row) => (
+              {registerResult.rows.map((row) => (
                 <tr key={row.coupleId}>
                   <td className="px-3 py-3 font-medium">{row.coupleId}</td>
                   <td className="px-3 py-3">{row.registrationDate}</td>
@@ -711,19 +717,25 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
               ))}
             </tbody>
           </table>
-          {!register.length && !loading && <p className="p-6 text-center text-sm text-slate-500">{t.noRows}</p>}
+          {!registerResult.rows.length && !loading && <p className="p-6 text-center text-sm text-slate-500">{t.noRows}</p>}
         </div>
-        {registerTotal > 0 && <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4">
-          <p className="text-sm text-slate-600" aria-live="polite">{t.showing} {Math.min((registerPage - 1) * registerPageSize + 1, registerTotal)}–{Math.min(registerPage * registerPageSize, registerTotal)} {t.of} {formatNumber(registerTotal, language)}</p>
-          <div className="flex gap-2">
-            <button type="button" disabled={registerPage <= 1 || loading} onClick={() => setRegisterPage((page) => Math.max(1, page - 1))} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm disabled:opacity-50">{t.previous}</button>
-            <button type="button" disabled={registerPage * registerPageSize >= registerTotal || loading} onClick={() => setRegisterPage((page) => page + 1)} className="min-h-10 rounded-lg border border-slate-300 px-3 text-sm disabled:opacity-50">{t.next}</button>
-          </div>
-        </div>}
+        {registerResult.total > registerResult.pageSize && (
+          <nav aria-label={t.registerPages} className="flex items-center justify-center gap-3 border-t border-[#002060]/10 p-3">
+            <button type="button" disabled={loading || registerPage <= 1} onClick={() => setRegisterPage((page) => Math.max(1, page - 1))} className="min-h-10 rounded-lg border border-[#002060]/20 px-3 text-sm font-medium text-[#002060] disabled:opacity-50">
+              {t.previous}
+            </button>
+            <p aria-live="polite" className="text-sm text-slate-600">
+              {t.page} {registerResult.page} {t.of} {registerPageCount}
+            </p>
+            <button type="button" disabled={loading || registerPage >= registerPageCount} onClick={() => setRegisterPage((page) => Math.min(registerPageCount, page + 1))} className="min-h-10 rounded-lg border border-[#002060]/20 px-3 text-sm font-medium text-[#002060] disabled:opacity-50">
+              {t.next}
+            </button>
+          </nav>
+        )}
       </section>
 
       {role === "ADMIN" && <section className="grid gap-5 xl:grid-cols-2">
-        <form onSubmit={(event) => void saveAnnouncement(event)} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+        <form onSubmit={(event) => void saveAnnouncement(event)} className="space-y-3 rounded-2xl border border-[#002060]/20 bg-white p-5">
           <h2 className="text-lg font-bold text-[#002060]">{t.createAnnouncement}</h2>
           <p className="text-sm text-slate-600">{t.announcementScope}</p>
           {([
@@ -733,29 +745,29 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
             ["bodyTelugu", t.bodyTelugu],
           ] as const).map(([key, label]) => (
             <label key={key} className="block text-sm font-medium text-slate-700">{label}
-              {key.startsWith("body") ? <textarea required maxLength={2000} rows={3} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /> : <input required maxLength={160} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />}
+              {key.startsWith("body") ? <textarea required maxLength={2000} rows={3} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 w-full rounded-lg border border-[#002060]/30 p-3" /> : <input required maxLength={160} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-[#002060]/30 px-3" />}
             </label>
           ))}
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={publishNow} onChange={(event) => setPublishNow(event.target.checked)} />{t.publishNow}</label>
           <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#002060] px-4 font-semibold text-white disabled:opacity-50">{busy ? t.saving : t.saveAnnouncement}</button>
           {announcementError && <p role="alert" className="text-sm text-red-700">{announcementError}</p>}
         </form>
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+        <div className="space-y-3 rounded-2xl border border-[#002060]/20 bg-white p-5">
           <h2 className="text-lg font-bold text-[#002060]">{t.announcements}</h2>
           {managedAnnouncements.map((item) => (
-            <article key={item.id} className="rounded-xl border border-slate-200 p-4">
+            <article key={item.id} className="rounded-xl border border-[#002060]/20 p-4">
               <h3 className="font-semibold text-[#002060]">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3>
               <p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p>
-              <button type="button" disabled={busy} onClick={() => void toggleAnnouncement(item)} className="mt-3 min-h-9 rounded-lg border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">{item.published ? t.unpublish : t.publish}</button>
+              <button type="button" disabled={busy} onClick={() => void toggleAnnouncement(item)} className="mt-3 min-h-9 rounded-lg border border-[#002060]/30 px-3 text-sm font-semibold disabled:opacity-50">{item.published ? t.unpublish : t.publish}</button>
             </article>
           ))}
           {!managedAnnouncements.length && <p className="text-sm text-slate-500">{t.noAnnouncements}</p>}
         </div>
       </section>}
 
-      {role !== "ADMIN" && <section className="rounded-2xl border border-slate-200 bg-white p-5">
+      {role !== "ADMIN" && <section className="rounded-2xl border border-[#002060]/20 bg-white p-5">
         <h2 className="text-lg font-bold text-[#002060]">{t.announcements}</h2>
-        {announcements.map((item) => <article key={item.id} className="mt-3 rounded-xl border border-slate-200 p-4"><h3 className="font-semibold">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3><p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p></article>)}
+        {announcements.map((item) => <article key={item.id} className="mt-3 rounded-xl border border-[#002060]/20 p-4"><h3 className="font-semibold">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3><p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p></article>)}
         {!announcements.length && <p className="mt-2 text-sm text-slate-500">{t.noAnnouncements}</p>}
       </section>}
     </div>

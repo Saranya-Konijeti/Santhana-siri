@@ -10,7 +10,7 @@ export function DataTable({
   caption: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200">
+    <div className="overflow-x-auto rounded-xl border border-[#002060]/20">
       <table className="min-w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-[#fdf6ec] text-[#002060]">

@@ -452,11 +452,11 @@ export default function CounsellorManagementPage() {
 
           <div className="grid gap-6 xl:grid-cols-2">
             <Card className="p-5 sm:p-6">
-              <h2 className="text-xl font-bold text-[#183b56]">{text.team}</h2>
+              <h2 className="text-xl font-bold text-[#002060]">{text.team}</h2>
               {principal.role === "ADMIN" && <form onSubmit={createTeam} className="mt-4 flex flex-col gap-3 sm:flex-row">
                 <label htmlFor="team-name" className="sr-only">{text.teamName}</label>
                 <Input id="team-name" value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={text.teamName} required minLength={2} maxLength={128} />
-                <Button type="submit" disabled={saving} className="shrink-0 bg-[#176e68] text-white">{text.createTeam}</Button>
+                <Button type="submit" disabled={saving} className="shrink-0 bg-[#16724b] text-white">{text.createTeam}</Button>
               </form>}
               {teams.length ? <form onSubmit={addTeamMember} className="mt-4 grid gap-3 sm:grid-cols-3">
                 <label className="sr-only" htmlFor="team-select">{text.chooseTeam}</label>

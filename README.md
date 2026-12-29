@@ -12,6 +12,14 @@ Digital Counselling and Couple Care Management System for the West Godavari dist
 - Registration, assigned case history, clinical review, counselling/referral/follow-up, private documents, analytics and bilingual content.
 - API authorization and scope checks, audit metadata, session rotation, signed report access and field encryption for sexual history.
 
+## Doctor Portal
+
+The Doctor workspace keeps **Overview**, **Counsellors & teams**, and **Case review** in its navigation. Doctors can search from Overview or Case review by Couple ID or either partner's name. Results open the existing clinical case record, with links to history, medical documents, clinical assessment and investigations, and referrals/follow-up. Search results are limited by the doctor's active PHC assignments; counsellor assignment search remains a separate workflow.
+
+The clinical case page places **Close Review** near the top. A doctor can close a review after signing its case summary and confirming the action. The API records the doctor and completion time in an append-only case-sheet version and adds an audit event; the review queue displays the completed status. This uses the existing case-sheet version and audit models and needs no schema migration.
+
+When a doctor opens counsellor-entered History from a clinical case, **Back** returns to that same clinical assessment. Counsellors can complete the final History step after the sections save and both partners' required consent is recorded. Completion updates the history section statuses and continues to the same couple's referrals/follow-up page. It does not close a doctor's review.
+
 The [implementation report](docs/implementation-report.md) distinguishes delivered work from known gaps. Do not treat every item in `docs/spec/` as implemented.
 
 ## Requirements

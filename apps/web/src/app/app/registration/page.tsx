@@ -297,14 +297,14 @@ export default function CoupleRegistrationPage() {
               <p className="text-sm font-bold uppercase tracking-wide text-[#16724b]">Santhana Siri</p>
               <h2 className="mt-2 text-2xl font-bold text-[#002060]">{text.accountSlip}</h2>
               <p className="mt-4 text-sm font-semibold">{text.coupleId}: <code>{credentials.coupleId}</code></p>
-              <div className="mt-5 rounded-xl border border-slate-200 p-4">
+              <div className="mt-5 rounded-xl border border-[#002060]/20 p-4">
                 <p className="mt-2 text-sm">{text.username}: <code>{credentials.username}</code></p>
                 <p className="mt-2 text-sm">{text.password}: <code className="break-all font-bold">{credentials.temporaryPassword}</code></p>
               </div>
               <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-slate-800">{text.secureSlip}</p>
               <div className="mt-5 flex flex-wrap gap-3 print:hidden">
                 <Button onClick={() => window.print()} className="bg-[#16724b] text-white">{text.print}</Button>
-                <Button onClick={() => router.push("/app/my-couples")} className="border border-slate-300">{text.finish}</Button>
+                <Button onClick={() => router.push("/app/my-couples")} className="border border-[#002060]/30">{text.finish}</Button>
               </div>
             </Card>
           ) : (
@@ -317,16 +317,16 @@ export default function CoupleRegistrationPage() {
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="text-sm font-semibold">{text.registrationDate}<Input name="registrationDate" type="date" value={registrationDate} max={registrationDate || undefined} onChange={(event) => setRegistrationDate(event.target.value)} required className="mt-2" /></label>
                   <label className="text-sm font-semibold">{text.phc}
-                    <select name="phcId" value={selectedPhc} onChange={(event) => { setSelectedPhc(event.target.value); setVillages([]); setSelectedVillage(""); resetDuplicateCheck(); }} required className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                    <select name="phcId" value={selectedPhc} onChange={(event) => { setSelectedPhc(event.target.value); setVillages([]); setSelectedVillage(""); resetDuplicateCheck(); }} required className="mt-2 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
                       <option value="">{text.choosePhc}</option>{phcs.map((phc) => <option key={phc.id} value={phc.id}>{phc.code} — {phc.name}</option>)}
                     </select>
                   </label>
                   <label className="text-sm font-semibold">{text.village}
-                    <select name="villageId" value={selectedVillage} onChange={(event) => { setSelectedVillage(event.target.value); resetDuplicateCheck(); }} required disabled={!selectedPhc} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 disabled:bg-slate-100">
+                    <select name="villageId" value={selectedVillage} onChange={(event) => { setSelectedVillage(event.target.value); resetDuplicateCheck(); }} required disabled={!selectedPhc} className="mt-2 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3 disabled:bg-slate-100">
                       <option value="">{selectedPhc ? text.chooseVillage : text.selectDifferent}</option>{villages.map((village) => <option key={village.id} value={village.id}>{village.name}</option>)}
                     </select>
                   </label>
-                  <label className="text-sm font-semibold sm:col-span-2 lg:col-span-3">{text.address}<textarea name="address" required minLength={5} maxLength={500} className="mt-2 min-h-20 w-full rounded-lg border border-slate-300 bg-white p-3" /></label>
+                  <label className="text-sm font-semibold sm:col-span-2 lg:col-span-3">{text.address}<textarea name="address" required minLength={5} maxLength={500} className="mt-2 min-h-20 w-full rounded-lg border border-[#002060]/30 bg-white p-3" /></label>
                   <label className="text-sm font-semibold">{text.contact}<Input name="contactNumber" type="tel" autoComplete="tel" required minLength={8} maxLength={24} pattern="[0-9+() -]{8,24}" className="mt-2" /></label>
                   <label className="text-sm font-semibold">{text.socioeconomic}<Input name="socioeconomicStatus" maxLength={128} className="mt-2" /></label>
                 </div>
@@ -359,7 +359,7 @@ export default function CoupleRegistrationPage() {
                   <div className="rounded-lg bg-[#fdf6ec] p-3 text-sm"><span className="block font-semibold">{text.marriageDuration}</span>{durationMonths(marriageDate, registrationDate) ?? text.unknownDuration}{marriageDate ? ` ${text.months}` : ""}</div>
                   <div className="rounded-lg bg-[#fdf6ec] p-3 text-sm"><span className="block font-semibold">{text.cohabitationDuration}</span>{durationMonths(cohabitationStartDate, registrationDate) ?? text.unknownDuration}{cohabitationStartDate ? ` ${text.months}` : ""}</div>
                   <label className="text-sm font-semibold">{text.consanguineous}
-                    <select name="consanguineousMarriage" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="NOT_ASKED">{text.notAsked}</option><option value="YES">{text.yes}</option><option value="NO">{text.no}</option></select>
+                    <select name="consanguineousMarriage" className="mt-2 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3"><option value="NOT_ASKED">{text.notAsked}</option><option value="YES">{text.yes}</option><option value="NO">{text.no}</option></select>
                   </label>
                   <label className="text-sm font-semibold">{text.referredBy}<Input name="referredBy" maxLength={128} className="mt-2" /></label>
                   <label className="text-sm font-semibold">{text.previousFacility}<Input name="previousFacilityConsulted" maxLength={128} className="mt-2" /></label>
@@ -379,7 +379,7 @@ export default function CoupleRegistrationPage() {
                 <div className={`rounded-xl border p-4 ${duplicate.requiresDoctorReview ? "border-amber-400 bg-amber-50" : duplicate.possibleMatch ? "border-amber-400 bg-amber-50" : "border-emerald-300 bg-emerald-50"}`} role={duplicate.requiresDoctorReview || duplicate.possibleMatch ? "alert" : "status"}>
                   <p className="font-semibold text-[#1e293b]">{duplicate.requiresDoctorReview ? text.doctorReview : duplicate.possibleMatch ? text.duplicate : text.foundNoDuplicate}</p>
                   {duplicate.possibleMatch && !duplicate.requiresDoctorReview && (
-                    <label className="mt-3 block text-sm font-semibold">{text.duplicateReason}<textarea name="duplicateReason" value={duplicateReason} onChange={(event) => setDuplicateReason(event.target.value)} required minLength={5} maxLength={500} className="mt-2 min-h-20 w-full rounded-lg border border-slate-300 bg-white p-3" /></label>
+                    <label className="mt-3 block text-sm font-semibold">{text.duplicateReason}<textarea name="duplicateReason" value={duplicateReason} onChange={(event) => setDuplicateReason(event.target.value)} required minLength={5} maxLength={500} className="mt-2 min-h-20 w-full rounded-lg border border-[#002060]/30 bg-white p-3" /></label>
                   )}
                 </div>
               )}

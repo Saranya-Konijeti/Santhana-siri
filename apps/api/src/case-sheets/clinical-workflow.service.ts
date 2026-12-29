@@ -640,7 +640,7 @@ export class ClinicalWorkflowService {
   /** Lists only cases at an active PHC assignment belonging to the signed-in doctor. */
   async getDoctorReviewQueue(principal: AuthPrincipal) {
     this.requireDoctor(principal);
-    return this.prisma.couple.findMany({
+    const couples = await this.prisma.couple.findMany({
       where: {
         archivedAt: null,
         phc: {
@@ -659,8 +659,94 @@ export class ClinicalWorkflowService {
         caseSummary: {
           select: { signedAt: true, medicalOfficerName: true },
         },
+        versions: {
+          where: { section: 'doctorReview' },
+          orderBy: [{ changedAt: 'desc' }, { versionNumber: 'desc' }],
+          take: 1,
+          select: { snapshot: true, changedAt: true },
+        },
       },
     });
+    return couples.map(({ versions, ...couple }) => {
+      const latest = versions[0];
+      const snapshot = latest?.snapshot;
+      const closed =
+        typeof snapshot === 'object' &&
+        snapshot !== null &&
+        'action' in snapshot &&
+        snapshot.action === 'CLOSE_REVIEW';
+      return {
+        ...couple,
+        reviewClosed: closed,
+        reviewClosedAt: closed ? (latest?.changedAt ?? null) : null,
+      };
+    });
+  }
+
+  /** Closes a fully signed review as an append-only, audited doctor action. */
+  async closeReview(principal: AuthPrincipal, coupleId: string) {
+    this.requireDoctor(principal);
+    await this.requireClinicalAccess(principal, coupleId);
+    return this.prisma.$transaction(
+      async (tx) => {
+        const summary = await tx.caseSummary.findUnique({
+          where: { coupleId },
+          select: { signedAt: true },
+        });
+        if (!summary?.signedAt) {
+          throw new BadRequestException(
+            'Sign the case summary before closing this review.',
+          );
+        }
+        const profile = await tx.doctorProfile.findUnique({
+          where: { userId: principal.sub },
+          select: {
+            user: {
+              select: { username: true, person: { select: { name: true } } },
+            },
+          },
+        });
+        const doctorName =
+          profile?.user.person?.name?.trim() || profile?.user.username;
+        if (!doctorName) {
+          throw new BadRequestException('Doctor identity is unavailable.');
+        }
+        const latest = await tx.caseSheetVersion.findFirst({
+          where: { coupleId, section: 'doctorReview' },
+          orderBy: [{ changedAt: 'desc' }, { versionNumber: 'desc' }],
+          select: { versionNumber: true, snapshot: true },
+        });
+        if (
+          typeof latest?.snapshot === 'object' &&
+          latest.snapshot !== null &&
+          'action' in latest.snapshot &&
+          latest.snapshot.action === 'CLOSE_REVIEW'
+        ) {
+          throw new BadRequestException('This review is already closed.');
+        }
+        const closedAt = new Date();
+        const versionNumber = (latest?.versionNumber ?? 0) + 1;
+        const version = await tx.caseSheetVersion.create({
+          data: {
+            coupleId,
+            section: 'doctorReview',
+            versionNumber,
+            snapshot: {
+              action: 'CLOSE_REVIEW',
+              doctorName,
+              closedAt: closedAt.toISOString(),
+            },
+            changedByUserId: principal.sub,
+            changeSummary: 'Doctor closed case review',
+            signedLocked: true,
+          },
+          select: { id: true, changedAt: true, versionNumber: true },
+        });
+        await this.audit(tx, principal, coupleId, 'CLOSE_CASE_REVIEW');
+        return { ...version, doctorName, closedAt: version.changedAt };
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+    );
   }
 
   /** Records a doctor-only investigation review without changing counsellor-entered data. */

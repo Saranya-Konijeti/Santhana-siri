@@ -236,7 +236,7 @@ export default function LocationsPage() {
               <label className="text-sm font-semibold">{text.code}<Input className="mt-2" name="phc-code" required minLength={2} maxLength={32} /></label>
               <label className="text-sm font-semibold">{text.name}<Input className="mt-2" name="phc-name" required minLength={2} maxLength={128} /></label>
               <label className="text-sm font-semibold">{text.type}
-                <select name="phc-type" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                <select name="phc-type" className="mt-2 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3">
                   <option value="PHC">{text.phc}</option><option value="UPHC">{text.uphc}</option>
                 </select>
               </label>
@@ -258,15 +258,15 @@ export default function LocationsPage() {
                       <span className="font-semibold text-[#002060]">{phc.code} — {phc.name}</span>
                       <span className="block text-xs text-slate-600">{phc.type}</span>
                     </button>
-                    <Button aria-label={`${text.edit} ${phc.code}`} onClick={() => { setEditingPhc(phc); setEditCode(phc.code); setEditName(phc.name); setEditType(phc.type); }} className="border border-slate-300 px-3">{text.edit}</Button>
+                    <Button aria-label={`${text.edit} ${phc.code}`} onClick={() => { setEditingPhc(phc); setEditCode(phc.code); setEditName(phc.name); setEditType(phc.type); }} className="border border-[#002060]/30 px-3">{text.edit}</Button>
                   </li>
                 ))}
                 {visiblePhcs.length === 0 && <li className="py-8 text-center text-sm text-slate-600">{text.noPhcs}</li>}
               </ul>
               <div className="mt-4 flex items-center justify-between gap-2">
-                <Button disabled={phcPage <= 1} onClick={() => setPhcPage((value) => Math.max(1, value - 1))} className="border border-slate-300 px-3">{text.previous}</Button>
+                <Button disabled={phcPage <= 1} onClick={() => setPhcPage((value) => Math.max(1, value - 1))} className="border border-[#002060]/30 px-3">{text.previous}</Button>
                 <span className="text-sm text-slate-600">{text.page} {phcPage}/{phcPages}</span>
-                <Button disabled={phcPage >= phcPages} onClick={() => setPhcPage((value) => Math.min(phcPages, value + 1))} className="border border-slate-300 px-3">{text.next}</Button>
+                <Button disabled={phcPage >= phcPages} onClick={() => setPhcPage((value) => Math.min(phcPages, value + 1))} className="border border-[#002060]/30 px-3">{text.next}</Button>
               </div>
             </Card>
 
@@ -289,17 +289,17 @@ export default function LocationsPage() {
                   </div>
                   <div className="mt-3 overflow-x-auto">
                     <table className="w-full min-w-[22rem] text-left text-sm">
-                      <thead><tr className="border-b border-slate-200 text-slate-600"><th className="p-3">{text.villageName}</th><th className="p-3">{text.villageCode}</th><th className="p-3">{text.edit}</th></tr></thead>
+                      <thead><tr className="border-b border-[#002060]/20 text-slate-600"><th className="p-3">{text.villageName}</th><th className="p-3">{text.villageCode}</th><th className="p-3">{text.edit}</th></tr></thead>
                       <tbody>
-                        {visibleVillages.map((village) => <tr key={village.id} className="border-b border-slate-100"><td className="p-3">{village.name}</td><td className="p-3">{village.code ?? "—"}</td><td className="p-3"><Button aria-label={`${text.edit} ${village.name}`} onClick={() => { setEditingVillage(village); setEditName(village.name); setEditCode(village.code ?? ""); }} className="border border-slate-300 px-3">{text.edit}</Button></td></tr>)}
+                        {visibleVillages.map((village) => <tr key={village.id} className="border-b border-slate-100"><td className="p-3">{village.name}</td><td className="p-3">{village.code ?? "—"}</td><td className="p-3"><Button aria-label={`${text.edit} ${village.name}`} onClick={() => { setEditingVillage(village); setEditName(village.name); setEditCode(village.code ?? ""); }} className="border border-[#002060]/30 px-3">{text.edit}</Button></td></tr>)}
                         {visibleVillages.length === 0 && <tr><td colSpan={3} className="p-6 text-center text-slate-600">{text.noVillages}</td></tr>}
                       </tbody>
                     </table>
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-2">
-                    <Button disabled={villagePage <= 1} onClick={() => setVillagePage((value) => Math.max(1, value - 1))} className="border border-slate-300 px-3">{text.previous}</Button>
+                    <Button disabled={villagePage <= 1} onClick={() => setVillagePage((value) => Math.max(1, value - 1))} className="border border-[#002060]/30 px-3">{text.previous}</Button>
                     <span className="text-sm text-slate-600">{text.page} {villagePage}/{villagePages}</span>
-                    <Button disabled={villagePage >= villagePages} onClick={() => setVillagePage((value) => Math.min(villagePages, value + 1))} className="border border-slate-300 px-3">{text.next}</Button>
+                    <Button disabled={villagePage >= villagePages} onClick={() => setVillagePage((value) => Math.min(villagePages, value + 1))} className="border border-[#002060]/30 px-3">{text.next}</Button>
                   </div>
                 </>
               ) : <p className="py-10 text-center text-slate-600">{text.choose}</p>}
@@ -309,15 +309,15 @@ export default function LocationsPage() {
             <form onSubmit={savePhc} className="space-y-4">
               <label className="block text-sm font-semibold">{text.code}<Input className="mt-2" value={editCode} onChange={(event) => setEditCode(event.target.value)} required minLength={2} /></label>
               <label className="block text-sm font-semibold">{text.name}<Input className="mt-2" value={editName} onChange={(event) => setEditName(event.target.value)} required minLength={2} /></label>
-              <label className="block text-sm font-semibold">{text.type}<select value={editType} onChange={(event) => setEditType(event.target.value as "PHC" | "UPHC")} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="PHC">{text.phc}</option><option value="UPHC">{text.uphc}</option></select></label>
-              <div className="flex justify-end gap-2"><Button onClick={() => setEditingPhc(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
+              <label className="block text-sm font-semibold">{text.type}<select value={editType} onChange={(event) => setEditType(event.target.value as "PHC" | "UPHC")} className="mt-2 min-h-11 w-full rounded-lg border border-[#002060]/30 bg-white px-3"><option value="PHC">{text.phc}</option><option value="UPHC">{text.uphc}</option></select></label>
+              <div className="flex justify-end gap-2"><Button onClick={() => setEditingPhc(null)} className="border border-[#002060]/30">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
             </form>
           </Dialog>
           <Dialog open={Boolean(editingVillage)} title={text.editVillage} onClose={() => setEditingVillage(null)}>
             <form onSubmit={saveVillage} className="space-y-4">
               <label className="block text-sm font-semibold">{text.villageName}<Input className="mt-2" value={editName} onChange={(event) => setEditName(event.target.value)} required minLength={2} /></label>
               <label className="block text-sm font-semibold">{text.villageCode}<Input className="mt-2" value={editCode} onChange={(event) => setEditCode(event.target.value)} /></label>
-              <div className="flex justify-end gap-2"><Button onClick={() => setEditingVillage(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
+              <div className="flex justify-end gap-2"><Button onClick={() => setEditingVillage(null)} className="border border-[#002060]/30">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
             </form>
           </Dialog>
           <Toast message={success} />
