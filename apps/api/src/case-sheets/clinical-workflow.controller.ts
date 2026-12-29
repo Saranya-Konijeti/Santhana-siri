@@ -113,4 +113,15 @@ export class ClinicalWorkflowController {
       parsed.data,
     );
   }
+
+  @Post('close-review')
+  closeReview(
+    @Req() request: Request,
+    @Param('coupleId') coupleId: string,
+  ) {
+    return this.workflow.closeReview(
+      (request as unknown as { user: AuthPrincipal }).user,
+      coupleId,
+    );
+  }
 }

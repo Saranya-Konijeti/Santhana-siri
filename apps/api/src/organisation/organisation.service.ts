@@ -570,6 +570,8 @@ export class OrganisationService {
         OR: [
           { coupleId: { contains: query, mode: 'insensitive' } },
           { id: query },
+          { registration: { is: { femaleName: { contains: query, mode: 'insensitive' } } } },
+          { registration: { is: { maleName: { contains: query, mode: 'insensitive' } } } },
         ],
         ...(principal.role === Role.DOCTOR
           ? {
@@ -588,6 +590,7 @@ export class OrganisationService {
         id: true,
         coupleId: true,
         status: true,
+        registration: { select: { femaleName: true, maleName: true } },
         phc: { select: { code: true, name: true } },
         assignments: {
           where: { active: true },

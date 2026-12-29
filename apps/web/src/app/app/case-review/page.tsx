@@ -6,12 +6,15 @@ import { Card } from "@/components/ui";
 import { ManagementLayout } from "@/components/ManagementLayout";
 import { useLanguage } from "@/components/LanguageProvider";
 import { apiRequest } from "@/lib/api-client";
+import { DoctorPatientSearch } from "@/components/DoctorPatientSearch";
 
 type ReviewQueueItem = {
   id: string;
   coupleId: string;
   status: string;
   updatedAt: string;
+  reviewClosed: boolean;
+  reviewClosedAt: string | null;
   phc: { code: string; name: string };
   caseSummary: { signedAt: string | null; medicalOfficerName: string | null } | null;
 };
@@ -33,6 +36,7 @@ export default function CaseReviewQueuePage() {
         summary: "Summary review",
         signed: "Signed",
         pending: "Review pending",
+        closed: "Review completed",
         open: "Review case",
         error: "Could not load the assigned case list.",
       }
@@ -47,6 +51,7 @@ export default function CaseReviewQueuePage() {
         summary: "సారాంశ సమీక్ష",
         signed: "సంతకం చేశారు",
         pending: "సమీక్ష పెండింగ్",
+        closed: "సమీక్ష పూర్తయింది",
         open: "కేసును సమీక్షించండి",
         error: "కేటాయించిన కేసుల జాబితాను లోడ్ చేయలేకపోయాం.",
       };
@@ -72,6 +77,7 @@ export default function CaseReviewQueuePage() {
       {() => (
         <div className="mt-5 space-y-5">
           <p className="text-slate-700">{text.intro}</p>
+          <DoctorPatientSearch title="Search patients by Couple ID or name" />
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>}
           {loading && <p role="status">{text.loading}</p>}
           {!loading && cases.length === 0 && <Card className="p-5 text-slate-600">{text.empty}</Card>}
@@ -93,7 +99,9 @@ export default function CaseReviewQueuePage() {
                       <td className="p-3 font-semibold">{item.coupleId}</td>
                       <td className="p-3">{item.phc.code} · {item.phc.name}</td>
                       <td className="p-3">{item.status.replaceAll("_", " ")}</td>
-                      <td className="p-3">{item.caseSummary?.signedAt ? text.signed : text.pending}</td>
+                      <td className="p-3">
+                        {item.reviewClosed ? <>{text.closed}{item.reviewClosedAt ? ` · ${new Date(item.reviewClosedAt).toLocaleString(language === "en" ? "en" : "te-IN")}` : ""}</> : item.caseSummary?.signedAt ? text.signed : text.pending}
+                      </td>
                       <td className="p-3">
                         <Link href={`/app/clinical-cases/${encodeURIComponent(item.id)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#2f8752] px-3 font-semibold text-white hover:bg-[#125b56]">
                           {text.open}

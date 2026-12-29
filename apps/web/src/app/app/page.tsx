@@ -9,6 +9,7 @@ import { apiRequest, logout, silentRefresh } from "@/lib/api-client";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useRouter } from "next/navigation";
 import { AnalyticsDashboard } from "@/components/analytics/AnalyticsDashboard";
+import { DoctorPatientSearch } from "@/components/DoctorPatientSearch";
 
 type Principal = {
   role: "ADMIN" | "DOCTOR" | "COUNSELLOR" | "COUPLE";
@@ -65,6 +66,7 @@ export default function AppShellPage() {
       ? [
           { label: language === "en" ? "Overview" : "సారాంశం", href: "/app" },
           { label: language === "en" ? "Counsellors & teams" : "కౌన్సెలర్లు & బృందాలు", href: "/app/counsellors" },
+          { label: language === "en" ? "Case review" : "కేసు సమీక్ష", href: "/app/case-review" },
         ]
       : principal?.role === "COUNSELLOR"
         ? [
@@ -109,7 +111,10 @@ export default function AppShellPage() {
                 {principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థலம்"}
               </h1>
               {principal && principal.role !== "COUPLE" ? (
-                <AnalyticsDashboard role={principal.role} />
+                <>
+                  {principal.role === "DOCTOR" && <div className="mt-5"><DoctorPatientSearch /></div>}
+                  <AnalyticsDashboard role={principal.role} />
+                </>
               ) : null}
             </>
           )}

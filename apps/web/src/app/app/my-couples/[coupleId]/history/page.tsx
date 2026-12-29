@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Button, Card } from "@/components/ui";
 import { ManagementLayout } from "@/components/ManagementLayout";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -293,6 +293,8 @@ const stepSections: CaseSheetHistorySection[] = [
 
 function CaseSheetHistoryContent() {
   const params = useParams<{ coupleId: string }>();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const coupleId = params.coupleId;
   const { language } = useLanguage();
   const [history, setHistory] = useState<HistoryResponse | null>(null);
@@ -354,6 +356,8 @@ function CaseSheetHistoryContent() {
         steps: ["Presenting complaint", "Female history", "Male history", "Sexual and couple history", "Lifestyle and family"],
         previous: "Previous step",
         next: "Next step",
+        complete: "Complete History & Continue to Follow-up",
+        completionFailed: "History could not be completed. Check all sections and try again.",
         saving: "Saving draft…",
         saved: "Saved to server",
         unsaved: "Changes waiting to save",
@@ -391,6 +395,8 @@ function CaseSheetHistoryContent() {
         steps: ["సంప్రదింపునకు కారణం", "మహిళ చరిత్ర", "పురుష చరిత్ర", "లైంగిక మరియు దంపతుల చరిత్ర", "జీవనశైలి మరియు కుటుంబం"],
         previous: "మునుపటి దశ",
         next: "తదుపరి దశ",
+        complete: "చరిత్రను పూర్తి చేసి తదుపరి పరిశీలనకు కొనసాగండి",
+        completionFailed: "చరిత్రను పూర్తి చేయలేకపోయాం. అన్ని విభాగాలను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
         saving: "డ్రాఫ్ట్ సేవ్ చేస్తున్నాం…",
         saved: "సర్వర్‌లో సేవ్ అయింది",
         unsaved: "మార్పులు సేవ్ కావాల్సి ఉంది",
@@ -626,6 +632,26 @@ function CaseSheetHistoryContent() {
     return true;
   }
 
+  async function completeHistory() {
+    for (const section of stepSections) {
+      const timer = timersRef.current.get(section);
+      if (timer) clearTimeout(timer);
+      timersRef.current.delete(section);
+    }
+    try {
+      for (const section of stepSections) await saveSection(section);
+      await apiRequest(`/couples/${encodeURIComponent(coupleId)}/history/complete`, {
+        method: "PUT",
+      });
+      dirtyRef.current = false;
+      router.push(`/app/care/${encodeURIComponent(coupleId)}`);
+    } catch (caught) {
+      if (!(caught instanceof Error)) setSaveError(text.completionFailed);
+      else setSaveError(caught.message || text.completionFailed);
+      setSaveState("error");
+    }
+  }
+
   function renderFields(
     fields: FieldSpec[],
     values: object,
@@ -674,7 +700,11 @@ function CaseSheetHistoryContent() {
           }}
         >
           <a
-            href={role === "DOCTOR" ? "/app/case-review" : `/app/my-couples/${encodeURIComponent(coupleId)}`}
+            href={role === "DOCTOR"
+              ? searchParams.get("returnTo") === `/app/clinical-cases/${coupleId}`
+                ? searchParams.get("returnTo")!
+                : `/app/clinical-cases/${encodeURIComponent(coupleId)}`
+              : `/app/my-couples/${encodeURIComponent(coupleId)}`}
             className="inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
           >
             ← {role === "DOCTOR" ? text.backDoctor : text.back}
@@ -896,7 +926,19 @@ function CaseSheetHistoryContent() {
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" disabled={activeStep === 0} onClick={() => setActiveStep((current) => Math.max(0, current - 1))}>{text.previous}</Button>
-                <Button type="button" disabled={activeStep === stepSections.length - 1} onClick={() => setActiveStep((current) => Math.min(stepSections.length - 1, current + 1))}>{text.next}</Button>
+                {activeStep === stepSections.length - 1 ? (
+                  role === "COUNSELLOR" ? (
+                    <Button type="button" onClick={() => void completeHistory()} disabled={saveState === "saving"}>
+                      {text.complete}
+                    </Button>
+                  ) : (
+                    <Button type="button" onClick={() => router.push(`/app/care/${encodeURIComponent(coupleId)}`)}>
+                      {language === "en" ? "Continue to Follow-up" : "తదుపరి పరిశీలనకు కొనసాగండి"}
+                    </Button>
+                  )
+                ) : (
+                  <Button type="button" onClick={() => void moveStep(1)}>{text.next}</Button>
+                )}
               </div>
             </>
           )}

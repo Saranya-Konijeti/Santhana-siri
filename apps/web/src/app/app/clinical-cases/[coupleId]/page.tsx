@@ -1224,6 +1224,21 @@ function ClinicalCaseContent() {
   const backHref =
     principal?.role === "DOCTOR" ? "/app/case-review" : "/app/my-couples";
   const partners = clinical?.examinations ?? [];
+  const latestDoctorReview = clinical?.versions.find((version) => version.section === "doctorReview");
+  const closeReviewSnapshot = latestDoctorReview?.snapshot;
+  const reviewClosed = typeof closeReviewSnapshot === "object" && closeReviewSnapshot !== null &&
+    "action" in closeReviewSnapshot && closeReviewSnapshot.action === "CLOSE_REVIEW";
+
+  async function closeReview() {
+    if (!window.confirm("Close this Doctor review? This will record your identity and the completion time.")) return;
+    try {
+      await apiRequest(`/couples/${encodeURIComponent(coupleId)}/case-sheet/close-review`, { method: "POST" });
+      setNotice("Doctor review completed.");
+      await readClinical(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not close this review.");
+    }
+  }
 
   return (
     <ManagementLayout
@@ -1254,7 +1269,7 @@ function ClinicalCaseContent() {
               {language === "en" ? "Medical documents" : "వైద్య పత్రాలు"}
             </Link>
             <Link
-              href={`/app/my-couples/${encodeURIComponent(coupleId)}/history`}
+              href={`/app/my-couples/${encodeURIComponent(coupleId)}/history?returnTo=${encodeURIComponent(`/app/clinical-cases/${coupleId}`)}`}
               className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
             >
               {doctorWorkflowCopy[language].history}
@@ -1265,6 +1280,27 @@ function ClinicalCaseContent() {
             >
               {doctorWorkflowCopy[language].care}
             </Link>
+            {clinical && principal?.role === "DOCTOR" && (
+              <section aria-label="Doctor review completion" className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#0c2c6d]/20 bg-white p-4 shadow-sm sm:p-5">
+                <div>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">Doctor review</h2>
+                  {reviewClosed ? (
+                    <p role="status" className="mt-1 text-sm text-green-800">
+                      Review completed by {latestDoctorReview?.changedBy?.displayName ?? "Doctor"} · {latestDoctorReview ? new Date(latestDoctorReview.changedAt).toLocaleString(language === "en" ? "en" : "te-IN") : ""}
+                    </p>
+                  ) : clinical.caseSummary.signedAt ? (
+                    <p className="mt-1 text-sm text-slate-600">Case summary signed. You can now close this review.</p>
+                  ) : (
+                    <p className="mt-1 text-sm text-slate-600">Sign the case summary before closing the review.</p>
+                  )}
+                </div>
+                {!reviewClosed && (
+                  <Button type="button" disabled={!clinical.caseSummary.signedAt} onClick={() => void closeReview()} className="min-h-12 bg-[#0c2c6d] px-5 text-white">
+                    Close Review
+                  </Button>
+                )}
+              </section>
+            )}
             {loading && <p role="status">{text.loading}</p>}
             {error && (
               <p
