@@ -221,15 +221,27 @@ function createHarness() {
         return row;
       }),
       findMany: jest.fn(() => state.visits),
-      findFirst: jest.fn(({ where }: { where: { id: string; coupleId: string } }) =>
-        state.visits.find((visit) => visit.id === where.id && visit.coupleId === where.coupleId) ?? null,
+      findFirst: jest.fn(
+        ({ where }: { where: { id: string; coupleId: string } }) =>
+          state.visits.find(
+            (visit) =>
+              visit.id === where.id && visit.coupleId === where.coupleId,
+          ) ?? null,
       ),
-      update: jest.fn(({ where, data }: { where: { id: string }; data: Record<string, unknown> }) => {
-        const visit = state.visits.find((row) => row.id === where.id);
-        if (!visit) return null;
-        Object.assign(visit, data);
-        return visit;
-      }),
+      update: jest.fn(
+        ({
+          where,
+          data,
+        }: {
+          where: { id: string };
+          data: Record<string, unknown>;
+        }) => {
+          const visit = state.visits.find((row) => row.id === where.id);
+          if (!visit) return null;
+          Object.assign(visit, data);
+          return visit;
+        },
+      ),
     },
     pregnancyOutcome: {
       create: jest.fn(({ data }: { data: Record<string, unknown> }) => {
@@ -517,28 +529,57 @@ describe('CareWorkflowService', () => {
   it('lets doctors manage follow-up plans and review counsellor visit updates', async () => {
     const { service, state } = createHarness();
     const plan = await service.createFollowUp(doctor, coupleId, {
-      dueDate: '2027-01-12', reason: 'Review investigations', type: 'INVESTIGATION',
-      priority: 'SOON', instructions: 'Bring reports',
+      dueDate: '2027-01-12',
+      reason: 'Review investigations',
+      type: 'INVESTIGATION',
+      priority: 'SOON',
+      instructions: 'Bring reports',
     });
-    expect(plan).toMatchObject({ createdByUserId: doctor.sub, reason: 'Review investigations', type: 'INVESTIGATION' });
+    expect(plan).toMatchObject({
+      createdByUserId: doctor.sub,
+      reason: 'Review investigations',
+      type: 'INVESTIGATION',
+    });
 
     await service.updateFollowUp(doctor, coupleId, String(plan.id), {
-      dueDate: '2027-01-14', reason: 'Review completed investigations', priority: 'URGENT',
+      dueDate: '2027-01-14',
+      reason: 'Review completed investigations',
+      priority: 'URGENT',
     });
-    expect(state.followUps[0]).toMatchObject({ updatedByUserId: doctor.sub, priority: 'URGENT' });
+    expect(state.followUps[0]).toMatchObject({
+      updatedByUserId: doctor.sub,
+      priority: 'URGENT',
+    });
 
     await service.cancelFollowUp(doctor, coupleId, String(plan.id));
-    expect(state.followUps[0]).toMatchObject({ status: 'CANCELLED', updatedByUserId: doctor.sub });
+    expect(state.followUps[0]).toMatchObject({
+      status: 'CANCELLED',
+      updatedByUserId: doctor.sub,
+    });
 
     const visit = await service.createFollowUpVisit(counsellor, coupleId, {
-      visitDate: '2027-01-10', coupleAttended: 'YES', contactStatus: 'REACHED',
+      visitDate: '2027-01-10',
+      coupleAttended: 'YES',
+      contactStatus: 'REACHED',
       progress: 'Completed the advised tests.',
     });
-    expect(visit).toMatchObject({ contactStatus: 'REACHED', progress: 'Completed the advised tests.' });
-    await service.reviewFollowUpVisit(doctor, coupleId, String(visit.id), { clinicalRemarks: 'Review reports at next visit.' });
-    expect(state.visits[0]).toMatchObject({ reviewedByUserId: doctor.sub, clinicalRemarks: 'Review reports at next visit.' });
-    await expect(service.createFollowUp(counsellor, coupleId, {})).rejects.toBeInstanceOf(ForbiddenException);
-    await expect(service.reviewFollowUpVisit(counsellor, coupleId, String(visit.id), {})).rejects.toBeInstanceOf(ForbiddenException);
+    expect(visit).toMatchObject({
+      contactStatus: 'REACHED',
+      progress: 'Completed the advised tests.',
+    });
+    await service.reviewFollowUpVisit(doctor, coupleId, String(visit.id), {
+      clinicalRemarks: 'Review reports at next visit.',
+    });
+    expect(state.visits[0]).toMatchObject({
+      reviewedByUserId: doctor.sub,
+      clinicalRemarks: 'Review reports at next visit.',
+    });
+    await expect(
+      service.createFollowUp(counsellor, coupleId, {}),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(
+      service.reviewFollowUpVisit(counsellor, coupleId, String(visit.id), {}),
+    ).rejects.toBeInstanceOf(ForbiddenException);
   });
 
   it('only lists and marks notifications owned by the authenticated staff member', async () => {
@@ -589,6 +630,10 @@ describe('CareWorkflowService', () => {
         pregnancyOutcome: '',
         contactStatus: '',
       }),
-    ).toMatchObject({ followUpId: null, pregnancyOutcome: null, contactStatus: null });
+    ).toMatchObject({
+      followUpId: null,
+      pregnancyOutcome: null,
+      contactStatus: null,
+    });
   });
 });

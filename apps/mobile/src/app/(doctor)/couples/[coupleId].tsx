@@ -4,6 +4,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import type {
   CaseSummaryDraft,
   ClinicalWorkspace,
+  CounsellorCareWorkflow,
   DocumentStatusUpdate,
   StaffDocument,
 } from '@santhana/validation';
@@ -11,7 +12,7 @@ import {
   caseSummarySchema,
 } from '@santhana/validation';
 import { FormCard, FormField, ChoiceField, CheckRow } from '../../../counsellor/CounsellorUi';
-import { useLanguage, localizedCategory, localizedStatus } from '../../../i18n';
+import { useLanguage, formatDate, localizedCategory, localizedStatus } from '../../../i18n';
 import { apiClient } from '../../../services/api';
 import {
   ActionButton,
@@ -57,6 +58,12 @@ export default function DoctorCaseReviewScreen() {
   ];
   const [clinical, setClinical] = useState<ClinicalWorkspace | null>(null);
   const [documents, setDocuments] = useState<StaffDocument[]>([]);
+  const [workflow, setWorkflow] = useState<CounsellorCareWorkflow | null>(null);
+  const [followUpDueDate, setFollowUpDueDate] = useState('');
+  const [followUpReason, setFollowUpReason] = useState('');
+  const [followUpType, setFollowUpType] = useState('CLINICAL');
+  const [followUpPriority, setFollowUpPriority] = useState('ROUTINE');
+  const [followUpInstructions, setFollowUpInstructions] = useState('');
   const [summary, setSummary] = useState<EditableSummary>(emptySummary);
   const [reviewNote, setReviewNote] = useState('');
   const [reviewAction, setReviewAction] = useState<ReviewAction>('ADD_NOTE');
@@ -76,12 +83,14 @@ export default function DoctorCaseReviewScreen() {
     }
     setLoading(true);
     try {
-      const [clinicalResult, documentResult] = await Promise.all([
+      const [clinicalResult, documentResult, workflowResult] = await Promise.all([
         apiClient.getClinicalWorkspace(coupleId),
         apiClient.listStaffDocuments(coupleId),
+        apiClient.getCounsellorCareWorkflow(coupleId),
       ]);
       setClinical(clinicalResult);
       setDocuments(documentResult);
+      setWorkflow(workflowResult);
       setInvestigationNotes(Object.fromEntries(
         clinicalResult.investigations.map((item) => [item.id, item.doctorReview ?? '']),
       ));
@@ -130,6 +139,57 @@ export default function DoctorCaseReviewScreen() {
       setReviewNote('');
       setNotice(t('caseSaved'));
       await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('requestFailed'));
+    } finally {
+      setSaving(false);
+    }
+
+  }
+
+  async function saveFollowUpPlan(followUpId?: string) {
+    if (!coupleId || !followUpDueDate || followUpReason.trim().length < 2) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await apiClient.request(
+        `/couples/${encodeURIComponent(coupleId)}/care/follow-ups${followUpId ? `/${encodeURIComponent(followUpId)}` : ''}`,
+        {
+          method: followUpId ? 'PUT' : 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            dueDate: followUpDueDate,
+            reason: followUpReason,
+            type: followUpType,
+            priority: followUpPriority,
+            instructions: followUpInstructions || null,
+          }),
+        },
+      );
+      setFollowUpDueDate('');
+      setFollowUpReason('');
+      setFollowUpInstructions('');
+      setWorkflow(await apiClient.getCounsellorCareWorkflow(coupleId));
+      setNotice(t('saved'));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('requestFailed'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function cancelFollowUp(followUpId: string) {
+    if (!coupleId) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await apiClient.request(
+        `/couples/${encodeURIComponent(coupleId)}/care/follow-ups/${encodeURIComponent(followUpId)}/cancel`,
+        { method: 'PUT' },
+      );
+      setWorkflow(await apiClient.getCounsellorCareWorkflow(coupleId));
+      setNotice(t('saved'));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('requestFailed'));
     } finally {
@@ -276,6 +336,51 @@ export default function DoctorCaseReviewScreen() {
             ) : (
               <AppText size={13} color={colors.muted}>{t('notSigned')}</AppText>
             )}
+          </Panel>
+
+          <Panel title={t('followUpPlan')}>
+            <FormField label={t('appointmentDate')} value={followUpDueDate} placeholder="YYYY-MM-DD" onChangeText={setFollowUpDueDate} />
+            <FormField label={t('followUpReason')} value={followUpReason} onChangeText={setFollowUpReason} />
+            <ChoiceField
+              label={t('followUpType')}
+              value={followUpType}
+              options={[
+                { value: 'CLINICAL', label: t('clinical') },
+                { value: 'COUNSELLING', label: t('counselling') },
+                { value: 'INVESTIGATION', label: t('investigations') },
+                { value: 'REFERRAL', label: t('referrals') },
+              ]}
+              onChange={setFollowUpType}
+            />
+            <ChoiceField
+              label={t('followUpPriority')}
+              value={followUpPriority}
+              options={[
+                { value: 'ROUTINE', label: t('routine') },
+                { value: 'SOON', label: t('soon') },
+                { value: 'URGENT', label: t('urgent') },
+              ]}
+              onChange={setFollowUpPriority}
+            />
+            <FormField label={t('instructions')} value={followUpInstructions} onChangeText={setFollowUpInstructions} multiline />
+            <ActionButton label={t('saveFollowUp')} disabled={saving} onPress={() => void saveFollowUpPlan()} />
+            {workflow?.followUps.length ? (
+              <View style={{ gap: 9 }}>
+                <AppText size={15} weight="semiBold" color={colors.navy}>{t('followUpHistory')}</AppText>
+                {workflow.followUps.map((item) => (
+                  <View key={item.id} style={{ gap: 5, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 9 }}>
+                    <AppText size={14} weight="semiBold" color={colors.navy}>
+                      {formatDate(item.dueDate, language, t('notAvailable'))} · {item.type} · {item.priority}
+                    </AppText>
+                    <AppText size={13} color={colors.muted}>{item.reason ?? t('notAvailable')} · {localizedStatus(item.status, language)}</AppText>
+                    {item.instructions ? <AppText size={13} color={colors.navy}>{item.instructions}</AppText> : null}
+                    {item.status !== 'COMPLETED' && item.status !== 'CANCELLED' ? (
+                      <ActionButton label={t('cancelFollowUp')} secondary disabled={saving} onPress={() => void cancelFollowUp(item.id)} />
+                    ) : null}
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </Panel>
 
           <Panel title={t('examination')}>

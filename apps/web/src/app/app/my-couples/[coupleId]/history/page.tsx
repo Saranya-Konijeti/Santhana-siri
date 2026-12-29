@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useParams } from "next/navigation";
 import { Button, Card } from "@/components/ui";
-import { ManagementLayout, type WorkspacePrincipal } from "@/components/ManagementLayout";
+import { ManagementLayout } from "@/components/ManagementLayout";
 import { useLanguage } from "@/components/LanguageProvider";
 import { apiRequest } from "@/lib/api-client";
 import {
@@ -295,7 +295,6 @@ function CaseSheetHistoryContent() {
   const params = useParams<{ coupleId: string }>();
   const coupleId = params.coupleId;
   const { language } = useLanguage();
-  const [principal, setPrincipal] = useState<WorkspacePrincipal | null>(null);
   const [history, setHistory] = useState<HistoryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -421,10 +420,6 @@ function CaseSheetHistoryContent() {
   useEffect(() => {
     loadFailureRef.current = text.loadFailure;
   }, [text.loadFailure]);
-
-  useEffect(() => {
-    void apiRequest<WorkspacePrincipal>("/auth/me").then(setPrincipal).catch(() => undefined);
-  }, []);
 
   const loadHistory = useCallback(async () => {
     setLoading(true);
@@ -680,7 +675,7 @@ function CaseSheetHistoryContent() {
         >
           <a
             href={role === "DOCTOR" ? "/app/case-review" : `/app/my-couples/${encodeURIComponent(coupleId)}`}
-            className="inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
           >
             ← {role === "DOCTOR" ? text.backDoctor : text.back}
           </a>
@@ -693,9 +688,9 @@ function CaseSheetHistoryContent() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-sm text-slate-600">{text.step} {activeStep + 1} {text.of} {stepSections.length}</p>
-                    <h2 className="mt-1 text-xl font-bold text-[#183b56]">{text.steps[activeStep]}</h2>
+                    <h2 className="mt-1 text-xl font-bold text-[#0c2c6d]">{text.steps[activeStep]}</h2>
                   </div>
-                  {role === "COUNSELLOR" && <div aria-live="polite" className="rounded-full bg-[#eaf7f3] px-3 py-2 text-sm font-semibold text-[#176e68]">
+                  {role === "COUNSELLOR" && <div aria-live="polite" className="rounded-full bg-[#fdf6ec] px-3 py-2 text-sm font-semibold text-[#2f7a3a]">
                     {saveState === "saving" ? text.saving : saveState === "error" ? text.notSaved : saveState === "unsaved" ? text.unsaved : text.saved}
                   </div>}
                 </div>
@@ -710,7 +705,7 @@ function CaseSheetHistoryContent() {
                             setActiveStep(index);
                           }
                         }}
-                        className={`min-h-11 w-full rounded-lg px-3 text-left text-xs font-semibold ${index === activeStep ? "bg-[#183b56] text-white" : "border border-slate-200 bg-white text-slate-700"}`}
+                        className={`min-h-11 w-full rounded-lg px-3 text-left text-xs font-semibold ${index === activeStep ? "bg-[#0c2c6d] text-white" : "border border-slate-200 bg-white text-slate-700"}`}
                       >
                         {index + 1}. {text.steps[index]}
                         <span className="mt-1 block opacity-75">{sectionStatusLabel(section)}</span>
@@ -718,15 +713,6 @@ function CaseSheetHistoryContent() {
                     </li>
                   ))}
                 </ol>
-                {role === "DOCTOR" && (
-                  <ol className="mt-4 space-y-2">
-                    {history.versions.map((version) => (
-                      <li key={version.id} className="text-xs text-slate-500">
-                        {text.steps[stepSections.indexOf(version.section)] ?? version.section} · {text.author}: {version.changedBy?.displayName ?? version.changedByUserId} · {text.changedAt}: {new Date(version.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
-                      </li>
-                    ))}
-                  </ol>
-                )}
                 <p className="mt-3 text-sm text-slate-600">{text.incomplete}</p>
               </Card>
 
@@ -747,8 +733,8 @@ function CaseSheetHistoryContent() {
                 onChange={() => markChanged("presentingComplaint")}
                 className="space-y-5"
               >
-                <Card className="border-l-4 border-l-[#e8a66b] p-5">
-                  <h3 className="font-bold text-[#183b56]">{text.reminderTitle}</h3>
+                <Card className="border-l-4 border-l-[#cd8e22] p-5">
+                  <h3 className="font-bold text-[#0c2c6d]">{text.reminderTitle}</h3>
                   <p className="mt-2 text-sm text-slate-700">{text.reminder}</p>
                   <details className="mt-3 text-sm">
                     <summary className="cursor-pointer font-semibold">{text.definitionTitle}</summary>
@@ -768,7 +754,7 @@ function CaseSheetHistoryContent() {
                 className="space-y-5"
               >
                 <Card className="border-l-4 border-l-pink-700 p-5">
-                  <h3 className="mb-4 text-lg font-bold text-[#183b56]">{language === "en" ? "Menstrual history" : "నెలసరి చరిత్ర"}</h3>
+                  <h3 className="mb-4 text-lg font-bold text-[#0c2c6d]">{language === "en" ? "Menstrual history" : "నెలసరి చరిత్ర"}</h3>
                   {renderFields(femaleFields.slice(0, 5), history.femaleHistory, "", role === "DOCTOR")}
                   <div className="mt-4">
                     {renderFields(femaleFields.slice(5), history.femaleHistory, "", role === "DOCTOR")}
@@ -776,7 +762,7 @@ function CaseSheetHistoryContent() {
                 </Card>
                 <Card className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-lg font-bold text-[#183b56]">{language === "en" ? "Obstetric history" : "గర్భధారణ చరిత్ర"}</h3>
+                    <h3 className="text-lg font-bold text-[#0c2c6d]">{language === "en" ? "Obstetric history" : "గర్భధారణ చరిత్ర"}</h3>
                     {role === "COUNSELLOR" && <Button
                       type="button"
                       onClick={() => {
@@ -859,8 +845,8 @@ function CaseSheetHistoryContent() {
                 hidden={activeStep !== 3}
                 onChange={handleSexualHistoryChange}
               >
-                <Card className="border-l-4 border-l-[#e8a66b] p-5">
-                  <h3 className="font-bold text-[#183b56]">{text.consent}</h3>
+                <Card className="border-l-4 border-l-[#cd8e22] p-5">
+                  <h3 className="font-bold text-[#0c2c6d]">{text.consent}</h3>
                   <p className="mt-2 text-sm text-slate-700">{text.confidentiality}</p>
                   <div className="mt-4 space-y-3">
                     <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -893,7 +879,7 @@ function CaseSheetHistoryContent() {
               >
                 {(["female", "male"] as const).map((partner) => (
                   <Card key={partner} className={`border-l-4 p-5 ${partner === "female" ? "border-l-pink-700" : "border-l-sky-700"}`}>
-                    <h3 className="mb-4 text-lg font-bold text-[#183b56]">
+                    <h3 className="mb-4 text-lg font-bold text-[#0c2c6d]">
                       {partner === "female"
                         ? language === "en" ? "Female partner" : "మహిళ భాగస్వామి"
                         : language === "en" ? "Male partner" : "పురుష భాగస్వామి"}

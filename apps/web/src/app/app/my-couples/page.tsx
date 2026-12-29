@@ -108,13 +108,13 @@ export default function MyCouplesPage() {
                 <thead><tr className="border-b border-slate-200 text-slate-600"><th className="p-3">{text.coupleId}</th><th className="p-3">{text.partners}</th><th className="p-3">{text.location}</th><th className="p-3">{text.contact}</th><th className="p-3">{text.registered}</th><th className="p-3">{text.status}</th><th className="p-3">{text.view}</th></tr></thead>
                 <tbody>
                   {visible.map((row) => <tr key={row.id} className="border-b border-slate-100">
-                    <td className="p-3 font-semibold text-[#183b56]">{row.coupleId}</td>
+                    <td className="p-3 font-semibold text-[#0c2c6d]">{row.coupleId}</td>
                     <td className="p-3">{row.registration?.femaleName} ({row.registration?.femaleAge})<span className="block">{row.registration?.maleName} ({row.registration?.maleAge})</span></td>
                     <td className="p-3">{row.phc.code}<span className="block">{row.village.name}</span></td>
                     <td className="p-3">{row.registration?.contactNumber ?? "—"}</td>
                     <td className="p-3">{row.registration ? new Date(row.registration.registrationDate).toLocaleDateString(language === "en" ? "en" : "te-IN") : "—"}</td>
                     <td className="p-3"><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{row.status.replaceAll("_", " ")}</span></td>
-                    <td className="p-3"><Link href={`/app/my-couples/${row.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 font-semibold text-[#176e68] hover:bg-slate-50">{text.view}</Link></td>
+                    <td className="p-3"><Link href={`/app/my-couples/${row.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 px-3 font-semibold text-[#2f7a3a] hover:bg-slate-50">{text.view}</Link></td>
                   </tr>)}
                   {visible.length === 0 && <tr><td colSpan={7} className="p-10 text-center text-slate-600">{rows.length ? text.noRows : text.loading}</td></tr>}
                 </tbody>

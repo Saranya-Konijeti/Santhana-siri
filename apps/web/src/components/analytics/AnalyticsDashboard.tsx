@@ -30,7 +30,7 @@ import { apiDownload, apiRequest } from "@/lib/api-client";
 type Role = "ADMIN" | "DOCTOR" | "COUNSELLOR";
 type ExportFormat = "csv" | "xlsx" | "pdf";
 
-const colors = ["#238b84", "#e8a66b", "#4b78a8", "#8f6cab", "#d46b6b"];
+const colors = ["#0c2c6d", "#a71554", "#cd8e22", "#2f7a3a", "#4b78a8"];
 
 const text = {
   en: {
@@ -548,7 +548,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
   return (
     <div className="mt-7 space-y-7">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-xl font-bold text-[#183b56]">{t.title}</h2>
+        <h2 className="text-xl font-bold text-[#0c2c6d]">{t.title}</h2>
         <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
         <div className="mt-4 flex flex-wrap items-center gap-2" aria-label={t.period}>
           <span className="mr-1 text-sm font-medium text-slate-700">{t.period}</span>
@@ -602,7 +602,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
             {dashboard.kpis.map((kpi) => (
               <article key={kpi.code} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h3 className="text-sm font-semibold leading-5 text-slate-700">{t.kpis[kpi.code]}</h3>
-                <p className="mt-3 text-2xl font-bold text-[#183b56]">
+                <p className="mt-3 text-2xl font-bold text-[#0c2c6d]">
                   {kpi.code === "REGISTERED"
                     ? formatNumber(kpi.numerator, language)
                     : kpi.rate === null
@@ -620,7 +620,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
             {activityItems.map(([key, value]) => value !== null && (
               <article key={key} className="rounded-xl border border-slate-200 bg-white p-4">
                 <h3 className="text-sm font-medium leading-5 text-slate-600">{t.activity[key]}</h3>
-                <p className="mt-2 text-xl font-bold text-[#183b56]">{formatNumber(value, language)}</p>
+                <p className="mt-2 text-xl font-bold text-[#0c2c6d]">{formatNumber(value, language)}</p>
               </article>
             ))}
           </section>
@@ -633,7 +633,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
                   <XAxis dataKey="month" />
                   <YAxis allowDecimals={false} />
                   <Tooltip position={{ x: 0 }} />
-                  <Line type="monotone" dataKey="count" name={t.register} stroke="#238b84" strokeWidth={3} dot />
+                  <Line type="monotone" dataKey="count" name={t.register} stroke="#2f7a3a" strokeWidth={3} dot />
                 </LineChart>
               </ResponsiveContainer> : <p className="py-16 text-center text-sm text-slate-500">{t.noData}</p>}
             </ChartsWrapper>
@@ -669,8 +669,8 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
                   <XAxis dataKey="day" />
                   <YAxis allowDecimals={false} />
                   <Tooltip position={{ x: 0 }} />
-                  <Line type="monotone" dataKey="visits" name={t.totalVisits} stroke="#238b84" />
-                  <Line type="monotone" dataKey="unique" name={t.uniqueVisits} stroke="#e8a66b" />
+                  <Line type="monotone" dataKey="visits" name={t.totalVisits} stroke="#2f7a3a" />
+                  <Line type="monotone" dataKey="unique" name={t.uniqueVisits} stroke="#cd8e22" />
                 </LineChart>
               </ResponsiveContainer> : <p className="py-10 text-center text-sm text-slate-500">{t.noData}</p>}
             </ChartsWrapper>}
@@ -680,10 +680,10 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
 
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 sm:p-5">
-          <h2 className="text-lg font-bold text-[#183b56]">{t.register}</h2>
+          <h2 className="text-lg font-bold text-[#0c2c6d]">{t.register}</h2>
           <div className="flex flex-wrap gap-2" aria-label={t.export}>
             {(["csv", "xlsx", "pdf"] as const).map((format) => (
-              <button key={format} type="button" disabled={exporting !== null} onClick={() => void download(format)} className="min-h-10 rounded-lg border border-[#238b84] px-3 text-sm font-semibold text-[#176e68] disabled:opacity-50">
+              <button key={format} type="button" disabled={exporting !== null} onClick={() => void download(format)} className="min-h-10 rounded-lg border border-[#2f7a3a] px-3 text-sm font-semibold text-[#2f7a3a] disabled:opacity-50">
                 {exporting === format ? t.download : t[format]}
               </button>
             ))}
@@ -724,7 +724,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
 
       {role === "ADMIN" && <section className="grid gap-5 xl:grid-cols-2">
         <form onSubmit={(event) => void saveAnnouncement(event)} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-bold text-[#183b56]">{t.createAnnouncement}</h2>
+          <h2 className="text-lg font-bold text-[#0c2c6d]">{t.createAnnouncement}</h2>
           <p className="text-sm text-slate-600">{t.announcementScope}</p>
           {([
             ["titleEnglish", t.titleEnglish],
@@ -737,14 +737,14 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
             </label>
           ))}
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={publishNow} onChange={(event) => setPublishNow(event.target.checked)} />{t.publishNow}</label>
-          <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#183b56] px-4 font-semibold text-white disabled:opacity-50">{busy ? t.saving : t.saveAnnouncement}</button>
+          <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#0c2c6d] px-4 font-semibold text-white disabled:opacity-50">{busy ? t.saving : t.saveAnnouncement}</button>
           {announcementError && <p role="alert" className="text-sm text-red-700">{announcementError}</p>}
         </form>
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-bold text-[#183b56]">{t.announcements}</h2>
+          <h2 className="text-lg font-bold text-[#0c2c6d]">{t.announcements}</h2>
           {managedAnnouncements.map((item) => (
             <article key={item.id} className="rounded-xl border border-slate-200 p-4">
-              <h3 className="font-semibold text-[#183b56]">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3>
+              <h3 className="font-semibold text-[#0c2c6d]">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3>
               <p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p>
               <button type="button" disabled={busy} onClick={() => void toggleAnnouncement(item)} className="mt-3 min-h-9 rounded-lg border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">{item.published ? t.unpublish : t.publish}</button>
             </article>
@@ -754,7 +754,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       </section>}
 
       {role !== "ADMIN" && <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-lg font-bold text-[#183b56]">{t.announcements}</h2>
+        <h2 className="text-lg font-bold text-[#0c2c6d]">{t.announcements}</h2>
         {announcements.map((item) => <article key={item.id} className="mt-3 rounded-xl border border-slate-200 p-4"><h3 className="font-semibold">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3><p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p></article>)}
         {!announcements.length && <p className="mt-2 text-sm text-slate-500">{t.noAnnouncements}</p>}
       </section>}

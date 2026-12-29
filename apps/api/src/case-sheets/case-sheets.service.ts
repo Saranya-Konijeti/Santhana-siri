@@ -119,7 +119,9 @@ export class CaseSheetsService {
       }),
     ]);
 
-    const authorIds = [...new Set(versions.map((version) => version.changedByUserId))];
+    const authorIds = [
+      ...new Set(versions.map((version) => version.changedByUserId)),
+    ];
     const authors = authorIds.length
       ? await this.prisma.user.findMany({
           where: {

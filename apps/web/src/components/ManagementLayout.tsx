@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useLanguage } from "@/components/LanguageProvider";
 import { apiRequest, logout } from "@/lib/api-client";
 
@@ -86,13 +87,15 @@ export function ManagementLayout({
   const pageTitle = title[language];
 
   return (
-    <div className="min-h-screen bg-[#f7fafc] lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="bg-[#183b56] p-4 text-white lg:min-h-screen lg:p-5">
+    <div className="min-h-screen bg-[#faf7f2] lg:grid lg:grid-cols-[16rem_1fr]">
+      <aside className="bg-[#0c2c6d] p-4 text-white lg:min-h-screen lg:p-5">
         <Link
           href={principal?.role === "COUPLE" ? "/app/patient" : "/app"}
           className="flex min-h-11 items-center gap-3 font-bold"
         >
-          <span className="grid size-9 place-items-center rounded-full bg-white/10">SL</span>
+          <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-0.5 shadow-sm">
+            <BrandLogo size={36} alt="Santhana Siri" priority />
+          </span>
           Santhana Siri
         </Link>
         {principal && (
@@ -116,10 +119,15 @@ export function ManagementLayout({
         )}
       </aside>
       <div className="min-w-0">
-        <header className="flex min-h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div>
-            <p className="text-xs text-slate-500">Santhana Siri</p>
-            <p className="font-semibold text-[#183b56]">{pageTitle}</p>
+        <header className="flex min-h-16 items-center justify-between border-b border-[#e7dfd4] bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white lg:hidden">
+              <BrandLogo size={36} alt="Santhana Siri" />
+            </span>
+            <div>
+              <p className="text-xs text-slate-500">Santhana Siri</p>
+              <p className="font-semibold text-[#0c2c6d]">{pageTitle}</p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitch />
@@ -133,9 +141,9 @@ export function ManagementLayout({
           <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
             <Link href="/app" className="hover:underline">{language === "en" ? "Programme" : "కార్యక్రమం"}</Link>
             <span className="mx-2">/</span>
-            <span className="text-[#183b56]">{pageTitle}</span>
+            <span className="text-[#0c2c6d]">{pageTitle}</span>
           </nav>
-          <h1 className="mt-4 text-3xl font-bold text-[#183b56]">{pageTitle}</h1>
+          <h1 className="mt-4 text-3xl font-bold text-[#0c2c6d]">{pageTitle}</h1>
           {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           {loading ? (
             <p role="status" className="mt-8 text-slate-600">{language === "en" ? "Loading secure workspace…" : "సురక్షిత కార్యస్థలాన్ని లోడ్ చేస్తున్నాం…"}</p>

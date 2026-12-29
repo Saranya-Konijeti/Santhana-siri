@@ -1,18 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7fafc;
-  --foreground: #263746;
-  --navy: #183b56;
-  --teal: #238b84;
-  --teal-dark: #176e68;
-  --mint: #eaf7f3;
-  --accent: #e8a66b;
+  --background: #faf7f2;
+  --foreground: #1e293b;
+  --navy: #0c2c6d;
+  --navy-dark: #081f4e;
+  --navy-soft: #eef2fa;
+  --magenta: #a71554;
+  --magenta-dark: #850f42;
+  --magenta-soft: #fdf2f6;
+  --gold: #cd8e22;
+  --gold-text: #8f6010;
+  --gold-soft: #fdf6e6;
+  --green: #2f7a3a;
+  --green-soft: #eef7ef;
+  --cream: #fcead2;
+  --cream-soft: #fdf6ec;
+  --white: #ffffff;
+  /* Legacy aliases mapped to the official logo palette for existing styles */
+  --teal: var(--green);
+  --teal-dark: var(--navy);
+  --mint: var(--cream-soft);
+  --accent: var(--gold);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-navy: var(--navy);
+  --color-navy-dark: var(--navy-dark);
+  --color-navy-soft: var(--navy-soft);
+  --color-magenta: var(--magenta);
+  --color-magenta-dark: var(--magenta-dark);
+  --color-magenta-soft: var(--magenta-soft);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-gold-soft: var(--gold-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-cream: var(--cream);
+  --color-cream-soft: var(--cream-soft);
   --font-sans: "Noto Sans", "Noto Sans Telugu", Arial, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
@@ -49,7 +76,7 @@ button, a {
     position: absolute;
     inset: 0;
     width: 100%;
-    border: 1px solid #183b56;
+    border: 1px solid #0c2c6d;
     box-shadow: none !important;
   }
 }

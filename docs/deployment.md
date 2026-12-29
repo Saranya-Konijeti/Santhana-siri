@@ -11,6 +11,24 @@ This is an operational guide for preparing the current code for a controlled env
 - Run a reachable ClamAV-compatible service for the document scan hook.
 - The current API rate limiter is process-local. Resolve the shared-rate-limit requirement before running multiple API instances.
 
+## Database and environment separation
+
+Create separate PostgreSQL environments for:
+
+- Development
+- Testing
+- Production
+
+The production database must:
+
+- Use a restricted application database user with only the permissions required by the API.
+- Reject connections from unapproved networks and hosts.
+- Require encrypted connections.
+- Have encrypted, access-controlled backups.
+- Be restored into an isolated test environment periodically to verify recovery.
+
+Do not use a developer's local PostgreSQL database or a shared development database as production. Never run the development seed against production.
+
 ## Configure production secrets
 
 Do not copy development `.env` values into production. Use the deployment platform's secret manager and provide values to the API at runtime.

@@ -14,7 +14,7 @@
     "android": {
       "package": "in.westgodavari.santhanalakshmi",
       "adaptiveIcon": {
-        "backgroundColor": "#183B56",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -45,9 +45,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
+          "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#F7FAFC"
+          "backgroundColor": "#FDF6EC"
         }
       ]
     ]

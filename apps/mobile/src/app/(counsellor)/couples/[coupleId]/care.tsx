@@ -86,6 +86,11 @@ export default function CounsellingCareScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [sessionConsent, setSessionConsent] = useState(false);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [appointmentDate, setAppointmentDate] = useState('');
+  const [appointmentPurpose, setAppointmentPurpose] = useState('');
+  const [appointmentLocation, setAppointmentLocation] = useState('');
+  const [appointmentStatus, setAppointmentStatus] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -167,6 +172,56 @@ export default function CounsellingCareScreen() {
       setReferral(initialReferral());
       await load();
       setNotice(t('referralSaved'));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('requestFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveAppointment = async () => {
+    if (!appointmentDate) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await apiClient.request(`/couples/${encodeURIComponent(coupleId)}/care/appointments`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          appointmentDate,
+          purpose: appointmentPurpose || null,
+          location: appointmentLocation || null,
+        }),
+      });
+      setAppointmentDate('');
+      setAppointmentPurpose('');
+      setAppointmentLocation('');
+      await load();
+      setNotice(t('saved'));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t('requestFailed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const updateAppointmentStatus = async (appointmentId: string) => {
+    const status = appointmentStatus[appointmentId];
+    if (!status) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await apiClient.request(
+        `/couples/${encodeURIComponent(coupleId)}/care/appointments/${encodeURIComponent(appointmentId)}/status`,
+        {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ status }),
+        },
+      );
+      await load();
+      setNotice(t('saved'));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('requestFailed'));
     } finally {
@@ -350,6 +405,32 @@ export default function CounsellingCareScreen() {
           </View>
         )) : <EmptyState>{t('noReferrals')}</EmptyState>}
       </Panel>
+      <Panel title={t('appointments')}>
+        <FormField label={t('appointmentDate')} value={appointmentDate} placeholder="YYYY-MM-DD" onChangeText={setAppointmentDate} />
+        <FormField label={t('purpose')} value={appointmentPurpose} onChangeText={setAppointmentPurpose} />
+        <FormField label={t('location')} value={appointmentLocation} onChangeText={setAppointmentLocation} />
+        <ActionButton label={t('scheduleAppointment')} disabled={busy || !appointmentDate} onPress={() => void saveAppointment()} />
+        {workflow?.appointments?.length ? workflow.appointments.map((item) => (
+          <View key={item.id} style={{ gap: 7, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 }}>
+            <AppText size={14} weight="semiBold" color={colors.navy}>
+              {formatDate(item.appointmentDate, language, t('emptyStatus'))} · {item.purpose ?? t('notAvailable')}
+            </AppText>
+            <AppText size={13} color={colors.muted}>{item.location ?? t('notAvailable')}</AppText>
+            <ChoiceField
+              label={t('status')}
+              value={appointmentStatus[item.id] ?? item.status}
+              options={[
+                { value: 'SCHEDULED', label: localizedStatus('SCHEDULED', language) },
+                { value: 'COMPLETED', label: localizedStatus('COMPLETED', language) },
+                { value: 'MISSED', label: localizedStatus('MISSED', language) },
+                { value: 'CANCELLED', label: localizedStatus('CANCELLED', language) },
+              ]}
+              onChange={(value) => setAppointmentStatus((current) => ({ ...current, [item.id]: value }))}
+            />
+            <ActionButton label={t('updateStatus')} secondary disabled={busy} onPress={() => void updateAppointmentStatus(item.id)} />
+          </View>
+        )) : <EmptyState>{t('noAppointments')}</EmptyState>}
+      </Panel>
       <Panel title={t('counsellingHistory')}>
         {workflow?.sessions.length ? workflow.sessions.map((item) => (
           <View key={item.id} style={{ gap: 3 }}>
@@ -358,6 +439,26 @@ export default function CounsellingCareScreen() {
             </AppText>
             <AppText size={13} color={colors.muted}>{localizedStatus(item.status, language)}</AppText>
             {item.counsellingProvided ? <AppText size={13} color={colors.navy}>{item.counsellingProvided}</AppText> : null}
+            <ActionButton
+              label={selectedSessionId === item.id ? t('close') : t('viewDetails')}
+              secondary
+              onPress={() => setSelectedSessionId((current) => current === item.id ? null : item.id)}
+            />
+            {selectedSessionId === item.id ? (
+              <View style={{ gap: 7, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 }}>
+                <AppText size={13} color={colors.navy}>{t('mode')}: {item.mode === 'IN_PERSON' ? t('inPerson') : (language === 'en' ? 'Other' : 'ఇతర')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('participants')}: {item.participants ?? t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('topics')}: {item.topics.map((topic) => topicLabel(topic as CounsellingTopicCode, language)).join(', ') || t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('topicsFreeText')}: {item.topicsFreeText ?? t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('assessmentNotes')}: {item.assessmentNotes ?? t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('counsellingProvided')}: {item.counsellingProvided ?? t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('recommendations')}: {item.recommendations ?? t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('summaryForCouple')}: {item.summaryForCouple ?? t('notAvailable')}</AppText>
+                <AppText size={13} color={colors.navy}>{t('referralRequired')}: {localizedStatus(item.referralRequired ?? 'NOT_ASKED', language)}</AppText>
+                <AppText size={13} color={colors.navy}>{t('followUpRequired')}: {localizedStatus(item.followUpRequired ?? 'NOT_ASKED', language)}</AppText>
+                <AppText size={13} color={colors.navy}>{t('nextAppointmentDate')}: {item.nextAppointmentDate ? formatDate(item.nextAppointmentDate, language, t('notAvailable')) : t('notAvailable')}</AppText>
+              </View>
+            ) : null}
           </View>
         )) : <EmptyState>{t('noSessionHistory')}</EmptyState>}
       </Panel>

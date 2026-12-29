@@ -3,7 +3,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
 import {
   NotoSans_400Regular,
   NotoSans_500Medium,
@@ -75,6 +75,12 @@ function RootNavigator({
   if (!ready) {
     return (
       <View style={styles.loading}>
+        <Image
+          accessibilityLabel="Santhana Siri"
+          source={require('../../assets/santhana-logo.png')}
+          style={styles.loadingLogo}
+          resizeMode="contain"
+        />
         <ActivityIndicator color={colors.navy} size="large" />
         <AppText size={16} color={colors.navy}>సంతాన లక్ష్మి</AppText>
       </View>
@@ -102,9 +108,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 14,
-    backgroundColor: colors.background,
+    gap: 16,
+    backgroundColor: colors.creamSoft,
     padding: 24,
   },
+  loadingLogo: { width: 120, height: 120 },
   content: { backgroundColor: colors.background },
 });
