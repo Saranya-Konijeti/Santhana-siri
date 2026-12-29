@@ -47,6 +47,10 @@ test("admin creates a PHC and doctor, doctor creates a counsellor, counsellor ch
   await doctorRow.getByRole("button", { name: "Assign PHC" }).click();
   await page.locator('[role="dialog"] select').selectOption({ label: "PHC-WG-01 — Synthetic PHC One" });
   await page.getByRole("button", { name: "Confirm" }).click();
+  await doctorRow.getByRole("button", { name: "View doctor caseload" }).click();
+  await expect(page.getByRole("heading", { name: /Cases in this doctor's PHCs/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Counsellors linked to this doctor's PHCs and cases/ })).toBeVisible();
+  await expect(page.getByText(/Cases in this doctor's PHCs:.*PHC-WG-01/)).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/");
@@ -75,7 +79,7 @@ test("admin creates a PHC and doctor, doctor creates a counsellor, counsellor ch
   await page.getByRole("button", { name: "Add team member" }).click();
   await expect(page.getByRole("status")).toContainText("Team member added.");
 
-  await page.getByLabel("Search by Santhana Siri ID").fill("SL-WG-2026");
+  await page.getByLabel("Search by Santhana Siri ID or sequence number").fill("SL-WG-2026");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("button", { name: /SL-WG-2026/ }).first().click();
   const assignmentSelect = page.locator("#couple-assignment-counsellor");
@@ -85,6 +89,10 @@ test("admin creates a PHC and doctor, doctor creates a counsellor, counsellor ch
   await page.getByRole("button", { name: "Reassign counsellor" }).click();
   await page.getByRole("button", { name: "Confirm assignment" }).click();
   await expect(page.getByRole("status")).toContainText("Case assignment saved.");
+  await page.getByLabel("Search name, username or counsellor ID").fill(counsellorUsername);
+  const assignedCounsellorRow = page.getByRole("row").filter({ hasText: counsellorUsername });
+  await assignedCounsellorRow.getByText("View cases").click();
+  await expect(assignedCounsellorRow).toContainText("SL-WG-2026-000101-H");
 
   await assignmentSelect.selectOption(originalCounsellorId);
   await page.getByLabel("Assignment or reassignment reason").fill("Synthetic Session 06 restore check");

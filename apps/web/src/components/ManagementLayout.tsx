@@ -88,7 +88,7 @@ export function ManagementLayout({
 
   return (
     <div className="min-h-screen bg-[#faf7f2] lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="bg-[#0c2c6d] p-4 text-white lg:min-h-screen lg:p-5">
+      <aside className="bg-[#002060] p-4 text-white lg:min-h-screen lg:p-5">
         <Link
           href={principal?.role === "COUPLE" ? "/app/patient" : "/app"}
           className="flex min-h-11 items-center gap-3 font-bold"
@@ -126,7 +126,7 @@ export function ManagementLayout({
             </span>
             <div>
               <p className="text-xs text-slate-500">Santhana Siri</p>
-              <p className="font-semibold text-[#0c2c6d]">{pageTitle}</p>
+              <p className="font-semibold text-[#002060]">{pageTitle}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -141,9 +141,9 @@ export function ManagementLayout({
           <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
             <Link href="/app" className="hover:underline">{language === "en" ? "Programme" : "కార్యక్రమం"}</Link>
             <span className="mx-2">/</span>
-            <span className="text-[#0c2c6d]">{pageTitle}</span>
+            <span className="text-[#002060]">{pageTitle}</span>
           </nav>
-          <h1 className="mt-4 text-3xl font-bold text-[#0c2c6d]">{pageTitle}</h1>
+          <h1 className="mt-4 text-3xl font-bold text-[#002060]">{pageTitle}</h1>
           {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           {loading ? (
             <p role="status" className="mt-8 text-slate-600">{language === "en" ? "Loading secure workspace…" : "సురక్షిత కార్యస్థలాన్ని లోడ్ చేస్తున్నాం…"}</p>

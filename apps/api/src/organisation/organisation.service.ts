@@ -214,6 +214,72 @@ export class OrganisationService {
       orderBy: { createdAt: 'asc' },
     });
   }
+
+  /** Returns a programme-safe, paginated case roster for a doctor's active PHCs. */
+  async doctorCaseload(
+    principal: AuthPrincipal,
+    profileId: string,
+    page: number,
+    pageSize: number,
+  ) {
+    this.requireAdmin(principal);
+    const doctor = await this.prisma.doctorProfile.findUnique({
+      where: { id: profileId },
+      select: {
+        id: true,
+        phcAssignments: {
+          where: { active: true },
+          select: {
+            phcId: true,
+            phc: { select: { code: true, name: true } },
+          },
+        },
+      },
+    });
+    if (!doctor) throw new NotFoundException();
+
+    const phcIds = doctor.phcAssignments.map(({ phcId }) => phcId);
+    if (phcIds.length === 0) {
+      return { phcs: [], cases: [], total: 0, page, pageSize };
+    }
+
+    const where = { archivedAt: null, phcId: { in: phcIds } };
+    const [total, cases] = await Promise.all([
+      this.prisma.couple.count({ where }),
+      this.prisma.couple.findMany({
+        where,
+        select: {
+          id: true,
+          coupleId: true,
+          status: true,
+          phc: { select: { code: true, name: true } },
+          assignments: {
+            where: { active: true },
+            select: {
+              counsellor: {
+                select: {
+                  counsellorId: true,
+                  user: { select: { username: true } },
+                },
+              },
+            },
+          },
+        },
+        orderBy: { coupleId: 'asc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+    ]);
+
+    return {
+      phcs: doctor.phcAssignments.map(({ phc }) => phc),
+      cases,
+      total,
+      page,
+      pageSize,
+    };
+  }
+
   async createDoctor(
     principal: AuthPrincipal,
     input: {
@@ -352,7 +418,16 @@ export class OrganisationService {
           phcAssignments: { where: { active: true }, include: { phc: true } },
           assignments: {
             where: { active: true },
-            include: { couple: { select: { id: true, coupleId: true } } },
+            include: {
+              couple: {
+                select: {
+                  id: true,
+                  coupleId: true,
+                  status: true,
+                  phc: { select: { code: true, name: true } },
+                },
+              },
+            },
           },
         },
         orderBy: { createdAt: 'asc' },
@@ -383,8 +458,26 @@ export class OrganisationService {
         },
         phcAssignments: { where: { active: true }, include: { phc: true } },
         assignments: {
-          where: { active: true },
-          include: { couple: { select: { id: true, coupleId: true } } },
+          where: {
+            active: true,
+            couple: {
+              phc: {
+                doctorAssignments: {
+                  some: { active: true, doctor: { userId: principal.sub } },
+                },
+              },
+            },
+          },
+          include: {
+            couple: {
+              select: {
+                id: true,
+                coupleId: true,
+                status: true,
+                phc: { select: { code: true, name: true } },
+              },
+            },
+          },
         },
       },
       orderBy: { createdAt: 'asc' },
@@ -563,13 +656,26 @@ export class OrganisationService {
     if (principal.role !== Role.ADMIN && principal.role !== Role.DOCTOR) {
       throw new ForbiddenException();
     }
+    const compactQuery = query.trim().replace(/[\s-]/g, '').toUpperCase();
+    const numericSequence = compactQuery.match(/^\d+$/)
+      ? compactQuery.replace(/^0+(?=\d)/, '')
+      : null;
+    const searchTerms = [
+      query.trim().toUpperCase(),
+      compactQuery,
+      ...(numericSequence
+        ? [numericSequence, numericSequence.padStart(6, '0')]
+        : []),
+    ].filter(
+      (term, index, terms) => term.length > 0 && terms.indexOf(term) === index,
+    );
     return this.prisma.couple.findMany({
       where: {
         archivedAt: null,
-        OR: [
-          { coupleId: { contains: query, mode: 'insensitive' } },
-          { id: query },
-        ],
+        OR: searchTerms.flatMap((term) => [
+          { coupleId: { contains: term, mode: 'insensitive' as const } },
+          { id: term },
+        ]),
         ...(principal.role === Role.DOCTOR
           ? {
               phc: {

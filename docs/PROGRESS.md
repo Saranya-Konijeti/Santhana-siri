@@ -19,6 +19,8 @@
 | 15 | Mobile: doctor and admin | In progress | Doctor/admin mobile screens and shared contracts are implemented; workspace checks and Android smoke pass. Admin and counsellor Android sign-in return a generic failure even though synthetic credentials work directly against the API. Doctor/couple landing screens remain unverified. |
 | 16 | Testing and security hardening | Done | Authorization route/role matrix and scoped service tests; API and web E2E, accessibility/responsive checks, production audit, clinical-log probe, PostgreSQL backup/restore, and workspace checks pass. A full route × role × record-scope HTTP matrix remains a coverage limitation. |
 | 17 | Documentation and deployment | Done | README setup, architecture/API references, four role manuals, deployment guide, institutional/legal/clinical production checklist, implementation report and learning notes complete. Workspace lint, typecheck, tests (192 passed) and API/web builds pass. Remaining mobile, programme approval, migration and production infrastructure gaps are explicitly documented. |
+| 18 | Couple assignment search fix | Done | Normalized API and web couple-ID search so full IDs, padded sequences and numeric sequence numbers work; focused service test and browser/API acceptance verified |
+| 19 | Staff case rosters | Done | Counsellor rows expand to active assigned couple IDs/statuses; admin doctor rows show paginated PHC-wide cases and counsellors linked to those PHCs or cases. Workspace lint, typecheck, tests (198 API, 13 API-client, 1 web and 1 mobile) and build pass. Manual browser/API acceptance passed; CLI Playwright could not launch because its Chromium binary is missing. |
 
 ## Known problems
 
@@ -59,7 +61,8 @@
 - Session 16's route-matrix test discovers and classifies API routes and exercises 97 declared-role/missing-role policy cases. Service tests cover role, ownership and record-scope rules, but there is no exhaustive route × role × record-scope HTTP integration matrix; treat this as a remaining coverage limitation.
 - Session 16's runtime clinical-log probe returned HTTP 401 for an unauthenticated synthetic clinical write and found no body sentinel in captured API stdout/stderr. Source review found audit records contain IDs and route/action metadata, not request bodies. The PostgreSQL backup/restore drill restored 49 public tables and cleaned up its temporary database and dump.
 - Session 17 documentation was checked against the NestJS controllers, Prisma schema, web and Expo route trees, workspace scripts and actual check output. On 2026-12-26, `pnpm lint`, `pnpm typecheck`, `pnpm test` (182 API, 8 API-client, 1 web and 1 mobile tests) and `pnpm build` all passed. No E2E command or native mobile binary build was run in this session.
+- Session 19 staff-roster acceptance used the integrated browser and synthetic administrator account. Counsellor case details and doctor PHC caseloads rendered with programme ID/status and assignment context only. The dedicated Playwright command did not start because the local Chromium headless-shell executable is not installed; no browser binary was installed during this session.
 
 ## Next step
 
-Session 17 is complete. Follow up on the Session 13 patient-report and Session 15 Android acceptance gaps, confirm KPI definitions with the programme office, reconcile Session 09 migration history, and complete the institutional/legal/clinical/security production reviews before any deployment.
+Session 19 is complete. Follow up on the Session 13 patient-report and Session 15 Android acceptance gaps, confirm KPI definitions with the programme office, reconcile Session 09 migration history, and complete the institutional/legal/clinical/security production reviews before any deployment.

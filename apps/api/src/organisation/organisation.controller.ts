@@ -109,6 +109,23 @@ export class OrganisationController {
     const principal = (request as unknown as { user: AuthPrincipal }).user;
     return this.organisation.listDoctors(principal);
   }
+
+  @Get('doctors/:profileId/caseload')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  async doctorCaseload(
+    @Req() request: Request,
+    @Param('profileId') profileId: string,
+    @Query('page') pageValue?: string,
+  ) {
+    const page = pageValue === undefined ? 1 : Number(pageValue);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 100_000) {
+      throw new BadRequestException('page must be a positive integer');
+    }
+    const principal = (request as unknown as { user: AuthPrincipal }).user;
+    return this.organisation.doctorCaseload(principal, profileId, page, 20);
+  }
+
   @Patch('doctors/:profileId')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN)

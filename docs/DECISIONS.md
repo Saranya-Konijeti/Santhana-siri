@@ -68,6 +68,9 @@
 | 2026-12-27 | Counsellors and doctors can edit and save Stage 2D preliminary assessment; later clinical classification, management and summary remain doctor-only | The user confirmed counsellors need working dropdowns and findings while completing the couple case sheet, without broadening access to the removed downstream decisions |
 | 2026-12-27 | Investigation removal is staged in the form and archives saved records on versioned save; archived rows stay in history and leave active investigation lists | Supports correcting custom or catalogue entries without hard-deleting clinical records |
 | 2026-12-27 | Keep the Effect security override within major version 3 for Prisma 6.19.1 | Prisma's config declares Effect 3; resolving the override to Effect 4 prevents Prisma Client generation and API startup |
+| 2026-12-29 | Align the web brand palette more closely with the Santhana Siri logo | Use the logo's deeper navy, magenta and warm gold tones consistently across public and authenticated screens |
+| 2026-12-29 | Normalize couple assignment search input | Accept full IDs, hyphen-free IDs and numeric sequence numbers while keeping all results inside the caller's role and PHC scope |
+| 2026-12-29 | Show current counsellor cases and doctor PHC caseloads in staff management | Keep workload visibility to programme IDs, status, PHC and assignment owner; doctors are linked to PHCs rather than directly to couples |
 
 ## To confirm with the programme office
 - KPI definitions and observation periods (docs/spec/05).

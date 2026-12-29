@@ -62,7 +62,12 @@ export class AnalyticsController {
     const parsed = analyticsRegisterQuerySchema.safeParse(query);
     if (!parsed.success) throw new BadRequestException(parsed.error.flatten());
     const { page, pageSize, ...filter } = parsed.data;
-    return this.analytics.getRegisterPage(this.principal(request), filter, page, pageSize);
+    return this.analytics.getRegisterPage(
+      this.principal(request),
+      filter,
+      page,
+      pageSize,
+    );
   }
 
   @Get('register/export')

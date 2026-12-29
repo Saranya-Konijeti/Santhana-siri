@@ -3,18 +3,18 @@
 :root {
   --background: #faf7f2;
   --foreground: #1e293b;
-  --navy: #0c2c6d;
-  --navy-dark: #081f4e;
-  --navy-soft: #eef2fa;
-  --magenta: #a71554;
-  --magenta-dark: #850f42;
+  --navy: #002060;
+  --navy-dark: #00184a;
+  --navy-soft: #eef1f7;
+  --magenta: #900040;
+  --magenta-dark: #720035;
   --magenta-soft: #fdf2f6;
-  --gold: #cd8e22;
-  --gold-text: #8f6010;
-  --gold-soft: #fdf6e6;
-  --green: #2f7a3a;
+  --gold: #d59619;
+  --gold-text: #94620e;
+  --gold-soft: #fff8eb;
+  --green: #16724b;
   --green-soft: #eef7ef;
-  --cream: #fcead2;
+  --cream: #fff1cf;
   --cream-soft: #fdf6ec;
   --white: #ffffff;
   /* Legacy aliases mapped to the official logo palette for existing styles */
@@ -76,7 +76,7 @@ button, a {
     position: absolute;
     inset: 0;
     width: 100%;
-    border: 1px solid #0c2c6d;
+    border: 1px solid #002060;
     box-shadow: none !important;
   }
 }

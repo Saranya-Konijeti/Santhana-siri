@@ -76,7 +76,7 @@ export default function AppShellPage() {
 
   return (
     <div className="min-h-screen bg-[#faf7f2]">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-[#081f4e] bg-[#0c2c6d] p-5 text-white lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-[#00184a] bg-[#002060] p-5 text-white lg:block">
         <Link href="/" className="flex items-center gap-3 font-bold">
           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-0.5 shadow-sm">
             <BrandLogo size={36} alt="Santhana Siri" priority />
@@ -93,7 +93,7 @@ export default function AppShellPage() {
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white lg:hidden">
               <BrandLogo size={36} alt="Santhana Siri" />
             </span>
-            <div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#0c2c6d]">{language === "en" ? "Overview" : "సారాంశం"}</p></div>
+            <div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#002060]">{language === "en" ? "Overview" : "సారాంశం"}</p></div>
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitch />
@@ -107,8 +107,8 @@ export default function AppShellPage() {
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
           {loading ? <div className="grid gap-4 md:grid-cols-3"><Skeleton /><Skeleton /><Skeleton /></div> : (
             <>
-              <nav aria-label={language === "en" ? "Breadcrumb" : "మార్గ సూచిక"} className="text-sm text-slate-500"><span>{language === "en" ? "Programme" : "కార్యక్రమం"}</span><span className="mx-2">/</span><span className="text-[#0c2c6d]">{language === "en" ? "Overview" : "సారాంశం"}</span></nav>
-              <h1 className="mt-4 text-3xl font-bold text-[#0c2c6d]">{principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థలం"}</h1>
+              <nav aria-label={language === "en" ? "Breadcrumb" : "మార్గ సూచిక"} className="text-sm text-slate-500"><span>{language === "en" ? "Programme" : "కార్యక్రమం"}</span><span className="mx-2">/</span><span className="text-[#002060]">{language === "en" ? "Overview" : "సారాంశం"}</span></nav>
+              <h1 className="mt-4 text-3xl font-bold text-[#002060]">{principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థలం"}</h1>
               {principal && principal.role !== "COUPLE" ? (
                 <AnalyticsDashboard role={principal.role} />
               ) : null}

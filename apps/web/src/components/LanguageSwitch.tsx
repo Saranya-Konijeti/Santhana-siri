@@ -13,7 +13,7 @@ export function LanguageSwitch() {
           aria-pressed={language === option}
           onClick={() => setLanguage(option)}
           className={`min-h-9 rounded-md px-3 text-sm font-semibold transition ${
-            language === option ? "bg-[#0c2c6d] text-white" : "text-[#1e293b] hover:bg-[#fdf6ec]"
+            language === option ? "bg-[#002060] text-white" : "text-[#1e293b] hover:bg-[#fdf6ec]"
           }`}
         >
           {option === "en" ? "English" : "తెలుగు"}

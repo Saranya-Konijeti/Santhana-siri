@@ -266,16 +266,16 @@ function CoupleDocumentsContent() {
         <div className="mt-5 space-y-5">
           <Link
             href={`/app/my-couples/${encodeURIComponent(params.coupleId)}`}
-            className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-[#16724b] hover:underline"
           >
             ← {text.back}
           </Link>
           <p className="text-slate-700">{text.intro}</p>
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>}
-          {notice && <p role="status" className="rounded-lg bg-[#fdf6ec] p-3 text-sm text-[#2f7a3a]">{notice}</p>}
+          {notice && <p role="status" className="rounded-lg bg-[#fdf6ec] p-3 text-sm text-[#16724b]">{notice}</p>}
 
           <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#0c2c6d]">{text.upload}</h2>
+            <h2 className="text-xl font-bold text-[#002060]">{text.upload}</h2>
             <form className="mt-4 grid gap-4 md:grid-cols-2" onSubmit={(event) => void uploadDocument(event)}>
               <div>
                 <label htmlFor="document-name" className="mb-2 block text-sm font-semibold">{text.name}</label>
@@ -303,14 +303,14 @@ function CoupleDocumentsContent() {
                 <label htmlFor="document-description" className="mb-2 block text-sm font-semibold">{text.description}</label>
                 <textarea id="document-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={3} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
               </div>
-              <button type="submit" disabled={submitting} className="min-h-11 rounded-lg bg-[#2f7a3a] px-5 font-semibold text-white disabled:opacity-60 md:col-span-2 md:justify-self-start">
+              <button type="submit" disabled={submitting} className="min-h-11 rounded-lg bg-[#16724b] px-5 font-semibold text-white disabled:opacity-60 md:col-span-2 md:justify-self-start">
                 {submitting ? "…" : text.uploadButton}
               </button>
             </form>
           </Card>
 
           <section aria-labelledby="documents-list-heading" className="space-y-4">
-            <h2 id="documents-list-heading" className="text-xl font-bold text-[#0c2c6d]">{text.title}</h2>
+            <h2 id="documents-list-heading" className="text-xl font-bold text-[#002060]">{text.title}</h2>
             {loading && <p role="status">{text.loading}</p>}
             {!loading && reports.length === 0 && <Card className="p-5 text-slate-600">{text.empty}</Card>}
             {reports.map((report) => {
@@ -320,17 +320,17 @@ function CoupleDocumentsContent() {
                 <Card key={report.id} className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-bold text-[#0c2c6d]">{report.documentName}</h3>
+                      <h3 className="text-lg font-bold text-[#002060]">{report.documentName}</h3>
                       <p className="mt-1 text-sm text-slate-600">
                         {report.category.replaceAll("_", " ")} · {report.partnerSex === null ? text.both : report.partnerSex === "FEMALE" ? text.female : text.male}
                       </p>
                       {report.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{report.description}</p>}
                       <p className="mt-2 text-xs text-slate-500">{text.uploaded}: {new Date(report.uploadedAt).toLocaleDateString(language === "en" ? "en" : "te-IN")} · {text.uploadedBy}: {report.uploadedByUserId}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#2f7a3a]">{text.status}: {report.status === "REVIEWED" ? text.firstReviewStatus : report.status.replaceAll("_", " ")}</p>
+                      <p className="mt-1 text-sm font-semibold text-[#16724b]">{text.status}: {report.status === "REVIEWED" ? text.firstReviewStatus : report.status.replaceAll("_", " ")}</p>
                       {latestReview?.reviewNotes && <p className="mt-2 text-sm text-slate-700">{text.reviewNotes}: {latestReview.reviewNotes}</p>}
                       {report.status !== "RELEASED_TO_PATIENT" && <p className="mt-1 text-xs text-slate-500">{text.private}</p>}
                     </div>
-                    <button type="button" onClick={() => void openDocument(report.id)} className="min-h-11 rounded-lg border border-[#2f7a3a] px-4 text-sm font-semibold text-[#2f7a3a] hover:bg-[#fdf6ec]">
+                    <button type="button" onClick={() => void openDocument(report.id)} className="min-h-11 rounded-lg border border-[#16724b] px-4 text-sm font-semibold text-[#16724b] hover:bg-[#fdf6ec]">
                       {text.view}
                     </button>
                   </div>
@@ -365,13 +365,13 @@ function CoupleDocumentsContent() {
                   {report.status !== "ARCHIVED" && (
                     <div className="mt-4 flex flex-wrap gap-2">
                       {report.status === "UPLOADED" && (
-                        <button type="button" onClick={() => void changeStatus(report, "PENDING_REVIEW")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                        <button type="button" onClick={() => void changeStatus(report, "PENDING_REVIEW")} className="min-h-11 rounded-lg bg-[#16724b] px-4 text-sm font-semibold text-white">
                           {text.sendReview}
                         </button>
                       )}
                       {principal.role === "DOCTOR" && report.status === "PENDING_REVIEW" && (
                         <>
-                          <button type="button" onClick={() => void changeStatus(report, "REVIEWED")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                          <button type="button" onClick={() => void changeStatus(report, "REVIEWED")} className="min-h-11 rounded-lg bg-[#16724b] px-4 text-sm font-semibold text-white">
                             {text.firstReviewComplete}
                           </button>
                           <button type="button" onClick={() => void changeStatus(report, "REJECTED")} className="min-h-11 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-800">
@@ -381,10 +381,10 @@ function CoupleDocumentsContent() {
                       )}
                       {principal.role === "DOCTOR" && report.status === "REVIEWED" && (
                         <>
-                          <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f7a3a] px-4 text-sm font-semibold text-[#2f7a3a]">
+                          <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#16724b] px-4 text-sm font-semibold text-[#16724b]">
                             {text.scheduleFollowUp}
                           </Link>
-                          <button type="button" onClick={() => void changeStatus(report, "APPROVED_FOR_RELEASE")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                          <button type="button" onClick={() => void changeStatus(report, "APPROVED_FOR_RELEASE")} className="min-h-11 rounded-lg bg-[#16724b] px-4 text-sm font-semibold text-white">
                             {text.approve}
                           </button>
                           <button type="button" onClick={() => void changeStatus(report, "REJECTED")} className="min-h-11 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-800">
@@ -393,7 +393,7 @@ function CoupleDocumentsContent() {
                         </>
                       )}
                       {principal.role === "DOCTOR" && report.status === "APPROVED_FOR_RELEASE" && (
-                        <button type="button" onClick={() => void changeStatus(report, "RELEASED_TO_PATIENT")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                        <button type="button" onClick={() => void changeStatus(report, "RELEASED_TO_PATIENT")} className="min-h-11 rounded-lg bg-[#16724b] px-4 text-sm font-semibold text-white">
                           {text.release}
                         </button>
                       )}

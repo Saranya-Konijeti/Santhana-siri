@@ -15,7 +15,7 @@ type Counsellor = {
   designation: string | null;
   user: { id: string; username: string; active: boolean; person: { name: string; sex: "MALE" | "FEMALE" | "OTHER" | "UNKNOWN" } | null };
   phcAssignments: { phc: Phc }[];
-  assignments: { couple: { id: string; coupleId: string } }[];
+  assignments: { couple: { id: string; coupleId: string; status: string; phc: { code: string; name: string } } }[];
 };
 type Team = { id: string; name: string; active: boolean; members: { counsellorId: string }[] };
 type CoupleSearchResult = {
@@ -84,6 +84,8 @@ export default function CounsellorManagementPage() {
     counsellor: "Counsellor",
     assignedPhcs: "Assigned PHCs",
     activeCases: "Assigned cases",
+    viewCases: "View cases",
+    noAssignedCases: "No active cases are assigned.",
     actions: "Actions",
     edit: "Edit designation",
     save: "Save changes",
@@ -101,9 +103,9 @@ export default function CounsellorManagementPage() {
     addMember: "Add team member",
     noTeams: "No team is assigned to your PHCs. Ask an administrator to configure the team first.",
     assignment: "Couple assignment",
-    coupleSearch: "Search by Santhana Siri ID",
+    coupleSearch: "Search by Santhana Siri ID or sequence number",
     findCouple: "Search",
-    noCouples: "No in-scope couple matched that ID.",
+    noCouples: "No in-scope couple matched this ID or sequence number.",
     statusLabel: "Programme status",
     current: "Current assignment",
     chooseCaseOwner: "Choose counsellor",
@@ -141,6 +143,8 @@ export default function CounsellorManagementPage() {
     counsellor: "కౌన్సెలర్",
     assignedPhcs: "కేటాయించిన పీహెచ్‌సీలు",
     activeCases: "కేటాయించిన కేసులు",
+    viewCases: "కేసులను చూడండి",
+    noAssignedCases: "క్రియాశీల కేసులు కేటాయించలేదు.",
     actions: "చర్యలు",
     edit: "హోదాను సవరించండి",
     save: "మార్పులను భద్రపరచండి",
@@ -158,9 +162,9 @@ export default function CounsellorManagementPage() {
     addMember: "బృంద సభ్యుడిని చేర్చండి",
     noTeams: "మీ పీహెచ్‌సీలకు బృందం కేటాయించలేదు. నిర్వాహకుడిని సంప్రదించండి.",
     assignment: "దంపతుల కేటాయింపు",
-    coupleSearch: "సంతాన లక్ష్మి ఐడీతో వెతకండి",
+    coupleSearch: "సంతాన సిరి ఐడీ లేదా సీరియల్ నంబర్‌తో వెతకండి",
     findCouple: "వెతకండి",
-    noCouples: "ఆ ఐడీకి పరిధిలోని దంపతులు లేరు.",
+    noCouples: "ఈ ఐడీ లేదా సీరియల్ నంబర్‌కు పరిధిలోని దంపతులు లేరు.",
     statusLabel: "కార్యక్రమ స్థితి",
     current: "ప్రస్తుత కేటాయింపు",
     chooseCaseOwner: "కౌన్సెలర్‌ను ఎంచుకోండి",
@@ -317,7 +321,8 @@ export default function CounsellorManagementPage() {
     setCouple(null);
     setHistory([]);
     try {
-      setCoupleResults(await apiRequest<CoupleSearchResult[]>(`/organisation/couples/search?q=${encodeURIComponent(coupleQuery)}`));
+      const normalizedQuery = coupleQuery.trim();
+      setCoupleResults(await apiRequest<CoupleSearchResult[]>(`/organisation/couples/search?q=${encodeURIComponent(normalizedQuery)}`));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not search couples");
     }
@@ -346,6 +351,7 @@ export default function CounsellorManagementPage() {
       setConfirmAssignment(false);
       setSuccess(language === "en" ? "Case assignment saved." : "కేసు కేటాయింపు భద్రపరచబడింది.");
       setAssignmentReason("");
+      await loadData();
       await searchSelectedCouple(couple.coupleId);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save assignment");
@@ -365,8 +371,8 @@ export default function CounsellorManagementPage() {
       {(principal) => (
         <div className="mt-6 space-y-6">
           {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
-          {role === "DOCTOR" && <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#0c2c6d]">{text.addCounsellor}</h2>
+          {principal.role === "DOCTOR" && <Card className="p-5 sm:p-6">
+            <h2 className="text-xl font-bold text-[#002060]">{text.addCounsellor}</h2>
             <form onSubmit={createCounsellor} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-sm font-semibold">{text.name}<Input name="counsellor-name" className="mt-2" required minLength={2} maxLength={128} /></label>
               <label className="text-sm font-semibold">{text.username}<Input name="counsellor-username" className="mt-2" required minLength={3} maxLength={128} /></label>
@@ -383,16 +389,16 @@ export default function CounsellorManagementPage() {
                 </select>
               </label>
               {!error && phcs.length === 0 && <p role="status" className="text-sm text-amber-800 sm:col-span-2 lg:col-span-4">{text.noAssignedPhcs}</p>}
-              <div className="sm:col-span-2 lg:col-span-4"><Button type="submit" disabled={saving || phcs.length === 0} className="bg-[#2f7a3a] text-white">{saving ? "…" : text.create}</Button></div>
+              <div className="sm:col-span-2 lg:col-span-4"><Button type="submit" disabled={saving || phcs.length === 0} className="bg-[#16724b] text-white">{saving ? "…" : text.create}</Button></div>
             </form>
             {temporaryPassword && <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4" aria-live="polite">
-              <p className="font-semibold text-[#0c2c6d]">{text.oneTimePassword}</p><code data-testid="temporary-password" className="mt-2 block break-all text-lg">{temporaryPassword}</code><p className="mt-2 text-sm text-slate-700">{text.secureShare}</p>
+              <p className="font-semibold text-[#002060]">{text.oneTimePassword}</p><code data-testid="temporary-password" className="mt-2 block break-all text-lg">{temporaryPassword}</code><p className="mt-2 text-sm text-slate-700">{text.secureShare}</p>
             </div>}
           </Card>}
 
           <Card className="p-5 sm:p-6">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-              <h2 className="text-xl font-bold text-[#0c2c6d]">{text.counsellor}</h2>
+              <h2 className="text-xl font-bold text-[#002060]">{text.counsellor}</h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <label className="sr-only" htmlFor="counsellor-search">{text.search}</label>
                 <Input id="counsellor-search" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={text.search} />
@@ -411,10 +417,22 @@ export default function CounsellorManagementPage() {
                 <thead><tr className="border-b border-slate-200 text-slate-600"><th className="p-3">{text.counsellor}</th><th className="p-3">{text.designation}</th><th className="p-3">{text.assignedPhcs}</th><th className="p-3">{text.activeCases}</th><th className="p-3">{text.status}</th><th className="p-3">{text.actions}</th></tr></thead>
                 <tbody>
                   {visibleRows.map((row) => <tr key={row.id} className="border-b border-slate-100 align-top">
-                    <td className="p-3"><span className="font-semibold text-[#0c2c6d]">{row.user.person?.name ?? row.counsellorId}</span><span className="block text-xs text-slate-500">{row.counsellorId} · {row.user.username} · {row.user.person?.sex === "MALE" ? text.male : row.user.person?.sex === "FEMALE" ? text.female : row.user.person?.sex === "OTHER" ? text.other : text.unknown}</span></td>
+                    <td className="p-3"><span className="font-semibold text-[#002060]">{row.user.person?.name ?? row.counsellorId}</span><span className="block text-xs text-slate-500">{row.counsellorId} · {row.user.username} · {row.user.person?.sex === "MALE" ? text.male : row.user.person?.sex === "FEMALE" ? text.female : row.user.person?.sex === "OTHER" ? text.other : text.unknown}</span></td>
                     <td className="p-3">{row.designation ?? "—"}</td>
                     <td className="p-3">{row.phcAssignments.map(({ phc }) => phc.code).join(", ")}</td>
-                    <td className="p-3">{row.assignments.length}</td>
+                    <td className="p-3">
+                      <span className="font-semibold">{row.assignments.length}</span>
+                      {row.assignments.length > 0 && <details className="mt-2 min-w-44">
+                        <summary className="min-h-8 cursor-pointer text-xs font-semibold text-[#002060]">{text.viewCases}</summary>
+                        <ul className="mt-2 space-y-2">
+                          {row.assignments.map(({ couple: assignedCouple }) => <li key={assignedCouple.id} className="rounded-lg bg-slate-50 p-2 text-xs">
+                            <span className="block font-semibold text-[#002060]">{assignedCouple.coupleId}</span>
+                            <span className="text-slate-600">{assignedCouple.phc.code} · {assignedCouple.status}</span>
+                          </li>)}
+                        </ul>
+                      </details>}
+                      {row.assignments.length === 0 && <p className="mt-1 text-xs text-slate-500">{text.noAssignedCases}</p>}
+                    </td>
                     <td className="p-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${row.user.active ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{row.user.active ? text.active : text.inactive}</span></td>
                     <td className="p-3"><div className="flex flex-wrap gap-2">
                       <Button onClick={() => { setSelectedCounsellor(row); setDesignation(row.designation ?? ""); }} className="border border-slate-300 px-3">{text.edit}</Button>
@@ -449,26 +467,26 @@ export default function CounsellorManagementPage() {
                 <select id="team-counsellor" value={teamMember} onChange={(event) => setTeamMember(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3">
                   {counsellors.map((row) => <option key={row.id} value={row.id}>{row.counsellorId} — {row.user.username} · {row.user.person?.sex === "MALE" ? text.male : row.user.person?.sex === "FEMALE" ? text.female : row.user.person?.sex === "OTHER" ? text.other : text.unknown}</option>)}
                 </select>
-                <Button type="submit" disabled={saving} className="bg-[#2f7a3a] text-white">{text.addMember}</Button>
+                <Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.addMember}</Button>
               </form> : <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">{text.noTeams}</p>}
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {teams.map((team) => <li key={team.id} className="rounded-xl border border-slate-200 p-4"><p className="font-semibold text-[#0c2c6d]">{team.name}</p><p className="mt-1 text-sm text-slate-600">{team.members.length} {language === "en" ? "members" : "సభ్యులు"}</p></li>)}
+                {teams.map((team) => <li key={team.id} className="rounded-xl border border-slate-200 p-4"><p className="font-semibold text-[#002060]">{team.name}</p><p className="mt-1 text-sm text-slate-600">{team.members.length} {language === "en" ? "members" : "సభ్యులు"}</p></li>)}
               </ul>
             </Card>
 
             <Card className="p-5 sm:p-6">
-              <h2 className="text-xl font-bold text-[#0c2c6d]">{text.assignment}</h2>
+              <h2 className="text-xl font-bold text-[#002060]">{text.assignment}</h2>
               <form onSubmit={searchCouples} className="mt-4 flex flex-col gap-3 sm:flex-row">
                 <label className="sr-only" htmlFor="couple-search">{text.coupleSearch}</label>
                 <Input id="couple-search" value={coupleQuery} onChange={(event) => setCoupleQuery(event.target.value)} placeholder={text.coupleSearch} required minLength={2} maxLength={64} />
-                <Button type="submit" className="bg-[#2f7a3a] text-white">{text.findCouple}</Button>
+                <Button type="submit" className="bg-[#16724b] text-white">{text.findCouple}</Button>
               </form>
               {coupleResults.length > 0 && <ul className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200">
-                {coupleResults.map((result) => <li key={result.id}><button type="button" onClick={() => void selectCouple(result)} className="w-full p-3 text-left hover:bg-slate-50"><span className="font-semibold text-[#0c2c6d]">{result.coupleId}</span><span className="ml-2 text-sm text-slate-600">{result.phc.code} · {result.status}</span></button></li>)}
+                {coupleResults.map((result) => <li key={result.id}><button type="button" onClick={() => void selectCouple(result)} className="w-full p-3 text-left hover:bg-slate-50"><span className="font-semibold text-[#002060]">{result.coupleId}</span><span className="ml-2 text-sm text-slate-600">{result.phc.code} · {result.status}</span></button></li>)}
               </ul>}
               {coupleQuery && !couple && coupleResults.length === 0 && <p className="mt-3 text-sm text-slate-600">{text.noCouples}</p>}
               {couple && <div className="mt-4 rounded-xl border border-slate-200 p-4">
-                <p className="font-semibold text-[#0c2c6d]">{couple.coupleId} · {couple.phc.code}</p>
+                <p className="font-semibold text-[#002060]">{couple.coupleId} · {couple.phc.code}</p>
                 <p className="mt-1 text-sm text-slate-600">{text.statusLabel}: {couple.status}</p>
                 <p className="mt-3 text-sm font-semibold">{text.current}: {couple.assignments[0] ? `${couple.assignments[0].counsellor.counsellorId} (${couple.assignments[0].counsellor.user.username})` : "—"}</p>
                 <label className="mt-4 block text-sm font-semibold">{text.chooseCaseOwner}
@@ -480,10 +498,10 @@ export default function CounsellorManagementPage() {
                 <label className="mt-4 block text-sm font-semibold">{text.reason}
                   <textarea value={assignmentReason} onChange={(event) => setAssignmentReason(event.target.value)} required minLength={5} maxLength={500} className="mt-2 min-h-24 w-full rounded-lg border border-slate-300 bg-white p-3" />
                 </label>
-                <Button disabled={!assignmentCounsellorId || assignmentReason.trim().length < 5} onClick={() => setConfirmAssignment(true)} className="mt-4 bg-[#2f7a3a] text-white">
+                <Button disabled={!assignmentCounsellorId || assignmentReason.trim().length < 5} onClick={() => setConfirmAssignment(true)} className="mt-4 bg-[#16724b] text-white">
                   {couple.assignments.length ? text.reassign : text.assign}
                 </Button>
-                <h3 className="mt-5 font-semibold text-[#0c2c6d]">{text.history}</h3>
+                <h3 className="mt-5 font-semibold text-[#002060]">{text.history}</h3>
                 <ol className="mt-2 space-y-2 text-sm">
                   {history.map((item, index) => <li key={`${item.changedAt}-${index}`} className="rounded-lg bg-slate-50 p-3">
                     <span className="font-semibold">{item.action}</span> · {item.counsellor.counsellorId} · {new Date(item.changedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
@@ -498,16 +516,16 @@ export default function CounsellorManagementPage() {
           <Dialog open={Boolean(selectedCounsellor)} title={text.edit} onClose={() => setSelectedCounsellor(null)}>
             <form onSubmit={saveDesignation} className="space-y-4">
               <label className="block text-sm font-semibold">{text.designation}<Input className="mt-2" value={designation} onChange={(event) => setDesignation(event.target.value)} minLength={2} /></label>
-              <div className="flex justify-end gap-2"><Button onClick={() => setSelectedCounsellor(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#2f7a3a] text-white">{text.save}</Button></div>
+              <div className="flex justify-end gap-2"><Button onClick={() => setSelectedCounsellor(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
             </form>
           </Dialog>
           <Dialog open={Boolean(confirming)} title={text.profileStatus} onClose={() => setConfirming(null)}>
             <p className="text-sm text-slate-700">{confirming?.user.username} — {confirming?.user.active ? text.deactivate : text.activate}</p>
-            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setConfirming(null)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving} onClick={() => void changeStatus()} className="bg-[#2f7a3a] text-white">{text.confirmTitle}</Button></div>
+            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setConfirming(null)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving} onClick={() => void changeStatus()} className="bg-[#16724b] text-white">{text.confirmTitle}</Button></div>
           </Dialog>
           <Dialog open={confirmAssignment} title={text.confirmTitle} onClose={() => setConfirmAssignment(false)}>
             <p className="text-sm text-slate-700">{couple?.coupleId} — {assignmentReason}</p>
-            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setConfirmAssignment(false)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving} onClick={() => void submitAssignment()} className="bg-[#2f7a3a] text-white">{text.confirm}</Button></div>
+            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setConfirmAssignment(false)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving} onClick={() => void submitAssignment()} className="bg-[#16724b] text-white">{text.confirm}</Button></div>
           </Dialog>
           <Toast message={success} />
         </div>

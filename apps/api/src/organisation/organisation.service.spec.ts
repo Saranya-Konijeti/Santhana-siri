@@ -154,12 +154,71 @@ describe('OrganisationService scope', () => {
     expect(capturedQuery?.take).toBeLessThanOrEqual(20);
   });
 
+  it('matches couple search by sequence number and formatted ID', async () => {
+    type CoupleSearchQuery = {
+      where: {
+        OR: Array<{
+          coupleId?: { contains: string; mode: string };
+          id?: string;
+        }>;
+      };
+    };
+    let capturedQuery: CoupleSearchQuery | undefined;
+    const coupleFindMany = jest.fn((query: CoupleSearchQuery) => {
+      capturedQuery = query;
+      return Promise.resolve([]);
+    });
+    const service = new OrganisationService(
+      { couple: { findMany: coupleFindMany } } as never,
+      {} as never,
+    );
+
+    await service.searchCouples(doctor, '160');
+
+    expect(capturedQuery?.where.OR).toEqual(
+      expect.arrayContaining([
+        { coupleId: { contains: '160', mode: 'insensitive' } },
+        { coupleId: { contains: '000160', mode: 'insensitive' } },
+        { id: '160' },
+      ]),
+    );
+  });
+
   it('refuses counsellors from searching district-wide couples', async () => {
     const service = new OrganisationService({} as never, {} as never);
 
     await expect(
       service.searchCouples(counsellor, 'SL-WG'),
     ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('limits doctor-visible counsellor assignments to the doctor assigned PHCs', async () => {
+    type CounsellorListQuery = {
+      where: Record<string, unknown>;
+      include: { assignments: { where: Record<string, unknown> } };
+    };
+    let capturedQuery: CounsellorListQuery | undefined;
+    const findMany = jest.fn((query: CounsellorListQuery) => {
+      capturedQuery = query;
+      return Promise.resolve([]);
+    });
+    const service = new OrganisationService(
+      { counsellorProfile: { findMany } } as never,
+      {} as never,
+    );
+
+    await service.listCounsellors(doctor);
+
+    expect(capturedQuery?.include.assignments.where).toMatchObject({
+      active: true,
+      couple: {
+        phc: {
+          doctorAssignments: {
+            some: { active: true, doctor: { userId: doctor.sub } },
+          },
+        },
+      },
+    });
   });
 
   it('refuses doctors from editing doctor profiles', async () => {
@@ -181,6 +240,67 @@ describe('OrganisationService scope', () => {
     ).rejects.toMatchObject({ status: 403 });
     await expect(
       service.assignDoctorToPhc(doctor, 'doctor-profile-1', 'phc-1'),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('returns only active-PHC programme fields in a paginated doctor caseload', async () => {
+    type CoupleQuery = {
+      where: Record<string, unknown>;
+      select: Record<string, unknown>;
+      skip: number;
+      take: number;
+    };
+    const doctorAssignments = [
+      { phcId: 'phc-1', phc: { code: 'PHC-1', name: 'Synthetic PHC' } },
+    ];
+    let capturedQuery: CoupleQuery | undefined;
+    const coupleFindMany = jest.fn((query: CoupleQuery) => {
+      capturedQuery = query;
+      return Promise.resolve([]);
+    });
+    const coupleCount = jest.fn().mockResolvedValue(0);
+    const service = new OrganisationService(
+      {
+        doctorProfile: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: 'doctor-profile-1',
+            phcAssignments: doctorAssignments,
+          }),
+        },
+        couple: { findMany: coupleFindMany, count: coupleCount },
+      } as never,
+      {} as never,
+    );
+
+    await service.doctorCaseload(
+      { ...doctor, role: Role.ADMIN },
+      'doctor-profile-1',
+      2,
+      20,
+    );
+
+    expect(coupleCount).toHaveBeenCalledWith({
+      where: { archivedAt: null, phcId: { in: ['phc-1'] } },
+    });
+    expect(capturedQuery).toMatchObject({
+      skip: 20,
+      take: 20,
+      select: {
+        coupleId: true,
+        status: true,
+        phc: { select: { code: true, name: true } },
+      },
+    });
+    expect(capturedQuery?.select).not.toHaveProperty('partners');
+    expect(capturedQuery?.select).not.toHaveProperty('registration');
+    expect(capturedQuery?.select).not.toHaveProperty('femaleHistory');
+  });
+
+  it('refuses non-admins from reading district doctor caseloads', async () => {
+    const service = new OrganisationService({} as never, {} as never);
+
+    await expect(
+      service.doctorCaseload(doctor, 'doctor-profile-1', 1, 20),
     ).rejects.toMatchObject({ status: 403 });
   });
 

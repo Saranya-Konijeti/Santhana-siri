@@ -233,7 +233,7 @@ function HistoryDisclosure({
 }) {
   return (
     <details className="mt-3">
-      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-[#2f7a3a] hover:bg-slate-50">
+      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-[#16724b] hover:bg-slate-50">
         {label}
       </summary>
       <div className="mt-3">{children}</div>
@@ -752,7 +752,7 @@ function CareWorkflowContent() {
               href={role === "DOCTOR"
                 ? `/app/clinical-cases/${encodeURIComponent(coupleId)}`
                 : `/app/my-couples/${encodeURIComponent(coupleId)}`}
-              className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-[#16724b] hover:underline"
             >
               ← {role === "DOCTOR" ? text.backDoctor : text.back}
             </Link>
@@ -763,7 +763,7 @@ function CareWorkflowContent() {
           {workflow && (
             <>
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.pathway}</h2>
+                <h2 className="text-xl font-bold text-[#002060]">{text.pathway}</h2>
                 <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {workflow.pathway.map((step, index) => (
                     <li key={step.code} className="rounded-xl border border-slate-200 p-3">
@@ -777,7 +777,7 @@ function CareWorkflowContent() {
               </Card>
 
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.sessions}</h2>
+                <h2 className="text-xl font-bold text-[#002060]">{text.sessions}</h2>
                 {role === "COUNSELLOR" && <form key={workflow.sessions.length} className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={(event) => void saveSession(event)}>
                   <label className="text-sm font-semibold">{text.category}
                     <select name="category" value={category} onChange={(event) => setCategory(counsellingCategorySchema.parse(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
@@ -951,7 +951,7 @@ function CareWorkflowContent() {
 
               <div className="noPrint grid gap-5 lg:grid-cols-2">
                 <Card className="p-5">
-                  <h2 className="text-xl font-bold text-[#0c2c6d]">{text.appointments}</h2>
+                  <h2 className="text-xl font-bold text-[#002060]">{text.appointments}</h2>
                   {(role === "COUNSELLOR" || role === "DOCTOR") && <form key={workflow.appointments.length} className="mt-4 grid gap-3" onSubmit={(event) => void saveAppointment(event)}>
                     <label className="text-sm font-semibold">{text.appointmentDate}<input name="appointmentDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
                     <label className="text-sm font-semibold">{text.purpose}<input name="purpose" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
@@ -999,7 +999,7 @@ function CareWorkflowContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h2 className="text-xl font-bold text-[#0c2c6d]">{text.referrals}</h2>
+                  <h2 className="text-xl font-bold text-[#002060]">{text.referrals}</h2>
                   <form key={workflow.referrals.length} className="mt-4 grid gap-3" onSubmit={(event) => void saveReferral(event)}>
                     <label className="text-sm font-semibold">{text.referralDate}<input name="referralDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
                     <label className="text-sm font-semibold">{text.referredTo}<input name="referredTo" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
@@ -1083,7 +1083,7 @@ function CareWorkflowContent() {
               </div>
 
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.followUp}</h2>
+                <h2 className="text-xl font-bold text-[#002060]">{text.followUp}</h2>
                 {role === "DOCTOR" && (
                   <>
                     <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpPlan(event)}>
@@ -1231,7 +1231,7 @@ function CareWorkflowContent() {
               </Card>
 
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.notifications}</h2>
+                <h2 className="text-xl font-bold text-[#002060]">{text.notifications}</h2>
                 {notifications.length === 0 ? <p className="mt-2 text-sm text-slate-600">{text.noNotifications}</p> : (
                   <ul className="mt-3 space-y-2">
                     {notifications.map((notification) => (

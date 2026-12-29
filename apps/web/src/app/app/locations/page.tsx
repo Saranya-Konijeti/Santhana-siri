@@ -231,7 +231,7 @@ export default function LocationsPage() {
         <div className="mt-6 space-y-6">
           {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#0c2c6d]">{text.addPhc}</h2>
+            <h2 className="text-xl font-bold text-[#002060]">{text.addPhc}</h2>
             <form onSubmit={createPhc} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="text-sm font-semibold">{text.code}<Input className="mt-2" name="phc-code" required minLength={2} maxLength={32} /></label>
               <label className="text-sm font-semibold">{text.name}<Input className="mt-2" name="phc-name" required minLength={2} maxLength={128} /></label>
@@ -240,14 +240,14 @@ export default function LocationsPage() {
                   <option value="PHC">{text.phc}</option><option value="UPHC">{text.uphc}</option>
                 </select>
               </label>
-              <div className="flex items-end"><Button type="submit" disabled={saving} className="w-full bg-[#2f7a3a] text-white">{text.createPhc}</Button></div>
+              <div className="flex items-end"><Button type="submit" disabled={saving} className="w-full bg-[#16724b] text-white">{text.createPhc}</Button></div>
             </form>
           </Card>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             <Card className="min-w-0 p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.facilities}</h2>
+                <h2 className="text-xl font-bold text-[#002060]">{text.facilities}</h2>
                 <label className="sr-only" htmlFor="phc-search">{text.searchPhcs}</label>
                 <Input id="phc-search" value={phcSearch} onChange={(event) => { setPhcSearch(event.target.value); setPhcPage(1); }} placeholder={text.searchPhcs} />
               </div>
@@ -255,7 +255,7 @@ export default function LocationsPage() {
                 {visiblePhcs.map((phc) => (
                   <li key={phc.id} className="flex items-center gap-2">
                     <button type="button" onClick={() => { setSelectedPhcId(phc.id); setVillagePage(1); setVillageSearch(""); }} aria-pressed={selectedPhcId === phc.id} className={`min-h-14 min-w-0 flex-1 rounded-lg px-3 py-3 text-left ${selectedPhcId === phc.id ? "bg-[#fdf6ec]" : "hover:bg-slate-50"}`}>
-                      <span className="font-semibold text-[#0c2c6d]">{phc.code} — {phc.name}</span>
+                      <span className="font-semibold text-[#002060]">{phc.code} — {phc.name}</span>
                       <span className="block text-xs text-slate-600">{phc.type}</span>
                     </button>
                     <Button aria-label={`${text.edit} ${phc.code}`} onClick={() => { setEditingPhc(phc); setEditCode(phc.code); setEditName(phc.name); setEditType(phc.type); }} className="border border-slate-300 px-3">{text.edit}</Button>
@@ -274,16 +274,16 @@ export default function LocationsPage() {
               {selectedPhc ? (
                 <>
                   <p className="text-sm text-slate-500">{text.selected}</p>
-                  <h2 className="mt-1 text-xl font-bold text-[#0c2c6d]">{selectedPhc.code} — {selectedPhc.name}</h2>
+                  <h2 className="mt-1 text-xl font-bold text-[#002060]">{selectedPhc.code} — {selectedPhc.name}</h2>
                   <form onSubmit={createVillage} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
                     <label className="sr-only" htmlFor="village-name">{text.villageName}</label>
                     <Input id="village-name" name="village-name" placeholder={text.villageName} required minLength={2} maxLength={128} />
                     <label className="sr-only" htmlFor="village-code">{text.villageCode}</label>
                     <Input id="village-code" name="village-code" placeholder={text.villageCode} maxLength={32} />
-                    <Button type="submit" disabled={saving} className="bg-[#2f7a3a] text-white">{text.createVillage}</Button>
+                    <Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.createVillage}</Button>
                   </form>
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <h3 className="font-semibold text-[#0c2c6d]">{text.villages} ({villages.length})</h3>
+                    <h3 className="font-semibold text-[#002060]">{text.villages} ({villages.length})</h3>
                     <label className="sr-only" htmlFor="village-search">{text.searchVillages}</label>
                     <Input id="village-search" value={villageSearch} onChange={(event) => { setVillageSearch(event.target.value); setVillagePage(1); }} placeholder={text.searchVillages} />
                   </div>
@@ -310,14 +310,14 @@ export default function LocationsPage() {
               <label className="block text-sm font-semibold">{text.code}<Input className="mt-2" value={editCode} onChange={(event) => setEditCode(event.target.value)} required minLength={2} /></label>
               <label className="block text-sm font-semibold">{text.name}<Input className="mt-2" value={editName} onChange={(event) => setEditName(event.target.value)} required minLength={2} /></label>
               <label className="block text-sm font-semibold">{text.type}<select value={editType} onChange={(event) => setEditType(event.target.value as "PHC" | "UPHC")} className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="PHC">{text.phc}</option><option value="UPHC">{text.uphc}</option></select></label>
-              <div className="flex justify-end gap-2"><Button onClick={() => setEditingPhc(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#2f7a3a] text-white">{text.save}</Button></div>
+              <div className="flex justify-end gap-2"><Button onClick={() => setEditingPhc(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
             </form>
           </Dialog>
           <Dialog open={Boolean(editingVillage)} title={text.editVillage} onClose={() => setEditingVillage(null)}>
             <form onSubmit={saveVillage} className="space-y-4">
               <label className="block text-sm font-semibold">{text.villageName}<Input className="mt-2" value={editName} onChange={(event) => setEditName(event.target.value)} required minLength={2} /></label>
               <label className="block text-sm font-semibold">{text.villageCode}<Input className="mt-2" value={editCode} onChange={(event) => setEditCode(event.target.value)} /></label>
-              <div className="flex justify-end gap-2"><Button onClick={() => setEditingVillage(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#2f7a3a] text-white">{text.save}</Button></div>
+              <div className="flex justify-end gap-2"><Button onClick={() => setEditingVillage(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#16724b] text-white">{text.save}</Button></div>
             </form>
           </Dialog>
           <Toast message={success} />

@@ -95,7 +95,7 @@ export default function CaseReviewQueuePage() {
                       <td className="p-3">{item.status.replaceAll("_", " ")}</td>
                       <td className="p-3">{item.caseSummary?.signedAt ? text.signed : text.pending}</td>
                       <td className="p-3">
-                        <Link href={`/app/clinical-cases/${encodeURIComponent(item.id)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#2f7a3a] px-3 font-semibold text-white hover:bg-[#125b56]">
+                        <Link href={`/app/clinical-cases/${encodeURIComponent(item.id)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#16724b] px-3 font-semibold text-white hover:bg-[#125b56]">
                           {text.open}
                         </Link>
                       </td>
