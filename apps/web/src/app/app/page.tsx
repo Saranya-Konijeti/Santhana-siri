@@ -75,8 +75,8 @@ export default function AppShellPage() {
         : [];
 
   return (
-    <div className="min-h-screen bg-[#faf7f2]">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-[#081f4e] bg-[#0c2c6d] p-5 text-white lg:block">
+    <div className="min-h-screen bg-[#f8fafc]">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-[#0d2d70] bg-[#173f93] p-5 text-white lg:block">
         <Link href="/" className="flex items-center gap-3 font-bold">
           <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-0.5 shadow-sm">
             <BrandLogo size={36} alt="Santhana Siri" priority />
@@ -88,24 +88,26 @@ export default function AppShellPage() {
         </nav>
       </aside>
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#e7dfd4] bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#173f93]/20 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white lg:hidden">
               <BrandLogo size={36} alt="Santhana Siri" />
             </span>
-            <div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#0c2c6d]">{language === "en" ? "Overview" : "సారాంశం"}</p></div>
+            <div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#173f93]">{language === "en" ? "Overview" : "సారాంశం"}</p></div>
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitch />
-            <button type="button" onClick={() => setMenuOpen((value) => !value)} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3" aria-expanded={menuOpen}><span className="hidden text-sm sm:inline">{principal?.username ?? "Profile"}</span></button>
+            <button type="button" onClick={() => setMenuOpen((value) => !value)} className="flex min-h-11 items-center gap-2 rounded-lg border border-[#173f93]/20 px-3" aria-expanded={menuOpen}><span className="hidden text-sm sm:inline">{principal?.username ?? "Profile"}</span></button>
           </div>
         </header>
-        {menuOpen && <div role="menu" className="absolute right-4 top-16 z-40 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"><p className="px-3 py-2 text-xs text-slate-500">{principal ? roleLabel[principal.role] : ""}</p><button type="button" role="menuitem" className="min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-slate-50" onClick={() => { void logout().finally(() => router.replace("/")); }}>{language === "en" ? "Sign out" : "సైన్ అవుట్"}</button></div>}
+        {menuOpen && <div role="menu" className="absolute right-4 top-16 z-40 w-56 rounded-xl border border-[#173f93]/20 bg-white p-2 shadow-lg"><p className="px-3 py-2 text-xs text-slate-500">{principal ? roleLabel[principal.role] : ""}</p><button type="button" role="menuitem" className="min-h-11 w-full rounded-lg px-3 text-left text-sm hover:bg-slate-50" onClick={() => { void logout().finally(() => router.replace("/")); }}>{language === "en" ? "Sign out" : "సైన్ అవుట్"}</button></div>}
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
           {loading ? <div className="grid gap-4 md:grid-cols-3"><Skeleton /><Skeleton /><Skeleton /></div> : (
             <>
-              <nav aria-label={language === "en" ? "Breadcrumb" : "మార్గ సూచిక"} className="text-sm text-slate-500"><span>{language === "en" ? "Programme" : "కార్యక్రమం"}</span><span className="mx-2">/</span><span className="text-[#0c2c6d]">{language === "en" ? "Overview" : "సారాంశం"}</span></nav>
-              <h1 className="mt-4 text-3xl font-bold text-[#0c2c6d]">{principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థలం"}</h1>
+              <nav aria-label={language === "en" ? "Breadcrumb" : "మార్గ సూచిక"} className="text-sm text-slate-500"><span>{language === "en" ? "Programme" : "కార్యక్రమం"}</span><span className="mx-2">/</span><span className="text-[#173f93]">{language === "en" ? "Overview" : "సారాంశం"}</span></nav>
+              <h1 className="mt-4 text-3xl font-bold text-[#173f93]">
+                {principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థலம்"}
+              </h1>
               {principal && principal.role !== "COUPLE" ? (
                 <AnalyticsDashboard role={principal.role} />
               ) : null}

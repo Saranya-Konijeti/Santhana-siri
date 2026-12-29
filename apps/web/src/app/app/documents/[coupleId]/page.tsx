@@ -266,16 +266,16 @@ function CoupleDocumentsContent() {
         <div className="mt-5 space-y-5">
           <Link
             href={`/app/my-couples/${encodeURIComponent(params.coupleId)}`}
-            className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
           >
             ← {text.back}
           </Link>
           <p className="text-slate-700">{text.intro}</p>
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>}
-          {notice && <p role="status" className="rounded-lg bg-[#fdf6ec] p-3 text-sm text-[#2f7a3a]">{notice}</p>}
+          {notice && <p role="status" className="rounded-lg bg-[#fff8e8] p-3 text-sm text-[#2f8752]">{notice}</p>}
 
           <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#0c2c6d]">{text.upload}</h2>
+            <h2 className="text-xl font-bold text-[#173f93]">{text.upload}</h2>
             <form className="mt-4 grid gap-4 md:grid-cols-2" onSubmit={(event) => void uploadDocument(event)}>
               <div>
                 <label htmlFor="document-name" className="mb-2 block text-sm font-semibold">{text.name}</label>
@@ -283,13 +283,13 @@ function CoupleDocumentsContent() {
               </div>
               <div>
                 <label htmlFor="document-category" className="mb-2 block text-sm font-semibold">{text.category}</label>
-                <select id="document-category" value={category} onChange={(event) => setCategory(event.target.value as (typeof categories)[number])} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                <select id="document-category" value={category} onChange={(event) => setCategory(event.target.value as (typeof categories)[number])} className="min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                   {categories.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
                 </select>
               </div>
               <div>
                 <label htmlFor="document-scope" className="mb-2 block text-sm font-semibold">{text.partner}</label>
-                <select id="document-scope" value={partnerScope} onChange={(event) => setPartnerScope(event.target.value as PartnerSex | "BOTH")} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                <select id="document-scope" value={partnerScope} onChange={(event) => setPartnerScope(event.target.value as PartnerSex | "BOTH")} className="min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                   <option value="BOTH">{text.both}</option>
                   <option value="FEMALE">{text.female}</option>
                   <option value="MALE">{text.male}</option>
@@ -297,20 +297,20 @@ function CoupleDocumentsContent() {
               </div>
               <div>
                 <label htmlFor="document-file" className="mb-2 block text-sm font-semibold">{text.file}</label>
-                <input id="document-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required className="block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+                <input id="document-file" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={(event) => setFile(event.target.files?.[0] ?? null)} required className="block min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3 py-2 text-sm" />
               </div>
               <div className="md:col-span-2">
                 <label htmlFor="document-description" className="mb-2 block text-sm font-semibold">{text.description}</label>
-                <textarea id="document-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={3} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
+                <textarea id="document-description" value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} rows={3} className="w-full rounded-lg border border-[#173f93]/30 bg-white p-3" />
               </div>
-              <button type="submit" disabled={submitting} className="min-h-11 rounded-lg bg-[#2f7a3a] px-5 font-semibold text-white disabled:opacity-60 md:col-span-2 md:justify-self-start">
+              <button type="submit" disabled={submitting} className="min-h-11 rounded-lg bg-[#2f8752] px-5 font-semibold text-white disabled:opacity-60 md:col-span-2 md:justify-self-start">
                 {submitting ? "…" : text.uploadButton}
               </button>
             </form>
           </Card>
 
           <section aria-labelledby="documents-list-heading" className="space-y-4">
-            <h2 id="documents-list-heading" className="text-xl font-bold text-[#0c2c6d]">{text.title}</h2>
+            <h2 id="documents-list-heading" className="text-xl font-bold text-[#173f93]">{text.title}</h2>
             {loading && <p role="status">{text.loading}</p>}
             {!loading && reports.length === 0 && <Card className="p-5 text-slate-600">{text.empty}</Card>}
             {reports.map((report) => {
@@ -320,23 +320,23 @@ function CoupleDocumentsContent() {
                 <Card key={report.id} className="p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <h3 className="text-lg font-bold text-[#0c2c6d]">{report.documentName}</h3>
+                      <h3 className="text-lg font-bold text-[#173f93]">{report.documentName}</h3>
                       <p className="mt-1 text-sm text-slate-600">
                         {report.category.replaceAll("_", " ")} · {report.partnerSex === null ? text.both : report.partnerSex === "FEMALE" ? text.female : text.male}
                       </p>
                       {report.description && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{report.description}</p>}
                       <p className="mt-2 text-xs text-slate-500">{text.uploaded}: {new Date(report.uploadedAt).toLocaleDateString(language === "en" ? "en" : "te-IN")} · {text.uploadedBy}: {report.uploadedByUserId}</p>
-                      <p className="mt-1 text-sm font-semibold text-[#2f7a3a]">{text.status}: {report.status === "REVIEWED" ? text.firstReviewStatus : report.status.replaceAll("_", " ")}</p>
+                      <p className="mt-1 text-sm font-semibold text-[#2f8752]">{text.status}: {report.status === "REVIEWED" ? text.firstReviewStatus : report.status.replaceAll("_", " ")}</p>
                       {latestReview?.reviewNotes && <p className="mt-2 text-sm text-slate-700">{text.reviewNotes}: {latestReview.reviewNotes}</p>}
                       {report.status !== "RELEASED_TO_PATIENT" && <p className="mt-1 text-xs text-slate-500">{text.private}</p>}
                     </div>
-                    <button type="button" onClick={() => void openDocument(report.id)} className="min-h-11 rounded-lg border border-[#2f7a3a] px-4 text-sm font-semibold text-[#2f7a3a] hover:bg-[#fdf6ec]">
+                    <button type="button" onClick={() => void openDocument(report.id)} className="min-h-11 rounded-lg border border-[#2f8752] px-4 text-sm font-semibold text-[#2f8752] hover:bg-[#fff8e8]">
                       {text.view}
                     </button>
                   </div>
 
                   {report.status === "APPROVED_FOR_RELEASE" && (
-                    <fieldset className="mt-4 rounded-xl border border-slate-200 p-4">
+                    <fieldset className="mt-4 rounded-xl border border-[#173f93]/20 p-4">
                       <legend className="px-1 text-sm font-semibold">{text.recipients}</legend>
                       <div className="flex flex-wrap gap-4">
                         {partnerSexes.map((sex) => {
@@ -365,13 +365,13 @@ function CoupleDocumentsContent() {
                   {report.status !== "ARCHIVED" && (
                     <div className="mt-4 flex flex-wrap gap-2">
                       {report.status === "UPLOADED" && (
-                        <button type="button" onClick={() => void changeStatus(report, "PENDING_REVIEW")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                        <button type="button" onClick={() => void changeStatus(report, "PENDING_REVIEW")} className="min-h-11 rounded-lg bg-[#2f8752] px-4 text-sm font-semibold text-white">
                           {text.sendReview}
                         </button>
                       )}
                       {principal.role === "DOCTOR" && report.status === "PENDING_REVIEW" && (
                         <>
-                          <button type="button" onClick={() => void changeStatus(report, "REVIEWED")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                          <button type="button" onClick={() => void changeStatus(report, "REVIEWED")} className="min-h-11 rounded-lg bg-[#2f8752] px-4 text-sm font-semibold text-white">
                             {text.firstReviewComplete}
                           </button>
                           <button type="button" onClick={() => void changeStatus(report, "REJECTED")} className="min-h-11 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-800">
@@ -381,10 +381,10 @@ function CoupleDocumentsContent() {
                       )}
                       {principal.role === "DOCTOR" && report.status === "REVIEWED" && (
                         <>
-                          <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f7a3a] px-4 text-sm font-semibold text-[#2f7a3a]">
+                          <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f8752] px-4 text-sm font-semibold text-[#2f8752]">
                             {text.scheduleFollowUp}
                           </Link>
-                          <button type="button" onClick={() => void changeStatus(report, "APPROVED_FOR_RELEASE")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                          <button type="button" onClick={() => void changeStatus(report, "APPROVED_FOR_RELEASE")} className="min-h-11 rounded-lg bg-[#2f8752] px-4 text-sm font-semibold text-white">
                             {text.approve}
                           </button>
                           <button type="button" onClick={() => void changeStatus(report, "REJECTED")} className="min-h-11 rounded-lg border border-red-300 px-4 text-sm font-semibold text-red-800">
@@ -393,7 +393,7 @@ function CoupleDocumentsContent() {
                         </>
                       )}
                       {principal.role === "DOCTOR" && report.status === "APPROVED_FOR_RELEASE" && (
-                        <button type="button" onClick={() => void changeStatus(report, "RELEASED_TO_PATIENT")} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white">
+                        <button type="button" onClick={() => void changeStatus(report, "RELEASED_TO_PATIENT")} className="min-h-11 rounded-lg bg-[#2f8752] px-4 text-sm font-semibold text-white">
                           {text.release}
                         </button>
                       )}
@@ -403,7 +403,7 @@ function CoupleDocumentsContent() {
                         </button>
                       )}
                       {principal.role === "DOCTOR" && (
-                        <button type="button" onClick={() => void changeStatus(report, "ARCHIVED")} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-700">
+                        <button type="button" onClick={() => void changeStatus(report, "ARCHIVED")} className="min-h-11 rounded-lg border border-[#173f93]/30 px-4 text-sm font-semibold text-slate-700">
                           {text.archive}
                         </button>
                       )}
@@ -412,7 +412,7 @@ function CoupleDocumentsContent() {
                   {report.status !== "ARCHIVED" && (
                     <div className="mt-3 max-w-2xl">
                       <label htmlFor={`review-notes-${report.id}`} className="mb-2 block text-xs font-semibold text-slate-600">{text.reviewNotes}</label>
-                      <textarea id={`review-notes-${report.id}`} value={reviewNotes[report.id] ?? ""} onChange={(event) => setReviewNotes((current) => ({ ...current, [report.id]: event.target.value }))} maxLength={2000} rows={2} className="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm" />
+                      <textarea id={`review-notes-${report.id}`} value={reviewNotes[report.id] ?? ""} onChange={(event) => setReviewNotes((current) => ({ ...current, [report.id]: event.target.value }))} maxLength={2000} rows={2} className="w-full rounded-lg border border-[#173f93]/30 bg-white p-3 text-sm" />
                     </div>
                   )}
                 </Card>

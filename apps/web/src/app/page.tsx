@@ -310,9 +310,7 @@ export default function Home() {
           throw new Error(`Visitor analytics returned ${response.status}`);
         }
       })
-      .catch(() => {
-        console.error("Anonymous visitor analytics could not be recorded.");
-      });
+      .catch(() => undefined);
   }, []);
 
   function scrollToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
@@ -326,9 +324,9 @@ export default function Home() {
   }
 
   return (
-    <div id="home" className="min-h-screen bg-[#faf7f2] text-[#1e293b]">
+    <div id="home" className="min-h-screen bg-[#f8fafc] text-[#26324a]">
       {/* Sticky Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[#173f93]/20 bg-white/95 backdrop-blur">
         <nav
           className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3 lg:px-8"
           aria-label={t.navAriaLabel}
@@ -336,11 +334,11 @@ export default function Home() {
           <a
             href="#home"
             onClick={(event) => scrollToSection(event, "home")}
-            className="order-1 flex shrink-0 items-center gap-2.5 text-[#0c2c6d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d] sm:gap-3"
+            className="order-1 flex shrink-0 items-center gap-2.5 text-[#173f93] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93] sm:gap-3"
           >
             <BrandLogo size={46} alt={t.brand} priority className="rounded-full" />
             <span className="leading-tight">
-              <span className="block text-[15px] font-bold tracking-tight text-[#0c2c6d] sm:text-base">
+              <span className="block text-[15px] font-bold tracking-tight text-[#173f93] sm:text-base">
                 {t.brand}
               </span>
               <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
@@ -355,7 +353,7 @@ export default function Home() {
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={(event) => scrollToSection(event, item.id)}
-                className="rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-[#0c2c6d]/[0.05] hover:text-[#0c2c6d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d]"
+                className="rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:bg-[#173f93]/[0.05] hover:text-[#173f93] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93]"
               >
                 {item.label}
               </a>
@@ -368,7 +366,7 @@ export default function Home() {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-panel"
             aria-label={mobileMenuOpen ? t.menuCloseLabel : t.menuOpenLabel}
-            className="order-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0c2c6d] transition hover:bg-[#0c2c6d]/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d] sm:order-3 lg:hidden"
+            className="order-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#173f93]/20 bg-white text-[#173f93] transition hover:bg-[#173f93]/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93] sm:order-3 lg:hidden"
           >
             {mobileMenuOpen ? (
               <X size={20} aria-hidden="true" />
@@ -381,7 +379,7 @@ export default function Home() {
             <LanguageSwitch />
             <Link
               href="/login"
-              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#0c2c6d] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(12,44,109,0.18)] transition hover:bg-[#081f4e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d] sm:min-h-11 sm:px-5"
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full bg-[#173f93] px-4 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(23,63,147,0.18)] transition hover:bg-[#0d2d70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93] sm:min-h-11 sm:px-5"
             >
               <span>{t.login}</span>
               <ArrowRight size={16} aria-hidden="true" />
@@ -393,7 +391,7 @@ export default function Home() {
         {mobileMenuOpen && (
           <div
             id="mobile-navigation-panel"
-            className="border-t border-slate-200/80 bg-white px-4 pb-5 pt-3 shadow-[0_14px_30px_rgba(12,44,109,0.08)] sm:px-6 lg:hidden"
+            className="border-t border-[#173f93]/20 bg-white px-4 pb-5 pt-3 shadow-[0_14px_30px_rgba(23,63,147,0.08)] sm:px-6 lg:hidden"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1">
               {t.nav.map((item) => (
@@ -401,7 +399,7 @@ export default function Home() {
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={(event) => scrollToSection(event, item.id)}
-                  className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-[#0c2c6d] transition hover:bg-[#0c2c6d]/[0.05] hover:text-[#0c2c6d]"
+                  className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-[#173f93] transition hover:bg-[#173f93]/[0.05] hover:text-[#173f93]"
                 >
                   {item.label}
                 </a>
@@ -413,27 +411,31 @@ export default function Home() {
 
       <main className="overflow-x-clip">
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-[#faf7f2]">
+        <section className="relative overflow-hidden bg-[#f8fafc]">
           {/* Subtle atmospheric background glows matching the official logo palette */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-32 -top-24 size-[28rem] rounded-full bg-[#fcead2]/70 blur-3xl"
+            className="pointer-events-none absolute -right-32 -top-24 size-[28rem] rounded-full bg-[#fdf0cf]/70 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -left-24 bottom-0 size-80 rounded-full bg-[#a71554]/[0.06] blur-3xl"
+            className="pointer-events-none absolute -left-24 bottom-0 size-80 rounded-full bg-[#d92f72]/[0.12] blur-3xl"
           />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:py-24">
             {/* Hero Left Content */}
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#0c2c6d]/15 bg-[#fdf6ec]/70 px-4 py-2 text-xs font-bold text-[#0c2c6d] sm:text-sm">
-                <HeartHandshake size={16} className="text-[#2f7a3a]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 rounded-full border border-[#173f93]/15 bg-[#fff8e8]/70 px-4 py-2 text-xs font-bold text-[#173f93] sm:text-sm">
+                <HeartHandshake size={16} className="text-[#d92f72]" aria-hidden="true" />
                 <span>{t.heroEyebrow}</span>
               </p>
 
-              <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.1] tracking-tight text-[#0c2c6d] sm:text-5xl xl:text-[3.5rem]">
-                {t.heroTitle}
+              <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.1] tracking-tight text-[#173f93] sm:text-5xl xl:text-[3.5rem]">
+                <span>{t.heroTitle}</span>
+                <span
+                  aria-hidden="true"
+                  className="mt-3 block h-1 w-24 rounded-full bg-gradient-to-r from-[#d92f72] via-[#dda72d] to-[#173f93]"
+                />
               </h1>
 
               <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
@@ -443,7 +445,7 @@ export default function Home() {
               <div className="mt-9 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/login"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0c2c6d] px-7 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(12,44,109,0.24)] transition hover:bg-[#081f4e] hover:shadow-[0_14px_32px_rgba(12,44,109,0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d] sm:text-[15px]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#173f93] px-7 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(23,63,147,0.24)] transition hover:bg-[#0d2d70] hover:shadow-[0_14px_32px_rgba(23,63,147,0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93] sm:text-[15px]"
                 >
                   <span>{t.login}</span>
                   <ArrowRight size={17} aria-hidden="true" />
@@ -451,7 +453,7 @@ export default function Home() {
                 <a
                   href="#services"
                   onClick={(event) => scrollToSection(event, "services")}
-                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#0c2c6d]/20 bg-white px-7 text-sm font-semibold text-[#0c2c6d] shadow-[0_6px_16px_rgba(12,44,109,0.06)] transition hover:border-[#0c2c6d]/35 hover:bg-[#0c2c6d]/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d] sm:text-[15px]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-[#173f93]/20 bg-white px-7 text-sm font-semibold text-[#173f93] shadow-[0_6px_16px_rgba(23,63,147,0.06)] transition hover:border-[#173f93]/35 hover:bg-[#173f93]/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93] sm:text-[15px]"
                 >
                   {t.exploreServices}
                 </a>
@@ -464,7 +466,7 @@ export default function Home() {
                     <li key={item} className="inline-flex items-center gap-2">
                       <Icon
                         size={16}
-                        className="shrink-0 text-[#2f7a3a]"
+                        className="shrink-0 text-[#2f8752]"
                         aria-hidden="true"
                       />
                       <span>{item}</span>
@@ -477,36 +479,36 @@ export default function Home() {
             {/* Hero Right Visual Showcase */}
             <div className="relative mx-auto w-full max-w-[500px] px-2 py-6 sm:px-5 sm:py-8">
               {/* Outer layered white frame matching reference visual polish */}
-              <div className="relative rounded-[36px] border border-slate-200/80 bg-white p-4 shadow-[0_28px_70px_rgba(12,44,109,0.09)] sm:p-5">
-                <div className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-gradient-to-br from-[#fdf6ec] via-[#faf7f2] to-[#cd8e22]/[0.12] px-6 py-12 text-center sm:min-h-[360px]">
+              <div className="relative rounded-[36px] border border-[#173f93]/20 bg-white p-4 shadow-[0_28px_70px_rgba(23,63,147,0.09)] sm:p-5">
+                <div className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-gradient-to-br from-[#fff8e8] via-[#fffaf3] to-[#dda72d]/[0.12] px-6 py-12 text-center sm:min-h-[360px]">
                   {/* Subtle concentric rings */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute size-52 rounded-full border border-[#2f7a3a]/15"
+                    className="pointer-events-none absolute size-52 rounded-full border border-[#2f8752]/15"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute size-72 rounded-full border border-[#0c2c6d]/[0.09]"
+                    className="pointer-events-none absolute size-72 rounded-full border border-[#173f93]/[0.09]"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute size-96 rounded-full border border-[#cd8e22]/20"
+                    className="pointer-events-none absolute size-96 rounded-full border border-[#dda72d]/20"
                   />
 
                   {/* Centered Official Logo Showcase */}
-                  <div className="relative z-10 flex flex-col items-center rounded-[28px] border border-[#cd8e22]/25 bg-white p-5 shadow-[0_20px_50px_rgba(12,44,109,0.12)] sm:p-6">
+                  <div className="relative z-10 flex flex-col items-center rounded-[28px] border border-[#173f93]/25 bg-white p-5 shadow-[0_20px_50px_rgba(23,63,147,0.12)] sm:p-6">
                     <BrandLogo size={240} alt={t.showcaseTitle} priority className="h-auto w-48 sm:w-60" />
                   </div>
                 </div>
               </div>
 
               {/* Floating Callout — Top Left */}
-              <div className="absolute left-0 top-0 z-20 flex items-center gap-3 rounded-2xl border border-[#e7dfd4] bg-white px-3.5 py-2.5 shadow-[0_14px_34px_rgba(12,44,109,0.12)] sm:-left-3 sm:px-4 sm:py-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#fdf2f6] text-[#a71554]">
+              <div className="absolute left-0 top-0 z-20 flex items-center gap-3 rounded-2xl border border-[#173f93]/20 bg-white px-3.5 py-2.5 shadow-[0_14px_34px_rgba(23,63,147,0.12)] sm:-left-3 sm:px-4 sm:py-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#fdeaf2] text-[#d92f72]">
                   <HeartHandshake size={18} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold leading-tight text-[#0c2c6d]">
+                  <p className="text-xs font-bold leading-tight text-[#173f93]">
                     {t.floatTopTitle}
                   </p>
                   <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
@@ -516,12 +518,12 @@ export default function Home() {
               </div>
 
               {/* Floating Callout — Bottom Right */}
-              <div className="absolute bottom-0 right-0 z-20 flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-3.5 py-2.5 shadow-[0_14px_34px_rgba(12,44,109,0.12)] sm:-right-3 sm:px-4 sm:py-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#cd8e22]/20 text-[#8f6010]">
+              <div className="absolute bottom-0 right-0 z-20 flex items-center gap-3 rounded-2xl border border-[#173f93]/20 bg-white px-3.5 py-2.5 shadow-[0_14px_34px_rgba(23,63,147,0.12)] sm:-right-3 sm:px-4 sm:py-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#dda72d]/20 text-[#78520d]">
                   <Lock size={17} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-xs font-bold leading-tight text-[#0c2c6d]">
+                  <p className="text-xs font-bold leading-tight text-[#173f93]">
                     {t.floatBottomTitle}
                   </p>
                   <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
@@ -536,17 +538,18 @@ export default function Home() {
         {/* About Us Section */}
         <section
           id="about"
-          className="scroll-mt-20 border-y border-slate-200/70 bg-white py-16 sm:py-20"
+          className="scroll-mt-20 border-y border-[#173f93]/70 bg-white py-16 sm:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
               <div>
-                <p className="inline-flex rounded-full border border-[#0c2c6d]/12 bg-[#fdf6ec]/70 px-3.5 py-1.5 text-xs font-bold text-[#0c2c6d]">
+                <p className="inline-flex rounded-full border border-[#173f93]/20 bg-[#fff8e8]/70 px-3.5 py-1.5 text-xs font-bold text-[#d92f72]">
                   {t.aboutBadge}
                 </p>
-                <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0c2c6d] sm:text-4xl">
+                <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#173f93] sm:text-4xl">
                   {t.aboutTitle}
                 </h2>
+                <span aria-hidden="true" className="mt-3 block h-1 w-20 rounded-full bg-gradient-to-r from-[#d92f72] to-[#dda72d]" />
               </div>
               <p className="max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
                 {t.aboutText}
@@ -555,24 +558,26 @@ export default function Home() {
 
             {/* Programme Objectives */}
             <div className="mt-14">
-              <h3 className="text-xl font-bold text-[#0c2c6d]">{t.objectivesTitle}</h3>
+              <h3 className="border-l-4 border-[#dda72d] pl-3 text-xl font-bold text-[#173f93]">
+                {t.objectivesTitle}
+              </h3>
               <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {t.objectives.map((item, index) => {
                   const Icon = objectiveIcons[index];
                   return (
                     <div
                       key={item}
-                      className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-6 shadow-[0_10px_28px_rgba(12,44,109,0.04)] transition hover:-translate-y-0.5 hover:border-[#2f7a3a]/30 hover:bg-white hover:shadow-[0_16px_36px_rgba(12,44,109,0.08)]"
+                      className="rounded-2xl border border-[#173f93]/20 bg-[#f8fafc] p-6 shadow-[0_10px_28px_rgba(23,63,147,0.04)] transition hover:-translate-y-0.5 hover:border-[#2f8752]/30 hover:bg-white hover:shadow-[0_16px_36px_rgba(23,63,147,0.08)]"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="grid size-11 place-items-center rounded-xl bg-[#fdf6ec] text-[#2f7a3a]">
+                        <span className="grid size-11 place-items-center rounded-xl bg-[#fdeaf2] text-[#d92f72]">
                           <Icon size={20} aria-hidden="true" />
                         </span>
                         <span className="text-xs font-bold text-slate-400">
                           0{index + 1}
                         </span>
                       </div>
-                      <p className="mt-5 text-[15px] font-semibold leading-6 text-[#0c2c6d]">
+                      <p className="mt-5 text-[15px] font-semibold leading-6 text-[#173f93]">
                         {item}
                       </p>
                     </div>
@@ -582,21 +587,23 @@ export default function Home() {
             </div>
 
             {/* How the programme works */}
-            <div className="mt-14 rounded-[28px] border border-slate-200/80 bg-[#faf7f2] p-6 sm:p-8">
+            <div className="mt-14 rounded-[28px] border border-[#173f93]/20 bg-[#f8fafc] p-6 sm:p-8">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                <h3 className="text-xl font-bold text-[#0c2c6d]">{t.worksTitle}</h3>
+                <h3 className="border-l-4 border-[#d92f72] pl-3 text-xl font-bold text-[#173f93]">
+                  {t.worksTitle}
+                </h3>
                 <p className="text-sm text-slate-600">{t.worksSubtitle}</p>
               </div>
               <ol className="mt-6 grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
                 {t.works.map((item, index) => (
                   <li
                     key={item}
-                    className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_6px_18px_rgba(12,44,109,0.04)]"
+                    className="rounded-2xl border border-[#173f93]/20 bg-white p-5 shadow-[0_6px_18px_rgba(23,63,147,0.04)]"
                   >
-                    <span className="grid size-8 place-items-center rounded-full bg-[#0c2c6d]/[0.08] text-xs font-bold text-[#0c2c6d]">
+                    <span className="grid size-8 place-items-center rounded-full bg-[#173f93]/[0.08] text-xs font-bold text-[#173f93]">
                       {index + 1}
                     </span>
-                    <p className="mt-4 text-sm font-semibold leading-5 text-[#1e293b]">
+                    <p className="mt-4 text-sm font-semibold leading-5 text-[#26324a]">
                       {item}
                     </p>
                   </li>
@@ -606,20 +613,20 @@ export default function Home() {
 
             {/* Equal partner evaluation & planning cards */}
             <div className="mt-10 grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_12px_32px_rgba(12,44,109,0.06)] sm:p-8">
-                <span className="grid size-11 place-items-center rounded-xl bg-[#fdf6ec] text-[#2f7a3a]">
+              <div className="rounded-2xl border border-[#173f93]/20 bg-white p-7 shadow-[0_12px_32px_rgba(23,63,147,0.06)] sm:p-8">
+                <span className="grid size-11 place-items-center rounded-xl bg-[#fff8e8] text-[#2f8752]">
                   <Users size={22} aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 text-2xl font-bold text-[#0c2c6d]">
+                <h3 className="mt-5 text-2xl font-bold text-[#173f93]">
                   {t.healthTitle}
                 </h3>
                 <p className="mt-3 leading-7 text-slate-600">{t.healthText}</p>
               </div>
-              <div className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_12px_32px_rgba(12,44,109,0.06)] sm:p-8">
-                <span className="grid size-11 place-items-center rounded-xl bg-[#cd8e22]/20 text-[#8f6010]">
+              <div className="rounded-2xl border border-[#173f93]/20 bg-white p-7 shadow-[0_12px_32px_rgba(23,63,147,0.06)] sm:p-8">
+                <span className="grid size-11 place-items-center rounded-xl bg-[#dda72d]/20 text-[#78520d]">
                   <Baby size={22} aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 text-2xl font-bold text-[#0c2c6d]">
+                <h3 className="mt-5 text-2xl font-bold text-[#173f93]">
                   {t.planningTitle}
                 </h3>
                 <p className="mt-3 leading-7 text-slate-600">{t.planningText}</p>
@@ -631,21 +638,21 @@ export default function Home() {
         {/* Services Section */}
         <section
           id="services"
-          className="relative scroll-mt-20 overflow-hidden bg-[#0c2c6d] py-16 text-white sm:py-20"
+          className="relative scroll-mt-20 overflow-hidden bg-[#173f93] py-16 text-white sm:py-20"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#0c2c6d]/25 blur-3xl"
+            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#173f93]/25 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-[#cd8e22]/15 blur-3xl"
+            className="pointer-events-none absolute -bottom-24 -left-20 size-72 rounded-full bg-[#dda72d]/15 blur-3xl"
           />
 
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#fdf6ec]">
-                <span className="size-2 rounded-full bg-[#cd8e22]" aria-hidden="true" />
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold text-[#fff8e8]">
+                <span className="size-2 rounded-full bg-[#dda72d]" aria-hidden="true" />
                 {t.servicesBadge}
               </p>
               <h2 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -662,12 +669,12 @@ export default function Home() {
                 return (
                   <div
                     key={title}
-                    className="rounded-2xl border border-white/10 bg-white p-7 text-[#1e293b] shadow-[0_18px_40px_rgba(8,24,62,0.2)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_48px_rgba(8,24,62,0.26)]"
+                    className="rounded-2xl border border-white/10 bg-white p-7 text-[#26324a] shadow-[0_18px_40px_rgba(13,45,112,0.2)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_48px_rgba(13,45,112,0.26)]"
                   >
-                    <span className="grid size-12 place-items-center rounded-xl bg-[#fdf6ec] text-[#2f7a3a]">
+                    <span className="grid size-12 place-items-center rounded-xl bg-[#fff8e8] text-[#2f8752]">
                       <Icon size={22} aria-hidden="true" />
                     </span>
-                    <h3 className="mt-5 text-lg font-bold text-[#0c2c6d]">{title}</h3>
+                    <h3 className="mt-5 text-lg font-bold text-[#173f93]">{title}</h3>
                     <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
                   </div>
                 );
@@ -677,29 +684,29 @@ export default function Home() {
         </section>
 
         {/* Referral Pathway Band */}
-        <section className="bg-[#fcead2]/55 py-16 sm:py-20">
+        <section className="bg-[#fdf0cf]/55 py-16 sm:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <p className="inline-flex rounded-full border border-[#0c2c6d]/10 bg-white px-3.5 py-1.5 text-xs font-bold text-[#0c2c6d] shadow-sm">
+            <p className="inline-flex rounded-full border border-[#173f93]/10 bg-white px-3.5 py-1.5 text-xs font-bold text-[#173f93] shadow-sm">
               {t.referralBadge}
             </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0c2c6d]">
+            <h2 className="mt-4 border-l-4 border-[#dda72d] pl-4 text-3xl font-bold tracking-tight text-[#173f93]">
               {t.referralTitle}
             </h2>
             <ol className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
               {t.referralSteps.map((step, index) => (
                 <li
                   key={step}
-                  className="rounded-2xl border border-[#2f7a3a]/15 bg-white p-5 shadow-[0_10px_24px_rgba(12,44,109,0.05)]"
+                  className="rounded-2xl border border-[#2f8752]/15 bg-white p-5 shadow-[0_10px_24px_rgba(23,63,147,0.05)]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="grid size-9 place-items-center rounded-xl bg-[#fdf6ec] text-[#2f7a3a]">
+                    <span className="grid size-9 place-items-center rounded-xl bg-[#fff8e8] text-[#2f8752]">
                       <Stethoscope size={18} aria-hidden="true" />
                     </span>
                     <span className="text-xs font-bold text-slate-400">
                       0{index + 1}
                     </span>
                   </div>
-                  <p className="mt-4 text-sm font-semibold leading-5 text-[#0c2c6d]">
+                  <p className="mt-4 text-sm font-semibold leading-5 text-[#173f93]">
                     {step}
                   </p>
                 </li>
@@ -713,13 +720,13 @@ export default function Home() {
           id="contact"
           className="scroll-mt-20 mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
         >
-          <div className="rounded-[28px] border border-slate-200/80 bg-white p-7 shadow-[0_20px_55px_rgba(12,44,109,0.07)] sm:p-10 lg:p-12">
+          <div className="rounded-[28px] border border-[#173f93]/20 bg-white p-7 shadow-[0_20px_55px_rgba(23,63,147,0.07)] sm:p-10 lg:p-12">
             <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
               <div>
-                <p className="inline-flex rounded-full border border-[#0c2c6d]/12 bg-[#fdf6ec]/70 px-3.5 py-1.5 text-xs font-bold text-[#0c2c6d]">
+                <p className="inline-flex rounded-full border border-[#173f93]/12 bg-[#fff8e8]/70 px-3.5 py-1.5 text-xs font-bold text-[#173f93]">
                   {t.contactBadge}
                 </p>
-                <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#0c2c6d]">
+                <h2 className="mt-4 text-3xl font-bold tracking-tight text-[#173f93]">
                   {t.contactTitle}
                 </h2>
                 <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
@@ -729,43 +736,43 @@ export default function Home() {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
-                <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-[#faf7f2] px-5 py-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fdf6ec] text-[#2f7a3a]">
+                <div className="flex items-center gap-4 rounded-2xl border border-[#173f93]/20 bg-[#f8fafc] px-5 py-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fff8e8] text-[#2f8752]">
                     <MapPin size={20} aria-hidden="true" />
                   </span>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {t.contactLocationLabel}
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-[#0c2c6d]">
+                    <p className="mt-0.5 text-sm font-bold text-[#173f93]">
                       {t.contactLocationValue}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-[#faf7f2] px-5 py-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fdf6ec] text-[#2f7a3a]">
+                <div className="flex items-center gap-4 rounded-2xl border border-[#173f93]/20 bg-[#f8fafc] px-5 py-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#fff8e8] text-[#2f8752]">
                     <Phone size={20} aria-hidden="true" />
                   </span>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {t.contactFacilityLabel}
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-[#0c2c6d]">
+                    <p className="mt-0.5 text-sm font-bold text-[#173f93]">
                       {t.contactFacilityValue}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 rounded-2xl border border-slate-200/80 bg-[#faf7f2] px-5 py-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#cd8e22]/20 text-[#8f6010]">
+                <div className="flex items-center gap-4 rounded-2xl border border-[#173f93]/20 bg-[#f8fafc] px-5 py-4">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#dda72d]/20 text-[#78520d]">
                     <Mail size={20} aria-hidden="true" />
                   </span>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {t.contactOfficeLabel}
                     </p>
-                    <p className="mt-0.5 text-sm font-bold text-[#0c2c6d]">
+                    <p className="mt-0.5 text-sm font-bold text-[#173f93]">
                       {t.contactOfficeValue}
                     </p>
                   </div>
@@ -777,9 +784,9 @@ export default function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-[#173f93]/20 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-sm text-slate-600 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5 text-[#0c2c6d]">
+          <div className="flex items-center gap-2.5 text-[#173f93]">
             <BrandLogo size={36} alt={t.brand} className="rounded-full" />
             <span className="font-bold">
               © 2026 {t.brand}. {t.footer}

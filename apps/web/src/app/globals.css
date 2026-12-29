@@ -1,21 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2;
-  --foreground: #1e293b;
-  --navy: #0c2c6d;
-  --navy-dark: #081f4e;
-  --navy-soft: #eef2fa;
-  --magenta: #a71554;
-  --magenta-dark: #850f42;
-  --magenta-soft: #fdf2f6;
-  --gold: #cd8e22;
-  --gold-text: #8f6010;
-  --gold-soft: #fdf6e6;
-  --green: #2f7a3a;
-  --green-soft: #eef7ef;
-  --cream: #fcead2;
-  --cream-soft: #fdf6ec;
+  --background: #fdfbf7;
+  --foreground: #26324a;
+  --navy: #173f93;
+  --navy-dark: #0d2d70;
+  --navy-soft: #eef3fb;
+  --magenta: #c83d78;
+  --magenta-dark: #9f2f60;
+  --magenta-soft: #fdf0f5;
+  --pink: #d92f72;
+  --pink-dark: #b52260;
+  --pink-soft: #fdeaf2;
+  --gold: #d9a12a;
+  --gold-text: #78520d;
+  --gold-soft: #fff7df;
+  --green: #2f8752;
+  --green-soft: #eef8f1;
+  --cream: #fdf0cf;
+  --cream-soft: #fff8e8;
   --white: #ffffff;
   /* Legacy aliases mapped to the official logo palette for existing styles */
   --teal: var(--green);
@@ -33,6 +36,9 @@
   --color-magenta: var(--magenta);
   --color-magenta-dark: var(--magenta-dark);
   --color-magenta-soft: var(--magenta-soft);
+  --color-pink: var(--pink);
+  --color-pink-dark: var(--pink-dark);
+  --color-pink-soft: var(--pink-soft);
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
   --color-gold-soft: var(--gold-soft);
@@ -48,10 +54,19 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Noto Sans", "Noto Sans Telugu", Arial, sans-serif;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--pink) 22%, white);
+  color: var(--navy-dark);
 }
 
 a, button, input, select, textarea {
@@ -60,6 +75,19 @@ a, button, input, select, textarea {
 
 button, a {
   touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {
@@ -76,7 +104,7 @@ button, a {
     position: absolute;
     inset: 0;
     width: 100%;
-    border: 1px solid #0c2c6d;
+    border: 1px solid #173f93;
     box-shadow: none !important;
   }
 }

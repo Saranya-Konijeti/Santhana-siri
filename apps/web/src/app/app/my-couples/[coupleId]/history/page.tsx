@@ -233,7 +233,7 @@ function HistoryField({
 }) {
   const label = field.label[language];
   const className =
-    "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+    "mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3 py-2 text-sm";
   if (field.kind === "select") {
     return (
       <label className="block text-sm font-semibold">
@@ -675,7 +675,7 @@ function CaseSheetHistoryContent() {
         >
           <a
             href={role === "DOCTOR" ? "/app/case-review" : `/app/my-couples/${encodeURIComponent(coupleId)}`}
-            className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
           >
             ← {role === "DOCTOR" ? text.backDoctor : text.back}
           </a>
@@ -688,9 +688,9 @@ function CaseSheetHistoryContent() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="text-sm text-slate-600">{text.step} {activeStep + 1} {text.of} {stepSections.length}</p>
-                    <h2 className="mt-1 text-xl font-bold text-[#0c2c6d]">{text.steps[activeStep]}</h2>
+                    <h2 className="mt-1 text-xl font-bold text-[#173f93]">{text.steps[activeStep]}</h2>
                   </div>
-                  {role === "COUNSELLOR" && <div aria-live="polite" className="rounded-full bg-[#fdf6ec] px-3 py-2 text-sm font-semibold text-[#2f7a3a]">
+                  {role === "COUNSELLOR" && <div aria-live="polite" className="rounded-full bg-[#fff8e8] px-3 py-2 text-sm font-semibold text-[#2f8752]">
                     {saveState === "saving" ? text.saving : saveState === "error" ? text.notSaved : saveState === "unsaved" ? text.unsaved : text.saved}
                   </div>}
                 </div>
@@ -705,7 +705,7 @@ function CaseSheetHistoryContent() {
                             setActiveStep(index);
                           }
                         }}
-                        className={`min-h-11 w-full rounded-lg px-3 text-left text-xs font-semibold ${index === activeStep ? "bg-[#0c2c6d] text-white" : "border border-slate-200 bg-white text-slate-700"}`}
+                        className={`min-h-11 w-full rounded-lg px-3 text-left text-xs font-semibold ${index === activeStep ? "bg-[#173f93] text-white" : "border border-[#173f93]/20 bg-white text-slate-700"}`}
                       >
                         {index + 1}. {text.steps[index]}
                         <span className="mt-1 block opacity-75">{sectionStatusLabel(section)}</span>
@@ -733,8 +733,8 @@ function CaseSheetHistoryContent() {
                 onChange={() => markChanged("presentingComplaint")}
                 className="space-y-5"
               >
-                <Card className="border-l-4 border-l-[#cd8e22] p-5">
-                  <h3 className="font-bold text-[#0c2c6d]">{text.reminderTitle}</h3>
+                <Card className="border-l-4 border-l-[#dda72d] p-5">
+                  <h3 className="font-bold text-[#173f93]">{text.reminderTitle}</h3>
                   <p className="mt-2 text-sm text-slate-700">{text.reminder}</p>
                   <details className="mt-3 text-sm">
                     <summary className="cursor-pointer font-semibold">{text.definitionTitle}</summary>
@@ -754,7 +754,7 @@ function CaseSheetHistoryContent() {
                 className="space-y-5"
               >
                 <Card className="border-l-4 border-l-pink-700 p-5">
-                  <h3 className="mb-4 text-lg font-bold text-[#0c2c6d]">{language === "en" ? "Menstrual history" : "నెలసరి చరిత్ర"}</h3>
+                  <h3 className="mb-4 text-lg font-bold text-[#173f93]">{language === "en" ? "Menstrual history" : "నెలసరి చరిత్ర"}</h3>
                   {renderFields(femaleFields.slice(0, 5), history.femaleHistory, "", role === "DOCTOR")}
                   <div className="mt-4">
                     {renderFields(femaleFields.slice(5), history.femaleHistory, "", role === "DOCTOR")}
@@ -762,7 +762,7 @@ function CaseSheetHistoryContent() {
                 </Card>
                 <Card className="p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-lg font-bold text-[#0c2c6d]">{language === "en" ? "Obstetric history" : "గర్భధారణ చరిత్ర"}</h3>
+                    <h3 className="text-lg font-bold text-[#173f93]">{language === "en" ? "Obstetric history" : "గర్భధారణ చరిత్ర"}</h3>
                     {role === "COUNSELLOR" && <Button
                       type="button"
                       onClick={() => {
@@ -778,7 +778,7 @@ function CaseSheetHistoryContent() {
                     {obstetricRows.map((row, index) => {
                       const record = history.femaleHistory.obstetricHistory[index];
                       return (
-                        <fieldset key={row} data-obstetric-row className="rounded-xl border border-slate-200 p-4">
+                        <fieldset key={row} data-obstetric-row className="rounded-xl border border-[#173f93]/20 p-4">
                           <legend className="px-2 font-semibold">{text.pregnancy} G{index + 1}</legend>
                           <div className="grid gap-4 sm:grid-cols-2">
                             {[
@@ -795,7 +795,7 @@ function CaseSheetHistoryContent() {
                                   max={item.type === "number" ? 999 : undefined}
                                   defaultValue={String(record?.[item.field as keyof typeof record] ?? "")}
                                   disabled={role === "DOCTOR"}
-                                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                                  className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3"
                                 />
                               </label>
                             ))}
@@ -807,7 +807,7 @@ function CaseSheetHistoryContent() {
                                 disabled={role === "DOCTOR"}
                                 rows={2}
                                 maxLength={2000}
-                                className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                                className="mt-1 min-h-20 w-full rounded-lg border border-[#173f93]/30 bg-white px-3 py-2"
                               />
                             </label>
                           </div>
@@ -845,8 +845,8 @@ function CaseSheetHistoryContent() {
                 hidden={activeStep !== 3}
                 onChange={handleSexualHistoryChange}
               >
-                <Card className="border-l-4 border-l-[#cd8e22] p-5">
-                  <h3 className="font-bold text-[#0c2c6d]">{text.consent}</h3>
+                <Card className="border-l-4 border-l-[#dda72d] p-5">
+                  <h3 className="font-bold text-[#173f93]">{text.consent}</h3>
                   <p className="mt-2 text-sm text-slate-700">{text.confidentiality}</p>
                   <div className="mt-4 space-y-3">
                     <label className="flex min-h-11 items-start gap-3 text-sm">
@@ -879,7 +879,7 @@ function CaseSheetHistoryContent() {
               >
                 {(["female", "male"] as const).map((partner) => (
                   <Card key={partner} className={`border-l-4 p-5 ${partner === "female" ? "border-l-pink-700" : "border-l-sky-700"}`}>
-                    <h3 className="mb-4 text-lg font-bold text-[#0c2c6d]">
+                    <h3 className="mb-4 text-lg font-bold text-[#173f93]">
                       {partner === "female"
                         ? language === "en" ? "Female partner" : "మహిళ భాగస్వామి"
                         : language === "en" ? "Male partner" : "పురుష భాగస్వామి"}

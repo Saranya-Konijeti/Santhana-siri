@@ -48,20 +48,22 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#faf7f2] px-4">
+    <main className="grid min-h-screen place-items-center bg-[#f8fafc] px-4">
       <Card className="w-full max-w-md p-8">
         <div className="mb-4 flex items-center gap-3">
           <BrandLogo size={44} alt="Santhana Siri" />
-          <h1 className="text-2xl font-bold text-[#0c2c6d]">{copy.title}</h1>
+          <h1 className="text-2xl font-bold text-[#173f93]">
+            {copy.title}
+          </h1>
         </div>
         {success ? (
-          <div className="mt-5"><p className="text-slate-600">{copy.success}</p><Button className="mt-5 bg-[#0c2c6d] text-white hover:bg-[#081f4e]" onClick={() => router.replace("/app")}>{copy.continue}</Button></div>
+          <div className="mt-5"><p className="text-slate-600">{copy.success}</p><Button className="mt-5 bg-[#173f93] text-white hover:bg-[#0d2d70]" onClick={() => router.replace("/app")}>{copy.continue}</Button></div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div><label htmlFor="current" className="mb-2 block text-sm font-semibold">{copy.current}</label><Input id="current" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required /></div>
             <div><label htmlFor="new" className="mb-2 block text-sm font-semibold">{copy.newPassword}</label><Input id="new" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={12} /></div>
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-            <Button type="submit" className="w-full bg-[#0c2c6d] text-white hover:bg-[#081f4e]">{copy.save}</Button>
+            <Button type="submit" className="w-full bg-[#173f93] text-white hover:bg-[#0d2d70]">{copy.save}</Button>
           </form>
         )}
       </Card>

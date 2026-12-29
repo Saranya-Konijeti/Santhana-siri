@@ -475,7 +475,7 @@ function textInput(
   value: unknown,
 ) {
   const base =
-    "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm";
+    "mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3 py-2 text-sm";
   if (spec.kind === "select") {
     return (
       <select
@@ -526,7 +526,7 @@ function Field({
   value: unknown;
 }) {
   return (
-    <label className="block text-sm font-semibold text-[#1e293b]">
+    <label className="block text-sm font-semibold text-[#26324a]">
       {spec.label[language]}
       {textInput(spec, language, name, value)}
     </label>
@@ -1239,7 +1239,7 @@ function ClinicalCaseContent() {
                 if (dirtyRef.current && !window.confirm(text.leave))
                   event.preventDefault();
               }}
-              className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
             >
               ← {language === "en" ? "Back" : "వెనక్కి"}
             </Link>
@@ -1249,19 +1249,19 @@ function ClinicalCaseContent() {
                 if (dirtyRef.current && !window.confirm(text.leave))
                   event.preventDefault();
               }}
-              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
             >
               {language === "en" ? "Medical documents" : "వైద్య పత్రాలు"}
             </Link>
             <Link
               href={`/app/my-couples/${encodeURIComponent(coupleId)}/history`}
-              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
             >
               {doctorWorkflowCopy[language].history}
             </Link>
             <Link
               href={`/app/care/${encodeURIComponent(coupleId)}`}
-              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+              className="ml-4 inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
             >
               {doctorWorkflowCopy[language].care}
             </Link>
@@ -1277,7 +1277,7 @@ function ClinicalCaseContent() {
             {notice && (
               <p
                 role="status"
-                className="rounded-lg bg-[#fdf6ec] p-3 text-sm text-[#2f7a3a]"
+                className="rounded-lg bg-[#fff8e8] p-3 text-sm text-[#2f8752]"
               >
                 {notice}
               </p>
@@ -1294,11 +1294,11 @@ function ClinicalCaseContent() {
                   )}
                 </p>
 
-                <h2 className="border-b-2 border-[#2f7a3a] pb-2 text-2xl font-bold text-[#0c2c6d]">
+                <h2 className="border-b-2 border-[#2f8752] pb-2 text-2xl font-bold text-[#173f93]">
                   {assessmentCopy[language].stage2}
                 </h2>
                 <Card className="p-5">
-                  <h3 className="text-xl font-bold text-[#0c2c6d]">
+                  <h3 className="text-xl font-bold text-[#173f93]">
                     {assessmentCopy[language].generalExamination}
                   </h3>
                   <form
@@ -1349,7 +1349,7 @@ function ClinicalCaseContent() {
                           key={sex}
                           className={`rounded-xl border-l-4 p-4 ${sex === "FEMALE" ? "border-pink-700 bg-pink-50/30" : "border-sky-700 bg-sky-50/30"}`}
                         >
-                          <h3 className="mb-4 font-bold text-[#0c2c6d]">
+                          <h3 className="mb-4 font-bold text-[#173f93]">
                             {sex === "FEMALE"
                               ? language === "en"
                                 ? "Female partner examination"
@@ -1410,7 +1410,7 @@ function ClinicalCaseContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h3 className="text-xl font-bold text-[#0c2c6d]">
+                  <h3 className="text-xl font-bold text-[#173f93]">
                     {assessmentCopy[language].focusedExamination}
                   </h3>
                   <form
@@ -1448,7 +1448,7 @@ function ClinicalCaseContent() {
                           key={sex}
                           className={`rounded-xl border-l-4 p-4 ${sex === "FEMALE" ? "border-pink-700 bg-pink-50/30" : "border-sky-700 bg-sky-50/30"}`}
                         >
-                          <h4 className="mb-4 font-bold text-[#0c2c6d]">
+                          <h4 className="mb-4 font-bold text-[#173f93]">
                             {sex === "FEMALE"
                               ? assessmentCopy[language].partner
                               : assessmentCopy[language].malePartner}
@@ -1476,7 +1476,7 @@ function ClinicalCaseContent() {
                               />
                             ))}
                             {sex === "FEMALE" && (
-                              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#1e293b] sm:col-span-2">
+                              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold text-[#26324a] sm:col-span-2">
                                 <input
                                   name="FEMALE.pelvicExaminationConsentRecorded"
                                   type="checkbox"
@@ -1505,7 +1505,7 @@ function ClinicalCaseContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h3 className="text-xl font-bold text-[#0c2c6d]">
+                  <h3 className="text-xl font-bold text-[#173f93]">
                     {assessmentCopy[language].investigations}
                   </h3>
                   <p className="mt-2 text-sm text-slate-700">
@@ -1552,7 +1552,7 @@ function ClinicalCaseContent() {
                     >
                       <table className="w-full min-w-[44rem] border-collapse text-sm">
                         <thead>
-                          <tr className="border-b border-slate-300 text-left">
+                          <tr className="border-b border-[#173f93]/30 text-left">
                             <th className="p-2">
                               {assessmentCopy[language].item}
                             </th>
@@ -1579,7 +1579,7 @@ function ClinicalCaseContent() {
                             return (
                               <tr
                                 key={row.code}
-                                className="border-b border-slate-200 align-top"
+                                className="border-b border-[#173f93]/20 align-top"
                               >
                                 <th
                                   scope="row"
@@ -1643,7 +1643,7 @@ function ClinicalCaseContent() {
                                     type="text"
                                     maxLength={2000}
                                     defaultValue={saved?.notesResult ?? ""}
-                                    className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-2"
+                                    className="min-h-10 w-full rounded-lg border border-[#173f93]/30 bg-white px-2"
                                   />
                                 </td>
                                 <td className="p-2 text-slate-700">
@@ -1652,7 +1652,7 @@ function ClinicalCaseContent() {
                               </tr>
                             );
                           })}
-                          <tr className="border-b border-slate-200">
+                          <tr className="border-b border-[#173f93]/20">
                             <th
                               scope="row"
                               className="p-2 text-left font-semibold"
@@ -1683,7 +1683,7 @@ function ClinicalCaseContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h3 className="text-xl font-bold text-[#0c2c6d]">
+                  <h3 className="text-xl font-bold text-[#173f93]">
                     {assessmentCopy[language].customInvestigation}
                   </h3>
                   <p className="mt-2 text-sm text-slate-700">{text.warning}</p>
@@ -1698,7 +1698,7 @@ function ClinicalCaseContent() {
                               setSelectedCatalog(event.target.value)
                             }
                             disabled={catalogue.length === 0}
-                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 disabled:cursor-not-allowed disabled:bg-slate-100"
+                            className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3 disabled:cursor-not-allowed disabled:bg-slate-100"
                           >
                             <option value="">{text.choose}</option>
                             {catalogue.map((item) => (
@@ -1720,7 +1720,7 @@ function ClinicalCaseContent() {
                         <Button
                           type="button"
                           disabled={!selectedCatalog}
-                          className="whitespace-nowrap bg-[#2f7a3a] text-white hover:bg-[#145b56] disabled:bg-slate-300"
+                          className="whitespace-nowrap bg-[#2f8752] text-white hover:bg-[#145b56] disabled:bg-slate-300"
                           onClick={addCatalogueInvestigation}
                         >
                           {text.addTest}
@@ -1742,7 +1742,7 @@ function ClinicalCaseContent() {
                             aria-describedby={
                               customTestError ? "custom-test-error" : undefined
                             }
-                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                            className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3"
                           />
                           {customTestError && (
                             <span
@@ -1763,7 +1763,7 @@ function ClinicalCaseContent() {
                                 event.target.value as typeof customTestSex,
                               )
                             }
-                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                            className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3"
                           >
                             <option value="FEMALE">
                               {language === "en" ? "Female" : "మహిళ"}
@@ -1775,7 +1775,7 @@ function ClinicalCaseContent() {
                         </label>
                         <Button
                           type="button"
-                          className="whitespace-nowrap bg-[#2f7a3a] text-white hover:bg-[#145b56]"
+                          className="whitespace-nowrap bg-[#2f8752] text-white hover:bg-[#145b56]"
                           onClick={addCustomInvestigation}
                         >
                           {text.addCustom}
@@ -1852,9 +1852,9 @@ function ClinicalCaseContent() {
                               record.draftKey ??
                               `${record.catalogueId}-${index}`
                             }
-                            className="rounded-xl border border-slate-200 p-4"
+                            className="rounded-xl border border-[#173f93]/20 p-4"
                           >
-                            <legend className="px-2 font-semibold text-[#0c2c6d]">
+                            <legend className="px-2 font-semibold text-[#173f93]">
                               {record.partnerSex === "FEMALE"
                                 ? language === "en"
                                   ? "Female"
@@ -2008,7 +2008,7 @@ function ClinicalCaseContent() {
                     draftInvestigations.map((record) => (
                       <div
                         key={record.id}
-                        className="mt-4 rounded-xl border border-slate-200 p-4"
+                        className="mt-4 rounded-xl border border-[#173f93]/20 p-4"
                       >
                         <h3 className="font-semibold">
                           {catalogue.find(
@@ -2046,7 +2046,7 @@ function ClinicalCaseContent() {
                               maxLength={2000}
                               defaultValue={record.doctorReview ?? ""}
                               rows={2}
-                              className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3"
+                              className="mt-1 min-h-20 w-full rounded-lg border border-[#173f93]/30 p-3"
                             />
                           </label>
                           <Button type="submit">
@@ -2058,7 +2058,7 @@ function ClinicalCaseContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h3 className="text-xl font-bold text-[#0c2c6d]">
+                  <h3 className="text-xl font-bold text-[#173f93]">
                     {assessmentCopy[language].clinicalNotes}
                   </h3>
                   <form
@@ -2165,7 +2165,7 @@ function ClinicalCaseContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h3 className="text-xl font-bold text-[#0c2c6d]">
+                  <h3 className="text-xl font-bold text-[#173f93]">
                     {assessmentCopy[language].preliminary}
                   </h3>
                   <form
@@ -2193,7 +2193,7 @@ function ClinicalCaseContent() {
                     >
                       <table className="w-full min-w-[46rem] border-collapse text-sm">
                         <thead>
-                          <tr className="border-b border-slate-300 text-left">
+                          <tr className="border-b border-[#173f93]/30 text-left">
                             <th className="p-2">
                               {assessmentCopy[language].possibleCause}
                             </th>
@@ -2212,7 +2212,7 @@ function ClinicalCaseContent() {
                             return (
                               <tr
                                 key={field.name}
-                                className="border-b border-slate-200 align-top"
+                                className="border-b border-[#173f93]/20 align-top"
                               >
                                 <th
                                   scope="row"
@@ -2238,7 +2238,7 @@ function ClinicalCaseContent() {
                                     rows={2}
                                     maxLength={1000}
                                     aria-label={`${field.label[language]} — ${assessmentCopy[language].findings}`}
-                                    className="min-h-16 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                                    className="min-h-16 w-full rounded-lg border border-[#173f93]/30 bg-white px-3 py-2"
                                   />
                                 </td>
                               </tr>
@@ -2269,12 +2269,12 @@ function ClinicalCaseContent() {
 
                 {mayEditDecisions && (
                   <>
-                    <h2 className="border-b-2 border-[#2f7a3a] pb-2 text-2xl font-bold text-[#0c2c6d]">
+                    <h2 className="border-b-2 border-[#2f8752] pb-2 text-2xl font-bold text-[#173f93]">
                       {doctorWorkflowCopy[language].stage3}
                     </h2>
 
                     <Card className="p-5">
-                      <h3 className="text-xl font-bold text-[#0c2c6d]">
+                      <h3 className="text-xl font-bold text-[#173f93]">
                         {doctorWorkflowCopy[language].observations}
                       </h3>
                       <form className="mt-4 space-y-4" onSubmit={saveDoctorReview}>
@@ -2284,7 +2284,7 @@ function ClinicalCaseContent() {
                             name="action"
                             value={doctorReviewAction}
                             onChange={(event) => setDoctorReviewAction(event.target.value as typeof doctorReviewAction)}
-                            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                            className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3"
                           >
                             {doctorReviewActions.map((action) => (
                               <option key={action.value} value={action.value}>
@@ -2295,9 +2295,9 @@ function ClinicalCaseContent() {
                         </label>
                         <label className="block text-sm font-semibold">
                           {doctorWorkflowCopy[language].note}
-                          <textarea name="note" required minLength={1} maxLength={2000} rows={3} className="mt-1 min-h-24 w-full rounded-lg border border-slate-300 bg-white p-3" />
+                          <textarea name="note" required minLength={1} maxLength={2000} rows={3} className="mt-1 min-h-24 w-full rounded-lg border border-[#173f93]/30 bg-white p-3" />
                         </label>
-                        <Button type="submit" className="bg-[#2f7a3a] text-white">
+                        <Button type="submit" className="bg-[#2f8752] text-white">
                           {doctorReviewAction === "REQUEST_MORE_INFORMATION"
                             ? doctorWorkflowCopy[language].requestInformation
                             : doctorWorkflowCopy[language].saveNote}
@@ -2321,7 +2321,7 @@ function ClinicalCaseContent() {
                     </Card>
 
                     <Card className="p-5">
-                      <h3 className="text-xl font-bold text-[#0c2c6d]">
+                      <h3 className="text-xl font-bold text-[#173f93]">
                         {doctorWorkflowCopy[language].classification}
                       </h3>
                       <form
@@ -2342,7 +2342,7 @@ function ClinicalCaseContent() {
                       >
                         <fieldset className="grid gap-3 sm:grid-cols-2">
                           {classificationOptions.map((option) => (
-                            <label key={option.value} className="flex min-h-11 items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm">
+                            <label key={option.value} className="flex min-h-11 items-start gap-3 rounded-lg border border-[#173f93]/20 p-3 text-sm">
                               <input
                                 type="checkbox"
                                 name="classifications"
@@ -2354,14 +2354,14 @@ function ClinicalCaseContent() {
                             </label>
                           ))}
                         </fieldset>
-                        <Button type="submit" className="bg-[#2f7a3a] text-white">
+                        <Button type="submit" className="bg-[#2f8752] text-white">
                           {text.save}
                         </Button>
                       </form>
                     </Card>
 
                     <Card className="p-5">
-                      <h3 className="text-xl font-bold text-[#0c2c6d]">
+                      <h3 className="text-xl font-bold text-[#173f93]">
                         {doctorWorkflowCopy[language].management}
                       </h3>
                       <form
@@ -2406,44 +2406,44 @@ function ClinicalCaseContent() {
                               (candidate) => candidate.code === option.code,
                             );
                             return (
-                              <fieldset key={option.code} className="grid gap-3 rounded-lg border border-slate-200 p-4 sm:grid-cols-2">
-                                <legend className="px-2 text-sm font-semibold text-[#0c2c6d]">{option[language]}</legend>
+                              <fieldset key={option.code} className="grid gap-3 rounded-lg border border-[#173f93]/20 p-4 sm:grid-cols-2">
+                                <legend className="px-2 text-sm font-semibold text-[#173f93]">{option[language]}</legend>
                                 <label className="block text-sm font-semibold">
                                   {doctorWorkflowCopy[language].status}
-                                  <select name={`${option.code}.status`} defaultValue={item?.status ?? "PENDING"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                                  <select name={`${option.code}.status`} defaultValue={item?.status ?? "PENDING"} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                                     {planStatusOptions.map((status) => <option key={status.value} value={status.value}>{status[language]}</option>)}
                                   </select>
                                 </label>
                                 <label className="block text-sm font-semibold">
                                   {doctorWorkflowCopy[language].treatmentRequiredDecision}
-                                  <select name={`${option.code}.treatmentRequiredDecision`} defaultValue={item?.treatmentRequiredDecision ?? "NOT_ASKED"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                                  <select name={`${option.code}.treatmentRequiredDecision`} defaultValue={item?.treatmentRequiredDecision ?? "NOT_ASKED"} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                                     {answerOptions.map((answer) => <option key={answer.value} value={answer.value}>{answer[language]}</option>)}
                                   </select>
                                 </label>
                                 <label className="block text-sm font-semibold sm:col-span-2">
                                   {doctorWorkflowCopy[language].planNotes}
-                                  <textarea name={`${option.code}.notes`} defaultValue={item?.notes ?? ""} maxLength={2000} rows={2} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 bg-white p-3" />
+                                  <textarea name={`${option.code}.notes`} defaultValue={item?.notes ?? ""} maxLength={2000} rows={2} className="mt-1 min-h-20 w-full rounded-lg border border-[#173f93]/30 bg-white p-3" />
                                 </label>
                                 {option.code === "FOLLOW_UP_DATE_ASSIGNED" && (
                                   <label className="block text-sm font-semibold">
                                     {doctorWorkflowCopy[language].followUpDate}
-                                    <input name={`${option.code}.followUpDate`} type="date" defaultValue={item?.followUpDate ?? ""} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3" />
+                                    <input name={`${option.code}.followUpDate`} type="date" defaultValue={item?.followUpDate ?? ""} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3" />
                                   </label>
                                 )}
                               </fieldset>
                             );
                           })}
                         </div>
-                        <Button type="submit" className="bg-[#2f7a3a] text-white">{doctorWorkflowCopy[language].saveDraft}</Button>
+                        <Button type="submit" className="bg-[#2f8752] text-white">{doctorWorkflowCopy[language].saveDraft}</Button>
                       </form>
                     </Card>
 
                     <Card className="p-5">
-                      <h3 className="text-xl font-bold text-[#0c2c6d]">
+                      <h3 className="text-xl font-bold text-[#173f93]">
                         {doctorWorkflowCopy[language].summary}
                       </h3>
                       {clinical.caseSummary.signedAt && (
-                        <p role="status" className="mt-3 rounded-lg bg-[#fdf6ec] p-3 text-sm text-[#2f7a3a]">
+                        <p role="status" className="mt-3 rounded-lg bg-[#fff8e8] p-3 text-sm text-[#2f8752]">
                           {doctorWorkflowCopy[language].signedLabel}: {clinical.caseSummary.medicalOfficerName ?? doctorWorkflowCopy[language].notRecorded} · {new Date(clinical.caseSummary.signedAt).toLocaleString(language === "en" ? "en" : "te-IN")}
                         </p>
                       )}
@@ -2500,17 +2500,17 @@ function ClinicalCaseContent() {
                           />
                         </div>
                         <div className="flex flex-wrap gap-3">
-                          <Button type="submit" className="bg-[#2f7a3a] text-white">{doctorWorkflowCopy[language].saveDraft}</Button>
+                          <Button type="submit" className="bg-[#2f8752] text-white">{doctorWorkflowCopy[language].saveDraft}</Button>
                           <Button type="button" onClick={(event) => {
                             const form = event.currentTarget.form;
                             if (form) void signOffSummary(form);
-                          }} className="border border-[#2f7a3a] text-[#2f7a3a]">{doctorWorkflowCopy[language].signOff}</Button>
+                          }} className="border border-[#2f8752] text-[#2f8752]">{doctorWorkflowCopy[language].signOff}</Button>
                         </div>
                       </form>
                     </Card>
 
                     <Card className="p-5">
-                      <h3 className="text-xl font-bold text-[#0c2c6d]">{doctorWorkflowCopy[language].historyTitle}</h3>
+                      <h3 className="text-xl font-bold text-[#173f93]">{doctorWorkflowCopy[language].historyTitle}</h3>
                       {clinical.versions.length === 0 ? (
                         <p className="mt-3 text-sm text-slate-600">{doctorWorkflowCopy[language].noSignedVersions}</p>
                       ) : (
@@ -2520,8 +2520,8 @@ function ClinicalCaseContent() {
                               ? version.snapshot as Partial<CaseSummaryDraft> & { medicalOfficerName?: string; signedAt?: string }
                               : null;
                             return (
-                              <li key={version.id} className="rounded-lg border border-slate-200 p-4 text-sm">
-                                <p className="font-semibold text-[#0c2c6d]">
+                              <li key={version.id} className="rounded-lg border border-[#173f93]/20 p-4 text-sm">
+                                <p className="font-semibold text-[#173f93]">
                                   {version.section.replaceAll(/([A-Z])/g, " $1")} · {doctorWorkflowCopy[language].version} {version.versionNumber}
                                 </p>
                                 <p className="mt-1 text-slate-600">

@@ -206,16 +206,16 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
   return (
     <section
       aria-label={copy.brand}
-      className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#0c2c6d] p-10 text-white lg:flex xl:p-14"
+      className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#173f93] p-10 text-white lg:flex xl:p-14"
     >
       {/* Subtle atmospheric washes in the official logo palette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-[#cd8e22]/18 blur-3xl"
+        className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-[#dda72d]/18 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -left-24 size-[28rem] rounded-full bg-[#a71554]/22 blur-3xl"
+        className="pointer-events-none absolute -bottom-32 -left-24 size-[28rem] rounded-full bg-[#d92f72]/30 blur-3xl"
       />
 
       {/* Brand Identity */}
@@ -232,8 +232,8 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
       {/* Editorial message + layered showcase card */}
       <div className="relative z-10 my-10 flex flex-col gap-10">
         <div className="max-w-lg">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#fdf6ec] backdrop-blur-sm">
-            <span className="size-2 rounded-full bg-[#cd8e22]" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#fff8e8] backdrop-blur-sm">
+            <span className="size-2 rounded-full bg-[#dda72d]" aria-hidden="true" />
             {copy.eyebrow}
           </p>
           <h2 className="mt-5 text-4xl font-bold leading-[1.15] tracking-tight text-white xl:text-[2.85rem]">
@@ -246,7 +246,7 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
 
         {/* Layered visual card inspired by concentric emblem + floating callout polish */}
         <div className="relative mx-auto w-full max-w-md px-3 py-7">
-          <div className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[28px] border border-white/15 bg-white/[0.07] px-8 pb-14 pt-12 text-center shadow-[0_24px_60px_rgba(8,24,62,0.32)] backdrop-blur-sm">
+          <div className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[28px] border border-white/15 bg-white/[0.07] px-8 pb-14 pt-12 text-center shadow-[0_24px_60px_rgba(13,45,112,0.32)] backdrop-blur-sm">
             {/* Subtle concentric rings */}
             <span
               aria-hidden="true"
@@ -263,7 +263,7 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
 
             {/* Centered Official Logo */}
             <div className="relative z-10 flex flex-col items-center">
-              <div className="grid size-48 place-items-center overflow-hidden rounded-full border-2 border-[#cd8e22]/40 bg-white p-2 shadow-[0_18px_40px_rgba(8,24,62,0.32)]">
+              <div className="grid size-48 place-items-center overflow-hidden rounded-full border-2 border-[#dda72d]/40 bg-white p-2 shadow-[0_18px_40px_rgba(13,45,112,0.32)]">
                 <BrandLogo size={184} alt={copy.brand} priority />
               </div>
               <p className="mt-4 text-base font-bold tracking-tight text-white">
@@ -276,12 +276,12 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
           </div>
 
           {/* Floating callout: Top-left */}
-          <div className="absolute -left-2 top-0 flex items-center gap-3 rounded-2xl border border-[#e7dfd4] bg-white px-4 py-3 text-[#0c2c6d] shadow-[0_14px_34px_rgba(8,24,62,0.22)]">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#fdf2f6] text-[#a71554]">
+          <div className="absolute -left-2 top-0 flex items-center gap-3 rounded-2xl border border-[#173f93]/20 bg-white px-4 py-3 text-[#173f93] shadow-[0_14px_34px_rgba(13,45,112,0.22)]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#fdf0f5] text-[#c83d78]">
               <ShieldCheck size={18} aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-bold leading-tight text-[#0c2c6d]">
+              <p className="text-xs font-bold leading-tight text-[#173f93]">
                 {copy.floatTopTitle}
               </p>
               <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
@@ -291,12 +291,12 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
           </div>
 
           {/* Floating callout: Bottom-right */}
-          <div className="absolute -bottom-2 -right-2 flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-[#0c2c6d] shadow-[0_14px_34px_rgba(8,24,62,0.22)]">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#cd8e22]/20 text-[#8f6010]">
+          <div className="absolute -bottom-2 -right-2 flex items-center gap-3 rounded-2xl border border-[#173f93]/20 bg-white px-4 py-3 text-[#173f93] shadow-[0_14px_34px_rgba(13,45,112,0.22)]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#dda72d]/20 text-[#78520d]">
               <Lock size={17} aria-hidden="true" />
             </span>
             <div>
-              <p className="text-xs font-bold leading-tight text-[#0c2c6d]">
+              <p className="text-xs font-bold leading-tight text-[#173f93]">
                 {copy.floatBottomTitle}
               </p>
               <p className="mt-0.5 text-[11px] leading-tight text-slate-500">
@@ -313,7 +313,7 @@ function BrandShowcasePanel({ copy }: { copy: LoginCopy }) {
           const Icon = trustIcons[index];
           return (
             <li key={item} className="inline-flex items-center gap-2">
-              <Icon size={15} className="text-[#cd8e22]" aria-hidden="true" />
+              <Icon size={15} className="text-[#dda72d]" aria-hidden="true" />
               <span>{item}</span>
             </li>
           );
@@ -369,25 +369,25 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen bg-[#faf7f2] lg:grid-cols-[1.06fr_0.94fr]">
+    <main className="grid min-h-screen bg-[#f8fafc] lg:grid-cols-[1.06fr_0.94fr]">
       <BrandShowcasePanel copy={copy} />
 
       <section className="relative flex min-h-screen flex-col justify-between overflow-hidden px-5 py-6 sm:px-8 sm:py-8 lg:px-12">
         {/* Soft background tint preserving the existing palette */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#fdf6ec] blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#fff8e8] blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 left-0 size-72 rounded-full bg-[#0c2c6d]/[0.06] blur-3xl"
+          className="pointer-events-none absolute -bottom-24 left-0 size-72 rounded-full bg-[#173f93]/[0.06] blur-3xl"
         />
 
         {/* Top utility bar */}
         <div className="relative z-10 mx-auto flex w-full max-w-[460px] items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#0c2c6d] transition hover:bg-[#0c2c6d]/[0.06] hover:text-[#081f4e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-[#173f93] transition hover:bg-[#173f93]/[0.06] hover:text-[#0d2d70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93]"
           >
             <ArrowLeft size={18} aria-hidden="true" />
             <span>{copy.back}</span>
@@ -401,22 +401,26 @@ export default function LoginPage() {
           <div className="mb-6 flex items-center gap-3 lg:hidden">
             <BrandLogo size={48} alt={copy.brand} priority className="rounded-full" />
             <div>
-              <p className="text-base font-bold leading-tight text-[#0c2c6d]">
+              <p className="text-base font-bold leading-tight text-[#173f93]">
                 {copy.brand}
               </p>
               <p className="text-xs font-medium text-slate-600">{copy.eyebrow}</p>
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-slate-200/80 bg-white p-7 shadow-[0_22px_55px_rgba(12,44,109,0.08)] sm:p-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#0c2c6d]/15 bg-[#fdf6ec]/70 px-3.5 py-1.5 text-xs font-bold text-[#0c2c6d]">
-              <HeartHandshake size={14} className="text-[#2f7a3a]" aria-hidden="true" />
+          <div className="rounded-[28px] border border-[#173f93]/20 bg-white p-7 shadow-[0_22px_55px_rgba(23,63,147,0.08)] sm:p-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#173f93]/15 bg-[#fff8e8]/70 px-3.5 py-1.5 text-xs font-bold text-[#173f93]">
+                <HeartHandshake size={14} className="text-[#d92f72]" aria-hidden="true" />
               <span>{copy.formBadge}</span>
             </div>
 
-            <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#0c2c6d]">
+            <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#173f93]">
               {copy.title}
             </h1>
+            <span
+              aria-hidden="true"
+              className="mt-2 block h-1 w-20 rounded-full bg-gradient-to-r from-[#d92f72] via-[#dda72d] to-[#173f93]"
+            />
             <p className="mt-2 text-sm leading-6 text-slate-600">
               {copy.subtitle}
             </p>
@@ -426,7 +430,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="username"
-                  className="mb-2 block text-sm font-semibold text-[#1e293b]"
+                  className="mb-2 block text-sm font-semibold text-[#26324a]"
                 >
                   {copy.username}
                 </label>
@@ -451,10 +455,10 @@ export default function LoginPage() {
                     }}
                     aria-invalid={fieldErrors.username ? "true" : undefined}
                     aria-describedby={fieldErrors.username ? "username-error" : undefined}
-                    className={`min-h-12 w-full rounded-xl border bg-white pl-10 pr-3.5 text-[15px] text-[#1e293b] placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
+                    className={`min-h-12 w-full rounded-xl border bg-white pl-10 pr-3.5 text-[15px] text-[#26324a] placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
                       fieldErrors.username
                         ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                        : "border-slate-300/90 hover:border-slate-400 focus:border-[#0c2c6d] focus:ring-[#0c2c6d]/15"
+                        : "border-[#173f93]/30 hover:border-[#173f93]/50 focus:border-[#173f93] focus:ring-[#173f93]/15"
                     }`}
                     required
                   />
@@ -475,7 +479,7 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="mb-2 block text-sm font-semibold text-[#1e293b]"
+                  className="mb-2 block text-sm font-semibold text-[#26324a]"
                 >
                   {copy.password}
                 </label>
@@ -501,10 +505,10 @@ export default function LoginPage() {
                     }}
                     aria-invalid={fieldErrors.password ? "true" : undefined}
                     aria-describedby={fieldErrors.password ? "password-error" : undefined}
-                    className={`min-h-12 w-full rounded-xl border bg-white pl-10 pr-12 text-[15px] text-[#1e293b] placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
+                    className={`min-h-12 w-full rounded-xl border bg-white pl-10 pr-12 text-[15px] text-[#26324a] placeholder:text-slate-400 transition focus:outline-none focus:ring-2 ${
                       fieldErrors.password
                         ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-                        : "border-slate-300/90 hover:border-slate-400 focus:border-[#0c2c6d] focus:ring-[#0c2c6d]/15"
+                        : "border-[#173f93]/30 hover:border-[#173f93]/50 focus:border-[#173f93] focus:ring-[#173f93]/15"
                     }`}
                     required
                   />
@@ -514,7 +518,7 @@ export default function LoginPage() {
                     aria-label={showPassword ? copy.hidePassword : copy.showPassword}
                     aria-pressed={showPassword}
                     title={showPassword ? copy.hidePassword : copy.showPassword}
-                    className="absolute inset-y-1 right-1 inline-flex w-10 items-center justify-center rounded-lg text-slate-500 transition hover:bg-[#0c2c6d]/[0.06] hover:text-[#0c2c6d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#0c2c6d]"
+                    className="absolute inset-y-1 right-1 inline-flex w-10 items-center justify-center rounded-lg text-slate-500 transition hover:bg-[#173f93]/[0.06] hover:text-[#173f93] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#173f93]"
                   >
                     {showPassword ? (
                       <EyeOff size={18} aria-hidden="true" />
@@ -555,7 +559,7 @@ export default function LoginPage() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="min-h-12 w-full gap-2 rounded-xl bg-[#0c2c6d] text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(12,44,109,0.24)] transition hover:bg-[#081f4e] hover:shadow-[0_12px_28px_rgba(12,44,109,0.3)] focus-visible:outline-[#0c2c6d] active:scale-[0.99]"
+                className="min-h-12 w-full gap-2 rounded-xl bg-[#173f93] text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(23,63,147,0.24)] transition hover:bg-[#0d2d70] hover:shadow-[0_12px_28px_rgba(23,63,147,0.3)] focus-visible:outline-[#173f93] active:scale-[0.99]"
               >
                 {loading ? (
                   <>
@@ -578,7 +582,7 @@ export default function LoginPage() {
                 onClick={() => setHelpOpen((open) => !open)}
                 aria-expanded={helpOpen}
                 aria-controls="signin-help-panel"
-                className="flex w-full items-center justify-between rounded-lg px-1 py-1 text-left text-xs font-semibold text-[#0c2c6d] transition hover:bg-[#0c2c6d]/[0.04] hover:text-[#081f4e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0c2c6d]"
+                className="flex w-full items-center justify-between rounded-lg px-1 py-1 text-left text-xs font-semibold text-[#173f93] transition hover:bg-[#173f93]/[0.04] hover:text-[#0d2d70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#173f93]"
               >
                 <span className="inline-flex items-center gap-2">
                   <HelpCircle size={15} aria-hidden="true" />
@@ -593,21 +597,21 @@ export default function LoginPage() {
               {helpOpen && (
                 <div
                   id="signin-help-panel"
-                  className="mt-3 rounded-xl border border-slate-200/80 bg-[#faf7f2] px-4 py-3 text-xs leading-5 text-slate-600"
+                  className="mt-3 rounded-xl border border-[#173f93]/20 bg-[#f8fafc] px-4 py-3 text-xs leading-5 text-slate-600"
                 >
-                  <p className="font-semibold text-[#0c2c6d]">{copy.helpTitle}</p>
+                  <p className="font-semibold text-[#173f93]">{copy.helpTitle}</p>
                   <p className="mt-1">{copy.helpBody}</p>
                 </div>
               )}
             </div>
 
             {/* Subtle privacy/security reassurance */}
-            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#0c2c6d]/10 bg-[#fcead2]/55 px-4 py-3.5">
-              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-white text-[#2f7a3a] shadow-sm">
+            <div className="mt-5 flex items-start gap-3 rounded-2xl border border-[#173f93]/10 bg-[#fdf0cf]/55 px-4 py-3.5">
+              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-white text-[#2f8752] shadow-sm">
                 <ShieldCheck size={16} aria-hidden="true" />
               </span>
-              <div className="text-xs leading-5 text-[#1e293b]">
-                <p className="font-semibold text-[#0c2c6d]">{copy.securityTitle}</p>
+              <div className="text-xs leading-5 text-[#26324a]">
+                <p className="font-semibold text-[#173f93]">{copy.securityTitle}</p>
                 <p className="mt-0.5 text-slate-600">{copy.securityText}</p>
               </div>
             </div>

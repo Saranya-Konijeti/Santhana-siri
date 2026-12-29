@@ -30,7 +30,7 @@ import { apiDownload, apiRequest } from "@/lib/api-client";
 type Role = "ADMIN" | "DOCTOR" | "COUNSELLOR";
 type ExportFormat = "csv" | "xlsx" | "pdf";
 
-const colors = ["#0c2c6d", "#a71554", "#cd8e22", "#2f7a3a", "#4b78a8"];
+const colors = ["#173f93", "#d92f72", "#dda72d", "#2f8752", "#4b78a8"];
 
 const text = {
   en: {
@@ -260,22 +260,25 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
     let active = true;
     void (async () => {
       try {
-        const [nextOptions, nextAnnouncements, nextManaged] = await Promise.all([
-          apiRequest<AnalyticsFilterOptions>("/analytics/filters"),
-          apiRequest<AnnouncementResponse[]>("/analytics/announcements"),
-          role === "ADMIN"
-            ? apiRequest<AnnouncementResponse[]>("/analytics/announcements/manage")
-            : Promise.resolve([]),
-        ]);
+        const [optionsResult, announcementsResult, managedResult] =
+          await Promise.allSettled([
+            apiRequest<AnalyticsFilterOptions>("/analytics/filters"),
+            apiRequest<AnnouncementResponse[]>("/analytics/announcements"),
+            role === "ADMIN"
+              ? apiRequest<AnnouncementResponse[]>("/analytics/announcements/manage")
+              : Promise.resolve([]),
+          ]);
         if (active) {
-          setOptions(nextOptions);
-          setAnnouncements(nextAnnouncements);
-          setManagedAnnouncements(nextManaged);
+          if (optionsResult.status === "fulfilled") setOptions(optionsResult.value);
+          if (announcementsResult.status === "fulfilled") {
+            setAnnouncements(announcementsResult.value);
+          }
+          if (managedResult.status === "fulfilled") {
+            setManagedAnnouncements(managedResult.value);
+          }
         }
-      } catch (cause) {
-        if (active) {
-          setError(cause instanceof Error ? cause.message : t.failed);
-        }
+      } catch {
+        // Optional filters and announcements must not hide the dashboard.
       }
     })();
     return () => {
@@ -501,42 +504,42 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
 
   return (
     <div className="mt-7 space-y-7">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-        <h2 className="text-xl font-bold text-[#0c2c6d]">{t.title}</h2>
+      <section className="rounded-2xl border border-[#173f93]/20 border-t-[#d92f72]/40 bg-white p-5 sm:p-6">
+        <h2 className="border-l-4 border-[#dda72d] pl-3 text-xl font-bold text-[#173f93]">{t.title}</h2>
         <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="text-sm font-medium text-slate-700">{t.from}
-            <input type="date" value={filter.from} onChange={(event) => setFilterValue("from", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+            <input type="date" value={filter.from} onChange={(event) => setFilterValue("from", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" />
           </label>
           <label className="text-sm font-medium text-slate-700">{t.to}
-            <input type="date" value={filter.to} onChange={(event) => setFilterValue("to", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+            <input type="date" value={filter.to} onChange={(event) => setFilterValue("to", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" />
           </label>
           <label className="text-sm font-medium text-slate-700">{t.phc}
-            <select value={filter.phcId ?? ""} onChange={(event) => setFilterValue("phcId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.phcId ?? ""} onChange={(event) => setFilterValue("phcId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options?.phcs.map((item) => <option key={item.id} value={item.id}>{item.code} — {item.name}</option>)}
             </select>
           </label>
           <label className="text-sm font-medium text-slate-700">{t.village}
-            <select value={filter.villageId ?? ""} onChange={(event) => setFilterValue("villageId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.villageId ?? ""} onChange={(event) => setFilterValue("villageId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options?.villages.filter((item) => !filter.phcId || item.phcId === filter.phcId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
           </label>
           {options?.doctors.length ? <label className="text-sm font-medium text-slate-700">{t.doctor}
-            <select value={filter.doctorId ?? ""} onChange={(event) => setFilterValue("doctorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.doctorId ?? ""} onChange={(event) => setFilterValue("doctorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options.doctors.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label> : null}
           {options?.counsellors.length ? <label className="text-sm font-medium text-slate-700">{t.counsellor}
-            <select value={filter.counsellorId ?? ""} onChange={(event) => setFilterValue("counsellorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.counsellorId ?? ""} onChange={(event) => setFilterValue("counsellorId", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options.counsellors.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label> : null}
           <label className="text-sm font-medium text-slate-700">{t.status}
-            <select value={filter.status ?? ""} onChange={(event) => setFilterValue("status", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+            <select value={filter.status ?? ""} onChange={(event) => setFilterValue("status", event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
               <option value="">{t.all}</option>
               {options?.statuses.map((status) => <option key={status} value={status}>{statusLabel[status] ?? status}</option>)}
             </select>
@@ -548,10 +551,10 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       {loading ? <p className="rounded-xl bg-white p-6 text-slate-600" role="status">{t.loading}</p> : dashboard ? (
         <>
           <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            {dashboard.kpis.map((kpi) => (
-              <article key={kpi.code} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            {dashboard.kpis.map((kpi, index) => (
+              <article key={kpi.code} className={`rounded-2xl border bg-white p-4 shadow-sm ${index % 2 === 0 ? "border-[#d92f72]/25" : "border-[#dda72d]/45"}`}>
                 <h3 className="text-sm font-semibold leading-5 text-slate-700">{t.kpis[kpi.code]}</h3>
-                <p className="mt-3 text-2xl font-bold text-[#0c2c6d]">
+                <p className="mt-3 text-2xl font-bold text-[#173f93]">
                   {kpi.code === "REGISTERED"
                     ? formatNumber(kpi.numerator, language)
                     : kpi.rate === null
@@ -565,10 +568,10 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
           </section>
 
           <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {activityItems.map(([key, value]) => value !== null && (
-              <article key={key} className="rounded-xl border border-slate-200 bg-white p-4">
+            {activityItems.map(([key, value], index) => value !== null && (
+              <article key={key} className={`rounded-xl border bg-white p-4 ${index % 2 === 0 ? "border-[#d92f72]/20" : "border-[#dda72d]/35"}`}>
                 <h3 className="text-sm font-medium leading-5 text-slate-600">{t.activity[key]}</h3>
-                <p className="mt-2 text-xl font-bold text-[#0c2c6d]">{formatNumber(value, language)}</p>
+                <p className={`mt-2 text-xl font-bold ${index % 2 === 0 ? "text-[#d92f72]" : "text-[#78520d]"}`}>{formatNumber(value, language)}</p>
               </article>
             ))}
           </section>
@@ -581,7 +584,7 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
                   <XAxis dataKey="month" />
                   <YAxis allowDecimals={false} />
                   <Tooltip position={{ x: 0 }} />
-                  <Line type="monotone" dataKey="count" name={t.register} stroke="#2f7a3a" strokeWidth={3} dot />
+                  <Line type="monotone" dataKey="count" name={t.register} stroke="#2f8752" strokeWidth={3} dot />
                 </LineChart>
               </ResponsiveContainer> : <p className="py-16 text-center text-sm text-slate-500">{t.noData}</p>}
             </ChartsWrapper>
@@ -617,8 +620,8 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
                   <XAxis dataKey="day" />
                   <YAxis allowDecimals={false} />
                   <Tooltip position={{ x: 0 }} />
-                  <Line type="monotone" dataKey="visits" name={t.totalVisits} stroke="#2f7a3a" />
-                  <Line type="monotone" dataKey="unique" name={t.uniqueVisits} stroke="#cd8e22" />
+                  <Line type="monotone" dataKey="visits" name={t.totalVisits} stroke="#2f8752" />
+                  <Line type="monotone" dataKey="unique" name={t.uniqueVisits} stroke="#dda72d" />
                 </LineChart>
               </ResponsiveContainer> : <p className="py-10 text-center text-sm text-slate-500">{t.noData}</p>}
             </ChartsWrapper>}
@@ -626,12 +629,12 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
         </>
       ) : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4 sm:p-5">
-          <h2 className="text-lg font-bold text-[#0c2c6d]">{t.register}</h2>
+      <section className="overflow-hidden rounded-2xl border border-[#173f93]/20 bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#173f93]/20 p-4 sm:p-5">
+          <h2 className="text-lg font-bold text-[#173f93]">{t.register}</h2>
           <div className="flex flex-wrap gap-2" aria-label={t.export}>
             {(["csv", "xlsx", "pdf"] as const).map((format) => (
-              <button key={format} type="button" disabled={exporting !== null} onClick={() => void download(format)} className="min-h-10 rounded-lg border border-[#2f7a3a] px-3 text-sm font-semibold text-[#2f7a3a] disabled:opacity-50">
+              <button key={format} type="button" disabled={exporting !== null} onClick={() => void download(format)} className="min-h-10 rounded-lg border border-[#2f8752] px-3 text-sm font-semibold text-[#2f8752] disabled:opacity-50">
                 {exporting === format ? t.download : t[format]}
               </button>
             ))}
@@ -664,8 +667,8 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
       </section>
 
       {role === "ADMIN" && <section className="grid gap-5 xl:grid-cols-2">
-        <form onSubmit={(event) => void saveAnnouncement(event)} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-bold text-[#0c2c6d]">{t.createAnnouncement}</h2>
+        <form onSubmit={(event) => void saveAnnouncement(event)} className="space-y-3 rounded-2xl border border-[#173f93]/20 bg-white p-5">
+          <h2 className="text-lg font-bold text-[#173f93]">{t.createAnnouncement}</h2>
           <p className="text-sm text-slate-600">{t.announcementScope}</p>
           {([
             ["titleEnglish", t.titleEnglish],
@@ -674,29 +677,29 @@ export function AnalyticsDashboard({ role }: { role: Role }) {
             ["bodyTelugu", t.bodyTelugu],
           ] as const).map(([key, label]) => (
             <label key={key} className="block text-sm font-medium text-slate-700">{label}
-              {key.startsWith("body") ? <textarea required maxLength={2000} rows={3} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /> : <input required maxLength={160} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />}
+              {key.startsWith("body") ? <textarea required maxLength={2000} rows={3} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" /> : <input required maxLength={160} value={draft[key]} onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" />}
             </label>
           ))}
           <label className="flex min-h-11 items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={publishNow} onChange={(event) => setPublishNow(event.target.checked)} />{t.publishNow}</label>
-          <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#0c2c6d] px-4 font-semibold text-white disabled:opacity-50">{busy ? t.saving : t.saveAnnouncement}</button>
+          <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#173f93] px-4 font-semibold text-white disabled:opacity-50">{busy ? t.saving : t.saveAnnouncement}</button>
           {announcementError && <p role="alert" className="text-sm text-red-700">{announcementError}</p>}
         </form>
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="text-lg font-bold text-[#0c2c6d]">{t.announcements}</h2>
+        <div className="space-y-3 rounded-2xl border border-[#173f93]/20 bg-white p-5">
+          <h2 className="text-lg font-bold text-[#173f93]">{t.announcements}</h2>
           {managedAnnouncements.map((item) => (
-            <article key={item.id} className="rounded-xl border border-slate-200 p-4">
-              <h3 className="font-semibold text-[#0c2c6d]">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3>
+            <article key={item.id} className="rounded-xl border border-[#173f93]/20 p-4">
+              <h3 className="font-semibold text-[#173f93]">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3>
               <p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p>
-              <button type="button" disabled={busy} onClick={() => void toggleAnnouncement(item)} className="mt-3 min-h-9 rounded-lg border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">{item.published ? t.unpublish : t.publish}</button>
+              <button type="button" disabled={busy} onClick={() => void toggleAnnouncement(item)} className="mt-3 min-h-9 rounded-lg border border-[#173f93]/30 px-3 text-sm font-semibold disabled:opacity-50">{item.published ? t.unpublish : t.publish}</button>
             </article>
           ))}
           {!managedAnnouncements.length && <p className="text-sm text-slate-500">{t.noAnnouncements}</p>}
         </div>
       </section>}
 
-      {role !== "ADMIN" && <section className="rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="text-lg font-bold text-[#0c2c6d]">{t.announcements}</h2>
-        {announcements.map((item) => <article key={item.id} className="mt-3 rounded-xl border border-slate-200 p-4"><h3 className="font-semibold">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3><p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p></article>)}
+      {role !== "ADMIN" && <section className="rounded-2xl border border-[#173f93]/20 bg-white p-5">
+        <h2 className="text-lg font-bold text-[#173f93]">{t.announcements}</h2>
+        {announcements.map((item) => <article key={item.id} className="mt-3 rounded-xl border border-[#173f93]/20 p-4"><h3 className="font-semibold">{language === "en" ? item.titleEnglish : item.titleTelugu}</h3><p className="mt-1 text-sm text-slate-600">{language === "en" ? item.bodyEnglish : item.bodyTelugu}</p></article>)}
         {!announcements.length && <p className="mt-2 text-sm text-slate-500">{t.noAnnouncements}</p>}
       </section>}
     </div>

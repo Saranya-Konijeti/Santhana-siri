@@ -79,7 +79,7 @@ export default function CaseReviewQueuePage() {
             <Card className="overflow-x-auto p-2 sm:p-4">
               <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+                  <tr className="border-b border-[#173f93]/20 text-xs uppercase tracking-wide text-slate-500">
                     <th className="p-3">{text.caseId}</th>
                     <th className="p-3">{text.phc}</th>
                     <th className="p-3">{text.status}</th>
@@ -95,7 +95,7 @@ export default function CaseReviewQueuePage() {
                       <td className="p-3">{item.status.replaceAll("_", " ")}</td>
                       <td className="p-3">{item.caseSummary?.signedAt ? text.signed : text.pending}</td>
                       <td className="p-3">
-                        <Link href={`/app/clinical-cases/${encodeURIComponent(item.id)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#2f7a3a] px-3 font-semibold text-white hover:bg-[#125b56]">
+                        <Link href={`/app/clinical-cases/${encodeURIComponent(item.id)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#2f8752] px-3 font-semibold text-white hover:bg-[#125b56]">
                           {text.open}
                         </Link>
                       </td>

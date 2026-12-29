@@ -233,7 +233,7 @@ function HistoryDisclosure({
 }) {
   return (
     <details className="mt-3">
-      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-[#2f7a3a] hover:bg-slate-50">
+      <summary className="inline-flex min-h-10 cursor-pointer list-none items-center rounded-lg border border-[#173f93]/30 bg-white px-3 text-sm font-semibold text-[#2f8752] hover:bg-slate-50">
         {label}
       </summary>
       <div className="mt-3">{children}</div>
@@ -752,7 +752,7 @@ function CareWorkflowContent() {
               href={role === "DOCTOR"
                 ? `/app/clinical-cases/${encodeURIComponent(coupleId)}`
                 : `/app/my-couples/${encodeURIComponent(coupleId)}`}
-              className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-[#2f8752] hover:underline"
             >
               ← {role === "DOCTOR" ? text.backDoctor : text.back}
             </Link>
@@ -763,10 +763,10 @@ function CareWorkflowContent() {
           {workflow && (
             <>
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.pathway}</h2>
+                <h2 className="text-xl font-bold text-[#173f93]">{text.pathway}</h2>
                 <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {workflow.pathway.map((step, index) => (
-                    <li key={step.code} className="rounded-xl border border-slate-200 p-3">
+                    <li key={step.code} className="rounded-xl border border-[#173f93]/20 p-3">
                       <p className="font-semibold">{index + 1}. {pathwayLabels[step.code]?.[language] ?? step.code}</p>
                       <p className={`mt-1 text-sm ${step.complete ? "text-emerald-800" : "text-slate-600"}`}>
                         {step.complete ? text.completed : text.pending}
@@ -777,29 +777,29 @@ function CareWorkflowContent() {
               </Card>
 
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.sessions}</h2>
+                <h2 className="text-xl font-bold text-[#173f93]">{text.sessions}</h2>
                 {role === "COUNSELLOR" && <form key={workflow.sessions.length} className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={(event) => void saveSession(event)}>
                   <label className="text-sm font-semibold">{text.category}
-                    <select name="category" value={category} onChange={(event) => setCategory(counsellingCategorySchema.parse(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                    <select name="category" value={category} onChange={(event) => setCategory(counsellingCategorySchema.parse(event.target.value))} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                       {categories.map((item) => <option key={item.value} value={item.value}>{item[language]}</option>)}
                     </select>
                   </label>
                   <label className="text-sm font-semibold">{text.sessionDate}
-                    <input name="sessionDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+                    <input name="sessionDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" />
                   </label>
                   <label className="text-sm font-semibold">{text.mode}
-                    <select name="mode" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                    <select name="mode" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                       <option value="IN_PERSON">{text.inPerson}</option><option value="OTHER">{text.other}</option>
                     </select>
                   </label>
                   <label className="text-sm font-semibold">{text.participants}
-                    <input name="participants" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+                    <input name="participants" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" />
                   </label>
                   <label className="flex min-h-11 items-center gap-3 text-sm font-semibold sm:col-span-2">
                     <input name="consentRecordedBeforeStart" type="checkbox" required className="size-5" />
                     {text.consent}
                   </label>
-                  <fieldset className="rounded-xl border border-slate-200 p-4 sm:col-span-2">
+                  <fieldset className="rounded-xl border border-[#173f93]/20 p-4 sm:col-span-2">
                     <legend className="px-2 font-semibold">{text.topics}</legend>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {topicCodesByCategory[category].map((code) => (
@@ -811,32 +811,32 @@ function CareWorkflowContent() {
                     </div>
                   </fieldset>
                   <label className="text-sm font-semibold">{text.topicsFreeText}
-                    <textarea name="topicsFreeText" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-slate-300 p-3" />
+                    <textarea name="topicsFreeText" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" />
                   </label>
                   <label className="text-sm font-semibold">{text.assessmentNotes}
-                    <textarea name="assessmentNotes" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-slate-300 p-3" />
+                    <textarea name="assessmentNotes" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" />
                   </label>
                   <label className="text-sm font-semibold">{text.counsellingProvided}
-                    <textarea name="counsellingProvided" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-slate-300 p-3" />
+                    <textarea name="counsellingProvided" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" />
                   </label>
                   <label className="text-sm font-semibold">{text.recommendations}
-                    <textarea name="recommendations" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-slate-300 p-3" />
+                    <textarea name="recommendations" rows={2} maxLength={4000} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" />
                   </label>
                   <label className="text-sm font-semibold">{text.summaryForCouple}
-                    <textarea name="summaryForCouple" rows={2} maxLength={2000} className="mt-1 w-full rounded-lg border border-slate-300 p-3" />
+                    <textarea name="summaryForCouple" rows={2} maxLength={2000} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" />
                   </label>
                   <label className="text-sm font-semibold">{text.referralRequired}
-                    <select name="referralRequired" defaultValue="NOT_ASKED" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                    <select name="referralRequired" defaultValue="NOT_ASKED" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                       {yesNoOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                     </select>
                   </label>
                   <label className="text-sm font-semibold">{text.followUpRequired}
-                    <select name="followUpRequired" defaultValue="NOT_ASKED" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                    <select name="followUpRequired" defaultValue="NOT_ASKED" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                       {yesNoOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                     </select>
                   </label>
                   <label className="text-sm font-semibold">{text.nextAppointmentDate}
-                    <input name="nextAppointmentDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" />
+                    <input name="nextAppointmentDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" />
                   </label>
                   <div className="sm:col-span-2"><Button type="submit">{text.saveSession}</Button></div>
                 </form>}
@@ -844,7 +844,7 @@ function CareWorkflowContent() {
                   <ul className="mt-6 space-y-3">
                     {currentSessions.map((session) => (
                       <li key={session.id}>
-                        <details className="rounded-xl border border-slate-200">
+                        <details className="rounded-xl border border-[#173f93]/20">
                           <summary className="cursor-pointer list-none p-4">
                             <span className="font-semibold">
                               {optionLabel(categories, session.category, language)} · {dateLabel(session.sessionDate, language)}
@@ -853,7 +853,7 @@ function CareWorkflowContent() {
                               {text.sessionDetails}
                             </span>
                           </summary>
-                          <div className="border-t border-slate-200 p-4">
+                          <div className="border-t border-[#173f93]/20 p-4">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <p className="text-sm text-slate-600">
                                 {text.status}: {optionLabel(text.sessionStatuses, session.status, language)}
@@ -861,7 +861,7 @@ function CareWorkflowContent() {
                               {role === "COUNSELLOR" && (
                                 <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/sessions/${encodeURIComponent(session.id)}/status`, counsellingSessionStatusSchema, event)}>
                                   <label className="sr-only" htmlFor={`session-status-${session.id}`}>{text.status}</label>
-                                  <select id={`session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                  <select id={`session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2">
                                     {text.sessionStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                                   </select>
                                   <Button type="submit">{text.updateStatus}</Button>
@@ -899,7 +899,7 @@ function CareWorkflowContent() {
                     <ul className="space-y-3">
                       {sessionHistory.map((session) => (
                         <li key={session.id}>
-                          <details className="rounded-xl border border-slate-200">
+                          <details className="rounded-xl border border-[#173f93]/20">
                             <summary className="cursor-pointer list-none p-4">
                               <span className="font-semibold">
                                 {optionLabel(categories, session.category, language)} · {dateLabel(session.sessionDate, language)}
@@ -908,7 +908,7 @@ function CareWorkflowContent() {
                                 {text.sessionDetails}
                               </span>
                             </summary>
-                            <div className="border-t border-slate-200 p-4">
+                            <div className="border-t border-[#173f93]/20 p-4">
                               <div className="flex flex-wrap items-center justify-between gap-3">
                                 <p className="text-sm text-slate-600">
                                   {text.status}: {optionLabel(text.sessionStatuses, session.status, language)}
@@ -916,7 +916,7 @@ function CareWorkflowContent() {
                                 {role === "COUNSELLOR" && (
                                   <form className="flex flex-wrap items-center gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/sessions/${encodeURIComponent(session.id)}/status`, counsellingSessionStatusSchema, event)}>
                                     <label className="sr-only" htmlFor={`history-session-status-${session.id}`}>{text.status}</label>
-                                    <select id={`history-session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                    <select id={`history-session-status-${session.id}`} name="status" defaultValue={session.status} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2">
                                       {text.sessionStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                                     </select>
                                     <Button type="submit">{text.updateStatus}</Button>
@@ -951,22 +951,22 @@ function CareWorkflowContent() {
 
               <div className="noPrint grid gap-5 lg:grid-cols-2">
                 <Card className="p-5">
-                  <h2 className="text-xl font-bold text-[#0c2c6d]">{text.appointments}</h2>
+                  <h2 className="text-xl font-bold text-[#173f93]">{text.appointments}</h2>
                   {(role === "COUNSELLOR" || role === "DOCTOR") && <form key={workflow.appointments.length} className="mt-4 grid gap-3" onSubmit={(event) => void saveAppointment(event)}>
-                    <label className="text-sm font-semibold">{text.appointmentDate}<input name="appointmentDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.purpose}<input name="purpose" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.location}<input name="location" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.appointmentDate}<input name="appointmentDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.purpose}<input name="purpose" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.location}<input name="location" maxLength={500} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
                     <Button type="submit">{text.scheduleAppointment}</Button>
                   </form>}
                   {currentAppointments.length > 0 && <ul className="mt-4 space-y-2">
                     {currentAppointments.map((appointment) => (
-                      <li key={appointment.id} className="rounded-lg border border-slate-200 p-3">
+                      <li key={appointment.id} className="rounded-lg border border-[#173f93]/20 p-3">
                         <p className="font-semibold">{dateLabel(appointment.appointmentDate, language)} · {appointment.purpose ?? ""}</p>
                         <p className="text-sm text-slate-600">{appointment.location ?? ""}</p>
                         <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {appointment.createdBy?.person?.name ?? appointment.createdBy?.username ?? appointment.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(appointment.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
                         {role === "COUNSELLOR" ? (
                           <form className="mt-2 flex gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/appointments/${encodeURIComponent(appointment.id)}/status`, appointmentStatusSchema, event)}>
-                            <select name="status" defaultValue={appointment.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                            <select name="status" defaultValue={appointment.status} aria-label={text.status} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2">
                               {appointmentStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                             </select>
                             <Button type="submit">{text.updateStatus}</Button>
@@ -979,13 +979,13 @@ function CareWorkflowContent() {
                     <HistoryDisclosure label={text.history}>
                       <ul className="space-y-2">
                         {appointmentHistory.map((appointment) => (
-                          <li key={appointment.id} className="rounded-lg border border-slate-200 p-3">
+                          <li key={appointment.id} className="rounded-lg border border-[#173f93]/20 p-3">
                             <p className="font-semibold">{dateLabel(appointment.appointmentDate, language)} · {appointment.purpose ?? ""}</p>
                             <p className="text-sm text-slate-600">{appointment.location ?? ""}</p>
                             <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {appointment.createdBy?.person?.name ?? appointment.createdBy?.username ?? appointment.createdByUserId ?? (language === "en" ? "Not recorded" : "నమోదు కాలేదు")} · {new Date(appointment.createdAt).toLocaleString(language === "en" ? "en" : "te-IN")}</p>
                             {role === "COUNSELLOR" ? (
                               <form className="mt-2 flex gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/appointments/${encodeURIComponent(appointment.id)}/status`, appointmentStatusSchema, event)}>
-                                <select name="status" defaultValue={appointment.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                <select name="status" defaultValue={appointment.status} aria-label={text.status} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2">
                                   {appointmentStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                                 </select>
                                 <Button type="submit">{text.updateStatus}</Button>
@@ -999,25 +999,25 @@ function CareWorkflowContent() {
                 </Card>
 
                 <Card className="p-5">
-                  <h2 className="text-xl font-bold text-[#0c2c6d]">{text.referrals}</h2>
+                  <h2 className="text-xl font-bold text-[#173f93]">{text.referrals}</h2>
                   <form key={workflow.referrals.length} className="mt-4 grid gap-3" onSubmit={(event) => void saveReferral(event)}>
-                    <label className="text-sm font-semibold">{text.referralDate}<input name="referralDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.referredTo}<input name="referredTo" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.referralDate}<input name="referralDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.referredTo}<input name="referredTo" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
                     <label className="text-sm font-semibold">{text.specialistType}
-                      <select name="specialistType" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                      <select name="specialistType" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                         {specialistOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                       </select>
                     </label>
-                    <label className="text-sm font-semibold">{text.hospital}<input name="hospitalInstitution" required minLength={2} maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.reason}<textarea name="reason" required minLength={2} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-3" /></label>
+                    <label className="text-sm font-semibold">{text.hospital}<input name="hospitalInstitution" required minLength={2} maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.reason}<textarea name="reason" required minLength={2} maxLength={2000} rows={2} className="mt-1 w-full rounded-lg border border-[#173f93]/30 p-3" /></label>
                     <label className="text-sm font-semibold">{text.priority}
-                      <select name="priority" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                      <select name="priority" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                         {priorityOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                       </select>
                     </label>
-                    <label className="text-sm font-semibold">{text.appointmentDate}<input name="appointmentDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.appointmentDate}<input name="appointmentDate" type="date" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
                     {workflow.investigations.length > 0 && (
-                      <fieldset className="rounded-lg border border-slate-200 p-3">
+                      <fieldset className="rounded-lg border border-[#173f93]/20 p-3">
                         <legend className="px-1 text-sm font-semibold">{text.attachTests}</legend>
                         {workflow.investigations.map((investigation) => (
                           <label key={investigation.id} className="flex items-start gap-2 py-1 text-sm">
@@ -1031,18 +1031,18 @@ function CareWorkflowContent() {
                   </form>
                   {currentReferrals.length > 0 && <ul className="mt-4 space-y-4">
                     {currentReferrals.map((referral) => (
-                      <li key={referral.id} className="rounded-xl border border-slate-200 p-4">
+                      <li key={referral.id} className="rounded-xl border border-[#173f93]/20 p-4">
                         <p className="font-semibold">{referral.referralId} · {dateLabel(referral.referralDate, language)}</p>
                         <p className="mt-1 text-sm">{referral.hospitalInstitution} · {optionLabel(priorityOptions, referral.priority, language)}</p>
                         <p className="mt-1 text-sm text-slate-600">{referral.reason}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           <Button type="button" onClick={() => void printReferral(referral.id)}>{text.referralSlip}</Button>
                           <form className="flex flex-wrap gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/referrals/${encodeURIComponent(referral.id)}/status`, referralStatusUpdateSchema, event)}>
-                            <select name="status" defaultValue={referral.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                            <select name="status" defaultValue={referral.status} aria-label={text.status} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2">
                               {text.referralStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                             </select>
-                            <input name="outcome" maxLength={2000} aria-label={text.referralOutcomeInput} placeholder={text.referralOutcomeInput} className="min-h-10 min-w-36 rounded-lg border border-slate-300 px-2" />
-                            <input name="followUpNotes" maxLength={2000} aria-label={text.referralFollowUpInput} placeholder={text.referralFollowUpInput} className="min-h-10 min-w-36 rounded-lg border border-slate-300 px-2" />
+                            <input name="outcome" maxLength={2000} aria-label={text.referralOutcomeInput} placeholder={text.referralOutcomeInput} className="min-h-10 min-w-36 rounded-lg border border-[#173f93]/30 px-2" />
+                            <input name="followUpNotes" maxLength={2000} aria-label={text.referralFollowUpInput} placeholder={text.referralFollowUpInput} className="min-h-10 min-w-36 rounded-lg border border-[#173f93]/30 px-2" />
                             <Button type="submit">{text.updateStatus}</Button>
                           </form>
                         </div>
@@ -1056,18 +1056,18 @@ function CareWorkflowContent() {
                     <HistoryDisclosure label={text.history}>
                       <ul className="space-y-4">
                         {referralHistory.map((referral) => (
-                          <li key={referral.id} className="rounded-xl border border-slate-200 p-4">
+                          <li key={referral.id} className="rounded-xl border border-[#173f93]/20 p-4">
                             <p className="font-semibold">{referral.referralId} · {dateLabel(referral.referralDate, language)}</p>
                             <p className="mt-1 text-sm">{referral.hospitalInstitution} · {optionLabel(priorityOptions, referral.priority, language)}</p>
                             <p className="mt-1 text-sm text-slate-600">{referral.reason}</p>
                             <div className="mt-3 flex flex-wrap gap-2">
                               <Button type="button" onClick={() => void printReferral(referral.id)}>{text.referralSlip}</Button>
                               <form className="flex flex-wrap gap-2" onSubmit={(event) => void updateStatus(`/couples/${encodeURIComponent(coupleId)}/care/referrals/${encodeURIComponent(referral.id)}/status`, referralStatusUpdateSchema, event)}>
-                                <select name="status" defaultValue={referral.status} aria-label={text.status} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2">
+                                <select name="status" defaultValue={referral.status} aria-label={text.status} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2">
                                   {text.referralStatuses.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                                 </select>
-                                <input name="outcome" maxLength={2000} aria-label={text.referralOutcomeInput} placeholder={text.referralOutcomeInput} className="min-h-10 min-w-36 rounded-lg border border-slate-300 px-2" />
-                                <input name="followUpNotes" maxLength={2000} aria-label={text.referralFollowUpInput} placeholder={text.referralFollowUpInput} className="min-h-10 min-w-36 rounded-lg border border-slate-300 px-2" />
+                                <input name="outcome" maxLength={2000} aria-label={text.referralOutcomeInput} placeholder={text.referralOutcomeInput} className="min-h-10 min-w-36 rounded-lg border border-[#173f93]/30 px-2" />
+                                <input name="followUpNotes" maxLength={2000} aria-label={text.referralFollowUpInput} placeholder={text.referralFollowUpInput} className="min-h-10 min-w-36 rounded-lg border border-[#173f93]/30 px-2" />
                                 <Button type="submit">{text.updateStatus}</Button>
                               </form>
                             </div>
@@ -1083,34 +1083,34 @@ function CareWorkflowContent() {
               </div>
 
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.followUp}</h2>
+                <h2 className="text-xl font-bold text-[#173f93]">{text.followUp}</h2>
                 {role === "DOCTOR" && (
                   <>
                     <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpPlan(event)}>
-                      <label className="text-sm font-semibold">{text.visitDate}<input name="dueDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                      <label className="text-sm font-semibold">{text.followUpReason}<input name="reason" required maxLength={1000} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                      <label className="text-sm font-semibold">{text.followUpType}<select name="type" defaultValue="CLINICAL" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                      <label className="text-sm font-semibold">{text.visitDate}<input name="dueDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                      <label className="text-sm font-semibold">{text.followUpReason}<input name="reason" required maxLength={1000} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                      <label className="text-sm font-semibold">{text.followUpType}<select name="type" defaultValue="CLINICAL" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                         <option value="CLINICAL">{language === "en" ? "Clinical" : "వైద్య"}</option><option value="COUNSELLING">{language === "en" ? "Counselling" : "కౌన్సెలింగ్"}</option><option value="INVESTIGATION">{language === "en" ? "Investigation" : "పరీక్షలు"}</option><option value="REFERRAL">{language === "en" ? "Referral" : "రిఫరల్"}</option>
                       </select></label>
-                      <label className="text-sm font-semibold">{text.followUpPriority}<select name="priority" defaultValue="ROUTINE" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                      <label className="text-sm font-semibold">{text.followUpPriority}<select name="priority" defaultValue="ROUTINE" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                         <option value="ROUTINE">{language === "en" ? "Routine" : "సాధారణం"}</option><option value="SOON">{language === "en" ? "Soon" : "త్వరలో"}</option><option value="URGENT">{language === "en" ? "Urgent" : "అత్యవసరం"}</option>
                       </select></label>
-                      <label className="text-sm font-semibold sm:col-span-2">{text.instructions}<textarea name="instructions" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>
+                      <label className="text-sm font-semibold sm:col-span-2">{text.instructions}<textarea name="instructions" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-[#173f93]/30 p-3" /></label>
                       <div><Button type="submit">{text.saveFollowUp}</Button></div>
                     </form>
                     <ul className="mt-5 space-y-3">
-                      {activeFollowUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3">
+                      {activeFollowUps.map((item) => <li key={item.id} className="rounded-lg border border-[#173f93]/20 p-3">
                         <p className="text-sm font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
                         <p className="mt-1 text-sm">{item.reason ?? "—"}</p>
                         {item.instructions && <p className="mt-1 text-sm text-slate-600">{item.instructions}</p>}
                         <p className="mt-1 text-xs text-slate-500">{text.recordedBy}: {item.createdBy?.person?.name ?? item.createdBy?.username ?? item.createdByUserId ?? "—"}{item.updatedBy ? ` · ${text.updatedBy}: ${item.updatedBy.person?.name ?? item.updatedBy.username}` : ""}</p>
                         {item.status !== "CANCELLED" && item.status !== "COMPLETED" && <div className="mt-2 flex flex-wrap gap-2">
                           <form className="grid flex-1 gap-2 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpPlan(event, item.id)}>
-                            <input name="dueDate" type="date" aria-label={text.visitDate} defaultValue={item.dueDate} className="min-h-10 rounded-lg border border-slate-300 px-2" />
-                            <input name="reason" aria-label={text.followUpReason} defaultValue={item.reason ?? ""} className="min-h-10 rounded-lg border border-slate-300 px-2" />
-                            <select name="type" aria-label={text.followUpType} defaultValue={item.type} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2"><option value="CLINICAL">Clinical</option><option value="COUNSELLING">Counselling</option><option value="INVESTIGATION">Investigation</option><option value="REFERRAL">Referral</option></select>
-                            <select name="priority" aria-label={text.followUpPriority} defaultValue={item.priority} className="min-h-10 rounded-lg border border-slate-300 bg-white px-2"><option value="ROUTINE">Routine</option><option value="SOON">Soon</option><option value="URGENT">Urgent</option></select>
-                            <input name="instructions" aria-label={text.instructions} defaultValue={item.instructions ?? ""} className="min-h-10 rounded-lg border border-slate-300 px-2 sm:col-span-2" />
+                            <input name="dueDate" type="date" aria-label={text.visitDate} defaultValue={item.dueDate} className="min-h-10 rounded-lg border border-[#173f93]/30 px-2" />
+                            <input name="reason" aria-label={text.followUpReason} defaultValue={item.reason ?? ""} className="min-h-10 rounded-lg border border-[#173f93]/30 px-2" />
+                            <select name="type" aria-label={text.followUpType} defaultValue={item.type} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2"><option value="CLINICAL">Clinical</option><option value="COUNSELLING">Counselling</option><option value="INVESTIGATION">Investigation</option><option value="REFERRAL">Referral</option></select>
+                            <select name="priority" aria-label={text.followUpPriority} defaultValue={item.priority} className="min-h-10 rounded-lg border border-[#173f93]/30 bg-white px-2"><option value="ROUTINE">Routine</option><option value="SOON">Soon</option><option value="URGENT">Urgent</option></select>
+                            <input name="instructions" aria-label={text.instructions} defaultValue={item.instructions ?? ""} className="min-h-10 rounded-lg border border-[#173f93]/30 px-2 sm:col-span-2" />
                             <Button type="submit">{text.saveFollowUp}</Button>
                           </form>
                           <Button type="button" onClick={() => void cancelFollowUp(item.id)}>{text.cancelFollowUp}</Button>
@@ -1120,7 +1120,7 @@ function CareWorkflowContent() {
                   </>
                 )}
                 {role === "COUNSELLOR" && <ol className="mt-4 space-y-2" aria-label={language === "en" ? "Active follow-ups" : "సక్రియ తదుపరి సందర్శనలు"}>
-                  {activeFollowUps.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                  {activeFollowUps.map((item) => <li key={item.id} className="rounded-lg border border-[#173f93]/20 p-3 text-sm">
                     <p className="font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
                     {item.reason && <p className="mt-1">{item.reason}</p>}
                     {item.instructions && <p className="mt-1 text-slate-600">{text.instructions}: {item.instructions}</p>}
@@ -1138,10 +1138,10 @@ function CareWorkflowContent() {
                 {workflow.overdueFollowUps.length === 0 && <p className="mt-3 text-sm text-slate-600">{text.noOverdue}</p>}
                 {role === "COUNSELLOR" && (
                   <form key={workflow.followUpVisits.length} className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => void saveFollowUpVisit(event)}>
-                    <label className="text-sm font-semibold">{text.visitDate}<input name="visitDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.contactStatus}<select name="contactStatus" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option><option value="REACHED">{language === "en" ? "Reached" : "సంప్రదించారు"}</option><option value="UNREACHABLE">{language === "en" ? "Unreachable" : "సంప్రదించలేకపోయారు"}</option><option value="CALL_BACK_REQUESTED">{language === "en" ? "Callback requested" : "తిరిగి కాల్ చేయమన్నారు"}</option></select></label>
+                    <label className="text-sm font-semibold">{text.visitDate}<input name="visitDate" type="date" required className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.contactStatus}<select name="contactStatus" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3"><option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option><option value="REACHED">{language === "en" ? "Reached" : "సంప్రదించారు"}</option><option value="UNREACHABLE">{language === "en" ? "Unreachable" : "సంప్రదించలేకపోయారు"}</option><option value="CALL_BACK_REQUESTED">{language === "en" ? "Callback requested" : "తిరిగి కాల్ చేయమన్నారు"}</option></select></label>
                     <label className="text-sm font-semibold">{text.chooseDueFollowUp}
-                      <select name="followUpId" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                      <select name="followUpId" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                         <option value="">{language === "en" ? "No scheduled visit" : "షెడ్యూల్ చేసిన సందర్శన లేదు"}</option>
                         {workflow.followUps.filter((item) => !item.completedAt && item.status !== "CANCELLED").map((item) => <option key={item.id} value={item.id}>{dateLabel(item.dueDate, language)} · {item.status}</option>)}
                       </select>
@@ -1162,20 +1162,20 @@ function CareWorkflowContent() {
                             if (name === "treatmentInitiated") setTreatmentInitiated(event.target.value);
                             if (name === "pregnancyAchieved") setPregnancyAchieved(event.target.value);
                           }}
-                          className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+                          className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3"
                         >
                           {yesNoOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                         </select>
                       </label>
                     ))}
-                    <label className="text-sm font-semibold sm:col-span-2">{text.progress}<textarea name="progress" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-slate-300 p-3" /></label>
-                    <label className="text-sm font-semibold">{text.treatmentDate}<input name="treatmentInitiationDate" type="date" required={treatmentInitiated === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.treatmentType}<input name="treatmentTypeText" maxLength={500} required={treatmentInitiated === "YES"} aria-describedby="treatment-guidance" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /><span id="treatment-guidance" className="mt-1 block text-xs font-normal text-slate-600">{text.treatmentHint}</span></label>
-                    <label className="text-sm font-semibold">{text.treatmentFacility}<input name="treatmentFacility" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.pregnancyDate}<input name="pregnancyAchievedDate" type="date" required={pregnancyAchieved === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
-                    <label className="text-sm font-semibold">{text.pregnancyConfirmation}<input name="pregnancyConfirmation" maxLength={500} required={pregnancyAchieved === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3" /></label>
+                    <label className="text-sm font-semibold sm:col-span-2">{text.progress}<textarea name="progress" maxLength={2000} className="mt-1 min-h-20 w-full rounded-lg border border-[#173f93]/30 p-3" /></label>
+                    <label className="text-sm font-semibold">{text.treatmentDate}<input name="treatmentInitiationDate" type="date" required={treatmentInitiated === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.treatmentType}<input name="treatmentTypeText" maxLength={500} required={treatmentInitiated === "YES"} aria-describedby="treatment-guidance" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /><span id="treatment-guidance" className="mt-1 block text-xs font-normal text-slate-600">{text.treatmentHint}</span></label>
+                    <label className="text-sm font-semibold">{text.treatmentFacility}<input name="treatmentFacility" maxLength={256} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.pregnancyDate}<input name="pregnancyAchievedDate" type="date" required={pregnancyAchieved === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
+                    <label className="text-sm font-semibold">{text.pregnancyConfirmation}<input name="pregnancyConfirmation" maxLength={500} required={pregnancyAchieved === "YES"} className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 px-3" /></label>
                     <label className="text-sm font-semibold">{text.pregnancyOutcome}
-                      <select name="pregnancyOutcome" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3">
+                      <select name="pregnancyOutcome" defaultValue="" className="mt-1 min-h-11 w-full rounded-lg border border-[#173f93]/30 bg-white px-3">
                         <option value="">{language === "en" ? "Not recorded" : "నమోదు కాలేదు"}</option>
                         {outcomeOptions.map((option) => <option key={option.value} value={option.value}>{option[language]}</option>)}
                       </select>
@@ -1187,7 +1187,7 @@ function CareWorkflowContent() {
                   <HistoryDisclosure label={text.history}>
                     {role === "DOCTOR" && (
                       <ul className="space-y-3">
-                        {followUpHistoryPlans.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3">
+                        {followUpHistoryPlans.map((item) => <li key={item.id} className="rounded-lg border border-[#173f93]/20 p-3">
                           <p className="text-sm font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
                           <p className="mt-1 text-sm">{item.reason ?? "—"}</p>
                           {item.instructions && <p className="mt-1 text-sm text-slate-600">{item.instructions}</p>}
@@ -1197,7 +1197,7 @@ function CareWorkflowContent() {
                     )}
                     {role === "COUNSELLOR" && (
                       <ol className="space-y-2" aria-label={language === "en" ? "Follow-up history" : "తదుపరి సందర్శన చరిత్ర"}>
-                        {followUpHistoryPlans.map((item) => <li key={item.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                        {followUpHistoryPlans.map((item) => <li key={item.id} className="rounded-lg border border-[#173f93]/20 p-3 text-sm">
                           <p className="font-semibold">{dateLabel(item.dueDate, language)} · {item.type} · {item.priority} · {item.status}</p>
                           {item.reason && <p className="mt-1">{item.reason}</p>}
                           {item.instructions && <p className="mt-1 text-slate-600">{text.instructions}: {item.instructions}</p>}
@@ -1207,7 +1207,7 @@ function CareWorkflowContent() {
                     )}
                     <ol className="mt-3 space-y-2">
                       {workflow.followUpVisits.map((visit) => (
-                        <li key={visit.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                        <li key={visit.id} className="rounded-lg border border-[#173f93]/20 p-3 text-sm">
                           {dateLabel(visit.visitDate, language)} · {text.coupleAttended}: {optionLabel(yesNoOptions, visit.coupleAttended, language)}
                           {visit.contactStatus && <span className="ml-2">· {text.contactStatus}: {visit.contactStatus}</span>}
                           <p className="mt-1 text-xs text-slate-500">
@@ -1216,7 +1216,7 @@ function CareWorkflowContent() {
                           {visit.pregnancyAchieved === "YES" && <span className="ml-2 font-semibold text-emerald-800">{text.pregnancyAchieved}: {optionLabel(outcomeOptions, visit.pregnancyOutcome ?? "ONGOING", language)}</span>}
                           {visit.progress && <p className="mt-1">{text.progress}: {visit.progress}</p>}
                           {visit.clinicalRemarks && <p className="mt-1">{text.doctorRemarks}: {visit.clinicalRemarks}</p>}
-                          {role === "DOCTOR" && <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => void reviewVisit(event, visit.id)}><input name="clinicalRemarks" aria-label={text.doctorRemarks} defaultValue={visit.clinicalRemarks ?? ""} maxLength={2000} className="min-h-10 min-w-56 flex-1 rounded-lg border border-slate-300 px-3" /><Button type="submit">{text.reviewUpdate}</Button></form>}
+                          {role === "DOCTOR" && <form className="mt-3 flex flex-wrap gap-2" onSubmit={(event) => void reviewVisit(event, visit.id)}><input name="clinicalRemarks" aria-label={text.doctorRemarks} defaultValue={visit.clinicalRemarks ?? ""} maxLength={2000} className="min-h-10 min-w-56 flex-1 rounded-lg border border-[#173f93]/30 px-3" /><Button type="submit">{text.reviewUpdate}</Button></form>}
                         </li>
                       ))}
                     </ol>
@@ -1231,11 +1231,11 @@ function CareWorkflowContent() {
               </Card>
 
               <Card className="noPrint p-5">
-                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.notifications}</h2>
+                <h2 className="text-xl font-bold text-[#173f93]">{text.notifications}</h2>
                 {notifications.length === 0 ? <p className="mt-2 text-sm text-slate-600">{text.noNotifications}</p> : (
                   <ul className="mt-3 space-y-2">
                     {notifications.map((notification) => (
-                      <li key={notification.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 ${notification.readAt ? "border-slate-200" : "border-teal-300 bg-teal-50"}`}>
+                      <li key={notification.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 ${notification.readAt ? "border-[#173f93]/20" : "border-teal-300 bg-teal-50"}`}>
                         <span className="text-sm">{notificationLabel(notification.bodyCode)}</span>
                         {!notification.readAt && <Button type="button" onClick={() => void markNotificationRead(notification.id)}>{text.markRead}</Button>}
                       </li>
