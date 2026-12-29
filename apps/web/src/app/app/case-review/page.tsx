@@ -33,7 +33,7 @@ export default function CaseReviewQueuePage() {
         caseId: "Couple ID",
         phc: "PHC / UPHC",
         status: "Programme status",
-        summary: "Summary review",
+        summary: "Doctor review",
         signed: "Signed",
         pending: "Review pending",
         closed: "Review completed",
@@ -48,7 +48,7 @@ export default function CaseReviewQueuePage() {
         caseId: "దంపతుల ఐడీ",
         phc: "పీహెచ్‌సీ / యూపీహెచ్‌సీ",
         status: "కార్యక్రమ స్థితి",
-        summary: "సారాంశ సమీక్ష",
+        summary: "వైద్యుడి సమీక్ష",
         signed: "సంతకం చేశారు",
         pending: "సమీక్ష పెండింగ్",
         closed: "సమీక్ష పూర్తయింది",
@@ -70,6 +70,13 @@ export default function CaseReviewQueuePage() {
 
   useEffect(() => {
     void Promise.resolve().then(load);
+    const refresh = () => void load();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
   }, [load]);
 
   return (
@@ -88,8 +95,8 @@ export default function CaseReviewQueuePage() {
                   <tr className="border-b border-[#173f93]/20 text-xs uppercase tracking-wide text-slate-500">
                     <th className="p-3">{text.caseId}</th>
                     <th className="p-3">{text.phc}</th>
-                    <th className="p-3">{text.status}</th>
                     <th className="p-3">{text.summary}</th>
+                    <th className="p-3">{text.status}</th>
                     <th className="p-3"></th>
                   </tr>
                 </thead>
@@ -98,10 +105,10 @@ export default function CaseReviewQueuePage() {
                     <tr key={item.id} className="border-b border-slate-100">
                       <td className="p-3 font-semibold">{item.coupleId}</td>
                       <td className="p-3">{item.phc.code} · {item.phc.name}</td>
-                      <td className="p-3">{item.status.replaceAll("_", " ")}</td>
-                      <td className="p-3">
-                        {item.reviewClosed ? <>{text.closed}{item.reviewClosedAt ? ` · ${new Date(item.reviewClosedAt).toLocaleString(language === "en" ? "en" : "te-IN")}` : ""}</> : item.caseSummary?.signedAt ? text.signed : text.pending}
+                      <td className="p-3 font-semibold text-[#0c2c6d]">
+                        {item.reviewClosed ? <>{text.closed}{item.reviewClosedAt ? <span className="mt-1 block text-xs font-normal text-slate-500">{new Date(item.reviewClosedAt).toLocaleString(language === "en" ? "en" : "te-IN")}</span> : null}</> : item.caseSummary?.signedAt ? text.signed : text.pending}
                       </td>
+                      <td className="p-3">{item.status.replaceAll("_", " ")}</td>
                       <td className="p-3">
                         <Link href={`/app/clinical-cases/${encodeURIComponent(item.id)}`} className="inline-flex min-h-11 items-center rounded-lg bg-[#2f8752] px-3 font-semibold text-white hover:bg-[#125b56]">
                           {text.open}
