@@ -135,28 +135,28 @@ function CoupleOverviewContent() {
     <ManagementLayout allowedRoles={["COUNSELLOR"]} title={{ en: text.title, te: text.title }}>
       {() => (
         <div className="mt-5 space-y-5">
-          <Link href="/app/my-couples" className="inline-flex min-h-11 items-center font-semibold text-[#176e68] hover:underline">← {text.back}</Link>
+          <Link href="/app/my-couples" className="inline-flex min-h-11 items-center font-semibold text-[#2f7a3a] hover:underline">← {text.back}</Link>
           {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           {loading && <p role="status" className="text-slate-600">{text.loading}</p>}
           {couple && (
             <>
               <Card className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div><p className="text-sm text-slate-500">{text.title}</p><h2 className="mt-1 text-2xl font-bold text-[#183b56]">{couple.coupleId}</h2></div>
+                  <div><p className="text-sm text-slate-500">{text.title}</p><h2 className="mt-1 text-2xl font-bold text-[#0c2c6d]">{couple.coupleId}</h2></div>
                   <div className="flex flex-wrap items-center gap-3">
-                    <Link href={`/app/clinical-cases/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#176e68] px-4 py-2 text-sm font-semibold text-[#176e68] hover:bg-[#eaf7f3]">
+                    <Link href={`/app/clinical-cases/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f7a3a] px-4 py-2 text-sm font-semibold text-[#2f7a3a] hover:bg-[#fdf6ec]">
                       {text.clinical}
                     </Link>
-                    <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#176e68] px-4 py-2 text-sm font-semibold text-[#176e68] hover:bg-[#eaf7f3]">
+                    <Link href={`/app/care/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f7a3a] px-4 py-2 text-sm font-semibold text-[#2f7a3a] hover:bg-[#fdf6ec]">
                       {text.care}
                     </Link>
-                    <Link href={`/app/documents/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#176e68] px-4 py-2 text-sm font-semibold text-[#176e68] hover:bg-[#eaf7f3]">
+                    <Link href={`/app/documents/${encodeURIComponent(params.coupleId)}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f7a3a] px-4 py-2 text-sm font-semibold text-[#2f7a3a] hover:bg-[#fdf6ec]">
                       {text.documents}
                     </Link>
-                    <Link href={`/app/my-couples/${encodeURIComponent(params.coupleId)}/history`} className="inline-flex min-h-11 items-center rounded-lg bg-[#176e68] px-4 py-2 text-sm font-semibold text-white hover:bg-[#125b56]">
+                    <Link href={`/app/my-couples/${encodeURIComponent(params.coupleId)}/history`} className="inline-flex min-h-11 items-center rounded-lg bg-[#2f7a3a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#125b56]">
                       {text.history}
                     </Link>
-                    <span className="rounded-full bg-[#eaf7f3] px-3 py-1.5 text-sm font-semibold text-[#176e68]">{text.status}: {couple.status.replaceAll("_", " ")}</span>
+                    <span className="rounded-full bg-[#fdf6ec] px-3 py-1.5 text-sm font-semibold text-[#2f7a3a]">{text.status}: {couple.status.replaceAll("_", " ")}</span>
                   </div>
                 </div>
                 <dl className="mt-5 grid gap-4 sm:grid-cols-3">
@@ -167,13 +167,13 @@ function CoupleOverviewContent() {
               </Card>
 
               <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-bold text-[#183b56]">{text.partners}</h2>
+                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.partners}</h2>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                   {couple.partners.map((partner) => {
                     const label = partner.sex === "FEMALE" ? text.female : text.male;
                     return (
                       <section key={partner.person.personId} className={`rounded-xl border-l-4 p-4 ${partner.sex === "FEMALE" ? "border-pink-700 bg-pink-50/40" : "border-sky-700 bg-sky-50/40"}`}>
-                        <h3 className="font-bold text-[#183b56]">{label} · {partner.person.name}</h3>
+                        <h3 className="font-bold text-[#0c2c6d]">{label} · {partner.person.name}</h3>
                         <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                           <div><dt className="text-xs text-slate-500">{text.personId}</dt><dd className="break-all text-sm">{partner.person.personId}</dd></div>
                           <div><dt className="text-xs text-slate-500">{text.age}</dt><dd className="text-sm">{partner.person.age ?? text.notRecorded}</dd></div>
@@ -187,7 +187,7 @@ function CoupleOverviewContent() {
               </Card>
 
               {registration && <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-bold text-[#183b56]">{text.registration}</h2>
+                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.registration}</h2>
                 <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {[
                     [text.address, registration.address],

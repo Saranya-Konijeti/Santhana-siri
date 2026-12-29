@@ -253,23 +253,23 @@ export default function StaffManagementPage() {
         <div className="mt-6 space-y-6">
           {error && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
           <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#183b56]">{text.newDoctor}</h2>
+            <h2 className="text-xl font-bold text-[#0c2c6d]">{text.newDoctor}</h2>
             <form className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onSubmit={createDoctor}>
               <label className="text-sm font-semibold">{text.name}<Input name="doctor-name" className="mt-2" required minLength={2} maxLength={128} /></label>
               <label className="text-sm font-semibold">{text.username}<Input name="doctor-username" className="mt-2" required minLength={3} maxLength={128} /></label>
               <label className="text-sm font-semibold">{text.designation}<Input name="doctor-designation" className="mt-2" minLength={2} maxLength={128} /></label>
               <label className="text-sm font-semibold">{text.phc}
-                <select name="doctor-phc" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-[#263746]">
+                <select name="doctor-phc" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-[#1e293b]">
                   <option value="">{text.noPhc}</option>
                   {phcs.map((phc) => <option key={phc.id} value={phc.id}>{phc.code} — {phc.name}</option>)}
                 </select>
                 <span className="mt-1 block text-xs font-normal text-slate-600">{text.doctorPhcHint}</span>
               </label>
-              <div className="flex items-end"><Button type="submit" disabled={saving} className="w-full bg-[#176e68] text-white">{saving ? "…" : text.createDoctor}</Button></div>
+              <div className="flex items-end"><Button type="submit" disabled={saving} className="w-full bg-[#2f7a3a] text-white">{saving ? "…" : text.createDoctor}</Button></div>
             </form>
             {temporaryPassword && (
               <div className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4" aria-live="polite">
-                <p className="font-semibold text-[#183b56]">{text.temporaryPassword}</p>
+                <p className="font-semibold text-[#0c2c6d]">{text.temporaryPassword}</p>
                 <code data-testid="temporary-password" className="mt-2 block break-all text-lg">{temporaryPassword}</code>
                 <p className="mt-2 text-sm text-slate-700">{text.sharePassword}</p>
               </div>
@@ -278,7 +278,7 @@ export default function StaffManagementPage() {
 
           <Card className="p-5 sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <h2 className="text-xl font-bold text-[#183b56]">{text.doctors}</h2>
+              <h2 className="text-xl font-bold text-[#0c2c6d]">{text.doctors}</h2>
               <div className="grid gap-3 sm:grid-cols-[minmax(16rem,1fr)_12rem]">
                 <label className="sr-only" htmlFor="doctor-search">{text.search}</label>
                 <Input id="doctor-search" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={text.search} />
@@ -296,7 +296,7 @@ export default function StaffManagementPage() {
                 <tbody>
                   {visibleDoctors.map((doctor) => (
                     <tr key={doctor.id} className="border-b border-slate-100 align-top">
-                      <td className="p-3"><span className="font-semibold text-[#183b56]">{doctor.user.person?.name ?? "—"}</span><span className="block text-xs text-slate-500">{doctor.user.username}</span></td>
+                      <td className="p-3"><span className="font-semibold text-[#0c2c6d]">{doctor.user.person?.name ?? "—"}</span><span className="block text-xs text-slate-500">{doctor.user.username}</span></td>
                       <td className="p-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${doctor.user.active ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{doctor.user.active ? text.active : text.inactive}</span></td>
                       <td className="p-3">{doctor.designation ?? "—"}</td>
                       <td className="p-3">{doctor.phcAssignments.map(({ phc }) => phc.code).join(", ") || "—"}</td>
@@ -319,14 +319,14 @@ export default function StaffManagementPage() {
           </Card>
 
           <Card className="p-5 sm:p-6">
-            <h2 className="text-xl font-bold text-[#183b56]">{text.teams}</h2>
+            <h2 className="text-xl font-bold text-[#0c2c6d]">{text.teams}</h2>
             <form onSubmit={createTeam} className="mt-4 flex flex-col gap-3 sm:flex-row">
               <label htmlFor="team-name" className="sr-only">{text.teamName}</label>
               <Input id="team-name" value={teamName} onChange={(event) => setTeamName(event.target.value)} placeholder={text.teamName} required minLength={2} maxLength={128} />
-              <Button type="submit" disabled={saving} className="shrink-0 bg-[#176e68] text-white">{text.addTeam}</Button>
+              <Button type="submit" disabled={saving} className="shrink-0 bg-[#2f7a3a] text-white">{text.addTeam}</Button>
             </form>
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {teams.map((team) => <li key={team.id} className="rounded-xl border border-slate-200 p-4"><p className="font-semibold text-[#183b56]">{team.name}</p><p className="mt-1 text-sm text-slate-600">{team.members.length} {language === "en" ? "members" : "సభ్యులు"}</p></li>)}
+              {teams.map((team) => <li key={team.id} className="rounded-xl border border-slate-200 p-4"><p className="font-semibold text-[#0c2c6d]">{team.name}</p><p className="mt-1 text-sm text-slate-600">{team.members.length} {language === "en" ? "members" : "సభ్యులు"}</p></li>)}
             </ul>
           </Card>
 
@@ -334,13 +334,13 @@ export default function StaffManagementPage() {
             <form onSubmit={saveDoctor} className="space-y-4">
               <label className="block text-sm font-semibold">{text.name}<Input className="mt-2" value={editName} onChange={(event) => setEditName(event.target.value)} required minLength={2} /></label>
               <label className="block text-sm font-semibold">{text.designation}<Input className="mt-2" value={editDesignation} onChange={(event) => setEditDesignation(event.target.value)} /></label>
-              <div className="flex justify-end gap-2"><Button onClick={() => setEditing(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#176e68] text-white">{text.save}</Button></div>
+              <div className="flex justify-end gap-2"><Button onClick={() => setEditing(null)} className="border border-slate-300">{text.cancel}</Button><Button type="submit" disabled={saving} className="bg-[#2f7a3a] text-white">{text.save}</Button></div>
             </form>
           </Dialog>
 
           <Dialog open={Boolean(confirming)} title={text.confirmTitle} onClose={() => setConfirming(null)}>
             <p className="text-sm text-slate-700">{confirming?.user.username} — {confirming?.user.active ? text.deactivate : text.activate}</p>
-            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setConfirming(null)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving} onClick={() => void changeStatus()} className="bg-[#176e68] text-white">{text.confirm}</Button></div>
+            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setConfirming(null)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving} onClick={() => void changeStatus()} className="bg-[#2f7a3a] text-white">{text.confirm}</Button></div>
           </Dialog>
           <Dialog open={Boolean(assigning)} title={text.assignPhc} onClose={() => setAssigning(null)}>
             <p className="text-sm text-slate-700">{assigning?.user.username}</p>
@@ -350,7 +350,7 @@ export default function StaffManagementPage() {
                 {phcs.map((phc) => <option key={phc.id} value={phc.id}>{phc.code} — {phc.name}</option>)}
               </select>
             </label>
-            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setAssigning(null)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving || !assignmentPhcId} onClick={() => void assignPhc()} className="bg-[#176e68] text-white">{text.confirm}</Button></div>
+            <div className="mt-5 flex justify-end gap-2"><Button onClick={() => setAssigning(null)} className="border border-slate-300">{text.cancel}</Button><Button disabled={saving || !assignmentPhcId} onClick={() => void assignPhc()} className="bg-[#2f7a3a] text-white">{text.confirm}</Button></div>
           </Dialog>
           <Toast message={success} />
         </div>

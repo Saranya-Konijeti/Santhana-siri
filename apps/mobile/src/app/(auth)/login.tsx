@@ -69,8 +69,9 @@ export default function LoginScreen() {
         <View style={styles.brandRow}>
           <Image
             accessibilityLabel={t('brand')}
-            source={require('../../../assets/icon.png')}
+            source={require('../../../assets/santhana-logo.png')}
             style={styles.brandIcon}
+            resizeMode="contain"
           />
         </View>
         <PageHeader title={t('loginTitle')} subtitle={t('subtitle')} />
@@ -131,8 +132,8 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1, justifyContent: 'center', padding: 20, gap: 18 },
-  brandRow: { flexDirection: 'row', alignItems: 'center' },
-  brandIcon: { width: 56, height: 56, borderRadius: 16 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  brandIcon: { width: 120, height: 120 },
   passwordGroup: { gap: 4 },
   passwordToggle: {
     alignSelf: 'flex-end',
@@ -141,6 +142,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
   },
-  passwordTogglePressed: { backgroundColor: colors.mint },
+  passwordTogglePressed: { backgroundColor: colors.creamSoft },
   note: { paddingHorizontal: 4 },
 });

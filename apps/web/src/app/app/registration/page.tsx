@@ -293,9 +293,9 @@ export default function CoupleRegistrationPage() {
           {success && !credentials && <p role="status" className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{success}</p>}
 
           {credentials ? (
-            <Card className="credential-slip max-w-3xl border-[#183b56] p-6 sm:p-8">
-              <p className="text-sm font-bold uppercase tracking-wide text-[#176e68]">Santhana Siri</p>
-              <h2 className="mt-2 text-2xl font-bold text-[#183b56]">{text.accountSlip}</h2>
+            <Card className="credential-slip max-w-3xl border-[#0c2c6d] p-6 sm:p-8">
+              <p className="text-sm font-bold uppercase tracking-wide text-[#2f7a3a]">Santhana Siri</p>
+              <h2 className="mt-2 text-2xl font-bold text-[#0c2c6d]">{text.accountSlip}</h2>
               <p className="mt-4 text-sm font-semibold">{text.coupleId}: <code>{credentials.coupleId}</code></p>
               <div className="mt-5 rounded-xl border border-slate-200 p-4">
                 <p className="mt-2 text-sm">{text.username}: <code>{credentials.username}</code></p>
@@ -303,7 +303,7 @@ export default function CoupleRegistrationPage() {
               </div>
               <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-slate-800">{text.secureSlip}</p>
               <div className="mt-5 flex flex-wrap gap-3 print:hidden">
-                <Button onClick={() => window.print()} className="bg-[#176e68] text-white">{text.print}</Button>
+                <Button onClick={() => window.print()} className="bg-[#2f7a3a] text-white">{text.print}</Button>
                 <Button onClick={() => router.push("/app/my-couples")} className="border border-slate-300">{text.finish}</Button>
               </div>
             </Card>
@@ -313,7 +313,7 @@ export default function CoupleRegistrationPage() {
               if (!(target instanceof HTMLTextAreaElement) || target.name !== "duplicateReason") resetDuplicateCheck();
             }} className="space-y-5">
               <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-bold text-[#183b56]">{text.registration}</h2>
+                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.registration}</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="text-sm font-semibold">{text.registrationDate}<Input name="registrationDate" type="date" value={registrationDate} max={registrationDate || undefined} onChange={(event) => setRegistrationDate(event.target.value)} required className="mt-2" /></label>
                   <label className="text-sm font-semibold">{text.phc}
@@ -334,7 +334,7 @@ export default function CoupleRegistrationPage() {
 
               <div className="grid gap-5 lg:grid-cols-2">
                 <Card className="border-l-4 border-l-pink-700 p-5 sm:p-6">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.female}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.female}</h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <label className="text-sm font-semibold">{text.name}<Input name="femaleName" required minLength={2} maxLength={128} autoComplete="off" className="mt-2" /></label>
                     <label className="text-sm font-semibold">{text.age}<Input name="femaleAge" type="number" required min={18} max={120} step={1} className="mt-2" /></label>
@@ -342,7 +342,7 @@ export default function CoupleRegistrationPage() {
                   </div>
                 </Card>
                 <Card className="border-l-4 border-l-sky-700 p-5 sm:p-6">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.male}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.male}</h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <label className="text-sm font-semibold">{text.name}<Input name="maleName" required minLength={2} maxLength={128} autoComplete="off" className="mt-2" /></label>
                     <label className="text-sm font-semibold">{text.age}<Input name="maleAge" type="number" required min={21} max={120} step={1} className="mt-2" /></label>
@@ -352,12 +352,12 @@ export default function CoupleRegistrationPage() {
               </div>
 
               <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-bold text-[#183b56]">{language === "en" ? "Household and referral details" : "కుటుంబ మరియు సిఫార్సు వివరాలు"}</h2>
+                <h2 className="text-xl font-bold text-[#0c2c6d]">{language === "en" ? "Household and referral details" : "కుటుంబ మరియు సిఫార్సు వివరాలు"}</h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   <label className="text-sm font-semibold">{text.marriage}<Input name="dateOfMarriage" type="date" max={registrationDate} value={marriageDate} onChange={(event) => setMarriageDate(event.target.value)} className="mt-2" /></label>
                   <label className="text-sm font-semibold">{text.cohabitation}<Input name="cohabitationStartDate" type="date" max={registrationDate} value={cohabitationStartDate} onChange={(event) => setCohabitationStartDate(event.target.value)} className="mt-2" /></label>
-                  <div className="rounded-lg bg-[#eaf7f3] p-3 text-sm"><span className="block font-semibold">{text.marriageDuration}</span>{durationMonths(marriageDate, registrationDate) ?? text.unknownDuration}{marriageDate ? ` ${text.months}` : ""}</div>
-                  <div className="rounded-lg bg-[#eaf7f3] p-3 text-sm"><span className="block font-semibold">{text.cohabitationDuration}</span>{durationMonths(cohabitationStartDate, registrationDate) ?? text.unknownDuration}{cohabitationStartDate ? ` ${text.months}` : ""}</div>
+                  <div className="rounded-lg bg-[#fdf6ec] p-3 text-sm"><span className="block font-semibold">{text.marriageDuration}</span>{durationMonths(marriageDate, registrationDate) ?? text.unknownDuration}{marriageDate ? ` ${text.months}` : ""}</div>
+                  <div className="rounded-lg bg-[#fdf6ec] p-3 text-sm"><span className="block font-semibold">{text.cohabitationDuration}</span>{durationMonths(cohabitationStartDate, registrationDate) ?? text.unknownDuration}{cohabitationStartDate ? ` ${text.months}` : ""}</div>
                   <label className="text-sm font-semibold">{text.consanguineous}
                     <select name="consanguineousMarriage" className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"><option value="NOT_ASKED">{text.notAsked}</option><option value="YES">{text.yes}</option><option value="NO">{text.no}</option></select>
                   </label>
@@ -367,17 +367,17 @@ export default function CoupleRegistrationPage() {
               </Card>
 
               <Card className="p-5 sm:p-6">
-                <h2 className="text-xl font-bold text-[#183b56]">{text.consent}</h2>
+                <h2 className="text-xl font-bold text-[#0c2c6d]">{text.consent}</h2>
                 <p className="mt-2 text-sm text-slate-600">{text.consentNote}</p>
                 <div className="mt-4 space-y-3">
-                  <label className="flex min-h-11 items-start gap-3 text-sm"><input name="femaleConsent" type="checkbox" required className="mt-1 size-5 accent-[#176e68]" /><span>{text.femaleConsent}</span></label>
-                  <label className="flex min-h-11 items-start gap-3 text-sm"><input name="maleConsent" type="checkbox" required className="mt-1 size-5 accent-[#176e68]" /><span>{text.maleConsent}</span></label>
+                  <label className="flex min-h-11 items-start gap-3 text-sm"><input name="femaleConsent" type="checkbox" required className="mt-1 size-5 accent-[#2f7a3a]" /><span>{text.femaleConsent}</span></label>
+                  <label className="flex min-h-11 items-start gap-3 text-sm"><input name="maleConsent" type="checkbox" required className="mt-1 size-5 accent-[#2f7a3a]" /><span>{text.maleConsent}</span></label>
                 </div>
               </Card>
 
               {duplicate && (
                 <div className={`rounded-xl border p-4 ${duplicate.requiresDoctorReview ? "border-amber-400 bg-amber-50" : duplicate.possibleMatch ? "border-amber-400 bg-amber-50" : "border-emerald-300 bg-emerald-50"}`} role={duplicate.requiresDoctorReview || duplicate.possibleMatch ? "alert" : "status"}>
-                  <p className="font-semibold text-[#263746]">{duplicate.requiresDoctorReview ? text.doctorReview : duplicate.possibleMatch ? text.duplicate : text.foundNoDuplicate}</p>
+                  <p className="font-semibold text-[#1e293b]">{duplicate.requiresDoctorReview ? text.doctorReview : duplicate.possibleMatch ? text.duplicate : text.foundNoDuplicate}</p>
                   {duplicate.possibleMatch && !duplicate.requiresDoctorReview && (
                     <label className="mt-3 block text-sm font-semibold">{text.duplicateReason}<textarea name="duplicateReason" value={duplicateReason} onChange={(event) => setDuplicateReason(event.target.value)} required minLength={5} maxLength={500} className="mt-2 min-h-20 w-full rounded-lg border border-slate-300 bg-white p-3" /></label>
                   )}
@@ -388,8 +388,8 @@ export default function CoupleRegistrationPage() {
                 <Button type="button" disabled={checking || loading || !phcs.length} onClick={(event) => {
                   const form = event.currentTarget.form;
                   if (form) void checkDuplicate(form);
-                }} className="border border-[#176e68] text-[#176e68]">{checking ? text.checking : text.duplicateCheck}</Button>
-                <Button type="submit" disabled={loading || checking || !duplicate || duplicate.requiresDoctorReview || (duplicate.possibleMatch && duplicateReason.trim().length < 5)} className="bg-[#176e68] text-white">{loading ? text.creating : text.submit}</Button>
+                }} className="border border-[#2f7a3a] text-[#2f7a3a]">{checking ? text.checking : text.duplicateCheck}</Button>
+                <Button type="submit" disabled={loading || checking || !duplicate || duplicate.requiresDoctorReview || (duplicate.possibleMatch && duplicateReason.trim().length < 5)} className="bg-[#2f7a3a] text-white">{loading ? text.creating : text.submit}</Button>
               </div>
             </form>
           )}

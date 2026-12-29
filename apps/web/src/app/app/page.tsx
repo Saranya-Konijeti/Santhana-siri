@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Skeleton } from "@/components/ui";
 import { apiRequest, logout, silentRefresh } from "@/lib/api-client";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -74,16 +75,26 @@ export default function AppShellPage() {
         : [];
 
   return (
-    <div className="min-h-screen bg-[#f7fafc]">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-200 bg-[#183b56] p-5 text-white lg:block">
-        <Link href="/" className="flex items-center gap-3 font-bold"><span className="grid size-9 place-items-center rounded-full bg-white/10">SL</span>Santhana Siri</Link>
+    <div className="min-h-screen bg-[#faf7f2]">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-[#081f4e] bg-[#0c2c6d] p-5 text-white lg:block">
+        <Link href="/" className="flex items-center gap-3 font-bold">
+          <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-0.5 shadow-sm">
+            <BrandLogo size={36} alt="Santhana Siri" priority />
+          </span>
+          Santhana Siri
+        </Link>
         <nav className="mt-10 space-y-1" aria-label="Application navigation">
           {navigation.map((item) => <Link href={item.href} key={item.href} aria-current={item.href === "/app" ? "page" : undefined} className={`flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm ${item.href === "/app" ? "bg-white/12 text-white" : "text-white/75 hover:bg-white/10"}`}>{item.label}</Link>)}
         </nav>
       </aside>
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex items-center gap-3"><div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#183b56]">{language === "en" ? "Overview" : "సారాంశం"}</p></div></div>
+        <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between border-b border-[#e7dfd4] bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white lg:hidden">
+              <BrandLogo size={36} alt="Santhana Siri" />
+            </span>
+            <div><p className="text-xs text-slate-500">Santhana Siri</p><p className="font-semibold text-[#0c2c6d]">{language === "en" ? "Overview" : "సారాంశం"}</p></div>
+          </div>
           <div className="flex items-center gap-2">
             <LanguageSwitch />
             <button type="button" onClick={() => setMenuOpen((value) => !value)} className="flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-3" aria-expanded={menuOpen}><span className="hidden text-sm sm:inline">{principal?.username ?? "Profile"}</span></button>
@@ -93,8 +104,8 @@ export default function AppShellPage() {
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
           {loading ? <div className="grid gap-4 md:grid-cols-3"><Skeleton /><Skeleton /><Skeleton /></div> : (
             <>
-              <nav aria-label={language === "en" ? "Breadcrumb" : "మార్గ సూచిక"} className="text-sm text-slate-500"><span>{language === "en" ? "Programme" : "కార్యక్రమం"}</span><span className="mx-2">/</span><span className="text-[#183b56]">{language === "en" ? "Overview" : "సారాంశం"}</span></nav>
-              <h1 className="mt-4 text-3xl font-bold text-[#183b56]">{principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థలం"}</h1>
+              <nav aria-label={language === "en" ? "Breadcrumb" : "మార్గ సూచిక"} className="text-sm text-slate-500"><span>{language === "en" ? "Programme" : "కార్యక్రమం"}</span><span className="mx-2">/</span><span className="text-[#0c2c6d]">{language === "en" ? "Overview" : "సారాంశం"}</span></nav>
+              <h1 className="mt-4 text-3xl font-bold text-[#0c2c6d]">{principal ? language === "en" ? `${roleLabel[principal.role]} workspace` : `${roleLabel[principal.role]} కార్యస్థలం` : language === "en" ? "Workspace" : "కార్యస్థలం"}</h1>
               {principal && principal.role !== "COUPLE" ? (
                 <AnalyticsDashboard role={principal.role} />
               ) : null}

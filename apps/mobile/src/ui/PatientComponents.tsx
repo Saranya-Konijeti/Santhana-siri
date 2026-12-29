@@ -1,5 +1,6 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
+  Image,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -61,9 +62,17 @@ export function PageHeader({
   return (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <AppText size={13} weight="semiBold" color={colors.navy}>
-          {t('brand')}
-        </AppText>
+        <View style={styles.brandLine}>
+          <Image
+            accessibilityLabel={t('brand')}
+            source={require('../../assets/santhana-logo.png')}
+            style={styles.headerLogo}
+            resizeMode="contain"
+          />
+          <AppText size={13} weight="semiBold" color={colors.navy}>
+            {t('brand')}
+          </AppText>
+        </View>
         <AppText size={25} weight="bold" color={colors.navy}>
           {title}
         </AppText>
@@ -233,12 +242,16 @@ export const styles = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 30, gap: 16 },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 4 },
   headerText: { flex: 1, gap: 4 },
+  brandLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  headerLogo: { width: 32, height: 32 },
   languageButton: {
     minHeight: 44,
     minWidth: 72,
     paddingHorizontal: 12,
     borderRadius: 14,
-    backgroundColor: colors.mint,
+    borderWidth: 1,
+    borderColor: colors.cream,
+    backgroundColor: colors.creamSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -269,7 +282,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButton: { backgroundColor: colors.navy },
-  secondaryButton: { backgroundColor: colors.mint, borderWidth: 1, borderColor: colors.navy },
+  secondaryButton: { backgroundColor: colors.creamSoft, borderWidth: 1, borderColor: colors.navy },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.55 },
   message: { padding: 12, borderRadius: 12, borderWidth: 1 },

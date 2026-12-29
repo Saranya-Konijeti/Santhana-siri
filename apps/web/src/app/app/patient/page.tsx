@@ -235,11 +235,11 @@ export default function PatientPortalPage() {
       {() => (
         <div className="mt-5 space-y-5">
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>}
-          {notice && <p role="status" className="rounded-lg bg-[#eaf7f3] p-3 text-sm text-[#176e68]">{notice}</p>}
+          {notice && <p role="status" className="rounded-lg bg-[#fdf6ec] p-3 text-sm text-[#2f7a3a]">{notice}</p>}
           {loading && <p role="status">{text.loading}</p>}
           {portal && (
             <>
-              <Card className="!bg-[#183b56] p-6 !text-white sm:p-8">
+              <Card className="!bg-[#0c2c6d] p-6 !text-white sm:p-8">
                 <p className="text-sm text-white/75">{text.welcome}, {portal.profile.name}</p>
                 <h2 className="mt-2 text-2xl font-bold">{portal.registration.coupleId}</h2>
                 <p className="mt-2 text-sm text-white/80">{text.intro}</p>
@@ -247,17 +247,17 @@ export default function PatientPortalPage() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <Card className="p-5">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.profile}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.profile}</h2>
                   <dl className="mt-3 space-y-2 text-sm">
                     <div><dt className="text-slate-500">{text.personId}</dt><dd className="font-semibold">{portal.profile.personId}</dd></div>
                     <div><dt className="text-slate-500">{text.account}</dt><dd className="font-semibold">{portal.profile.username ?? "—"}</dd></div>
                   </dl>
-                  <Link href="/change-password" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-[#176e68] px-4 text-sm font-semibold text-[#176e68]">
+                  <Link href="/change-password" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-[#2f7a3a] px-4 text-sm font-semibold text-[#2f7a3a]">
                     {text.changePassword}
                   </Link>
                 </Card>
                 <Card className="p-5">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.registration}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.registration}</h2>
                   <dl className="mt-3 space-y-2 text-sm">
                     <div><dt className="text-slate-500">{text.coupleId}</dt><dd className="font-semibold">{portal.registration.coupleId}</dd></div>
                     <div><dt className="text-slate-500">{text.status}</dt><dd className="font-semibold">{portal.registration.status.replaceAll("_", " ")}</dd></div>
@@ -268,7 +268,7 @@ export default function PatientPortalPage() {
               </div>
 
               <Card className="p-5">
-                <h2 className="text-lg font-bold text-[#183b56]">{text.records}</h2>
+                <h2 className="text-lg font-bold text-[#0c2c6d]">{text.records}</h2>
                 <dl className="mt-3 grid gap-4 sm:grid-cols-3">
                   <div><dt className="text-xs text-slate-500">{text.currentCase}</dt><dd className="font-semibold">{portal.recordsSummary.caseSummarySignedAt ? text.signed : portal.recordsSummary.programmeStatus.replaceAll("_", " ")}</dd></div>
                   <div><dt className="text-xs text-slate-500">{text.followUp}</dt><dd className="font-semibold">{portal.recordsSummary.nextFollowUpDate ?? "—"}</dd></div>
@@ -278,7 +278,7 @@ export default function PatientPortalPage() {
 
               <div className="grid gap-4 lg:grid-cols-2">
                 <Card className="p-5">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.appointments}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.appointments}</h2>
                   {portal.appointments.length === 0 ? <p className="mt-3 text-sm text-slate-600">{text.empty}</p> : (
                     <ul className="mt-3 divide-y divide-slate-100">
                       {portal.appointments.map((appointment) => (
@@ -293,7 +293,7 @@ export default function PatientPortalPage() {
                   )}
                 </Card>
                 <Card className="p-5">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.counselling}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.counselling}</h2>
                   {portal.counsellingHistory.length === 0 ? <p className="mt-3 text-sm text-slate-600">{text.empty}</p> : (
                     <ul className="mt-3 divide-y divide-slate-100">
                       {portal.counsellingHistory.map((session) => <li key={session.sessionId} className="py-3 text-sm"><span className="font-semibold">{session.sessionDate ?? "—"}</span><span className="ml-3 text-slate-600">{session.category.replaceAll("_", " ")}</span></li>)}
@@ -304,7 +304,7 @@ export default function PatientPortalPage() {
 
               <div className="grid gap-4 lg:grid-cols-2">
                 <Card className="p-5">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.referrals}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.referrals}</h2>
                   {portal.referrals.length === 0 ? <p className="mt-3 text-sm text-slate-600">{text.empty}</p> : (
                     <ul className="mt-3 divide-y divide-slate-100">
                       {portal.referrals.map((referral) => <li key={referral.referralId} className="py-3 text-sm"><span className="font-semibold">{referral.referralDate ?? "—"}</span><span className="ml-3 text-slate-600">{referral.status.replaceAll("_", " ")}</span><p className="mt-1 text-slate-600">{referral.appointmentDate ? `${text.upcoming}: ${referral.appointmentDate}` : ""}</p></li>)}
@@ -312,7 +312,7 @@ export default function PatientPortalPage() {
                   )}
                 </Card>
                 <Card className="p-5">
-                  <h2 className="text-lg font-bold text-[#183b56]">{text.followUps}</h2>
+                  <h2 className="text-lg font-bold text-[#0c2c6d]">{text.followUps}</h2>
                   {portal.followUps.length === 0 ? <p className="mt-3 text-sm text-slate-600">{text.empty}</p> : (
                     <ul className="mt-3 divide-y divide-slate-100">
                       {portal.followUps.map((followUp) => <li key={followUp.id} className="py-3 text-sm"><span className="font-semibold">{followUp.dueDate ?? "—"}</span><span className="ml-3 text-slate-600">{followUp.completed ? text.previous : followUp.status.replaceAll("_", " ")}</span></li>)}
@@ -322,20 +322,20 @@ export default function PatientPortalPage() {
               </div>
 
               <Card className="p-5">
-                <h2 className="text-lg font-bold text-[#183b56]">{text.reports}</h2>
+                <h2 className="text-lg font-bold text-[#0c2c6d]">{text.reports}</h2>
                 {portal.reports.length === 0 ? <p className="mt-3 text-sm text-slate-600">{text.empty}</p> : (
                   <ul className="mt-3 divide-y divide-slate-100">
                     {portal.reports.map((report) => (
                       <li key={report.id} className="py-4">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
-                            <h3 className="font-semibold text-[#183b56]">{report.documentName}</h3>
+                            <h3 className="font-semibold text-[#0c2c6d]">{report.documentName}</h3>
                             <p className="mt-1 text-sm text-slate-600">{report.category.replaceAll("_", " ")}</p>
                             <p className="mt-1 text-xs text-slate-500">{text.uploaded}: {report.uploadedAt.slice(0, 10)} · {text.released}: {report.releasedAt?.slice(0, 10) ?? "—"}</p>
                           </div>
                           <div className="flex flex-wrap gap-2">
-                            <button type="button" disabled={busyId === report.id} onClick={() => void openReport(report.id, true)} className="min-h-11 rounded-lg border border-[#176e68] px-4 text-sm font-semibold text-[#176e68] disabled:opacity-60">{text.view}</button>
-                            <button type="button" disabled={busyId === report.id} onClick={() => void openReport(report.id, false)} className="min-h-11 rounded-lg bg-[#176e68] px-4 text-sm font-semibold text-white disabled:opacity-60">{text.download}</button>
+                            <button type="button" disabled={busyId === report.id} onClick={() => void openReport(report.id, true)} className="min-h-11 rounded-lg border border-[#2f7a3a] px-4 text-sm font-semibold text-[#2f7a3a] disabled:opacity-60">{text.view}</button>
+                            <button type="button" disabled={busyId === report.id} onClick={() => void openReport(report.id, false)} className="min-h-11 rounded-lg bg-[#2f7a3a] px-4 text-sm font-semibold text-white disabled:opacity-60">{text.download}</button>
                           </div>
                         </div>
                         {report.allowPartnerSharing && (
@@ -351,7 +351,7 @@ export default function PatientPortalPage() {
               </Card>
 
               <Card className="p-5">
-                <h2 className="text-lg font-bold text-[#183b56]">{text.notifications}</h2>
+                <h2 className="text-lg font-bold text-[#0c2c6d]">{text.notifications}</h2>
                 {portal.notifications.length === 0 ? <p className="mt-3 text-sm text-slate-600">{text.empty}</p> : (
                   <ul className="mt-3 divide-y divide-slate-100">
                     {portal.notifications.map((notification) => (
