@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -325,29 +326,87 @@ export default function Home() {
 
   return (
     <div id="home" className="min-h-screen bg-[#faf7f2] text-[#1e293b]">
+      <section aria-label="Programme leadership">
+        <div className="border-b border-slate-200 bg-[#002060] px-4 py-1.5 text-[11px] font-semibold text-white sm:px-6 sm:text-sm lg:px-8">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+            <span>Government of Andhra Pradesh</span>
+            <span className="text-right">West Godavari District Administration</span>
+          </div>
+        </div>
+
+        <div className="bg-white">
+          <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2 sm:gap-5 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+              <div className="shrink-0 rounded-full border-2 border-[#d59619] bg-white p-0.5 shadow-sm">
+                <Image
+                  src="/branding/chandrababu.jpeg"
+                  alt="Sri N. Chandrababu Naidu"
+                  width={72}
+                  height={72}
+                  unoptimized
+                  className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
+                />
+              </div>
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[10px] font-bold text-[#002060] sm:text-sm">
+                  Sri N. Chandrababu Naidu
+                </p>
+                <p className="text-[9px] text-[#900040] sm:text-xs">
+                  Hon&apos;ble Chief Minister
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-center sm:gap-4">
+              <Image
+                src="/branding/santhana-emblem.png"
+                alt=""
+                width={72}
+                height={72}
+                unoptimized
+                className="hidden h-14 w-14 shrink-0 object-contain sm:block"
+              />
+              <div>
+                <p className="whitespace-nowrap text-xl font-bold tracking-tight text-[#002060] sm:text-3xl lg:text-4xl">
+                  Santhana <span className="text-[#900040]">Siri</span>
+                </p>
+                <p className="text-[9px] font-medium text-slate-600 sm:text-sm">
+                  A Holistic Parenthood Programme
+                </p>
+              </div>
+            </div>
+
+            <div className="flex min-w-0 items-center justify-end gap-2 text-right sm:gap-3">
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[10px] font-bold text-[#002060] sm:text-sm">
+                  Smt. C. Nagarani, IAS
+                </p>
+                <p className="text-[9px] text-[#900040] sm:text-xs">
+                  Collector &amp; District Magistrate
+                </p>
+              </div>
+              <div className="shrink-0 rounded-full border-2 border-[#d59619] bg-white p-0.5 shadow-sm">
+                <Image
+                  src="/branding/nagarani-ias-updated.jpeg"
+                  alt="Smt. C. Nagarani, IAS"
+                  width={72}
+                  height={72}
+                  unoptimized
+                  className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Sticky Navigation Bar */}
-      <header className="sticky top-0 z-40 border-b border-[#002060]/20 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-y border-[#002060]/20 bg-white/95 backdrop-blur">
         <nav
           className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-3 lg:px-8"
           aria-label={t.navAriaLabel}
         >
-          <a
-            href="#home"
-            onClick={(event) => scrollToSection(event, "home")}
-            className="order-1 flex shrink-0 items-center gap-2.5 text-[#002060] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002060] sm:gap-3"
-          >
-            <BrandLogo size={46} alt={t.brand} priority className="rounded-full" />
-            <span className="leading-tight">
-              <span className="block text-[15px] font-bold tracking-tight text-[#002060] sm:text-base">
-                {t.brand}
-              </span>
-              <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
-                {t.brandSubtitle}
-              </span>
-            </span>
-          </a>
-
-          <div className="order-2 hidden items-center gap-7 lg:flex">
+          <div className="order-1 hidden items-center gap-7 lg:flex">
             {t.nav.map((item) => (
               <a
                 key={item.id}
@@ -422,7 +481,7 @@ export default function Home() {
             className="pointer-events-none absolute -left-24 bottom-0 size-80 rounded-full bg-[#900040]/[0.12] blur-3xl"
           />
 
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:py-24">
+          <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12 lg:px-8 lg:py-8">
             {/* Hero Left Content */}
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-[#002060]/15 bg-[#fdf6ec]/70 px-4 py-2 text-xs font-bold text-[#002060] sm:text-sm">
@@ -430,7 +489,7 @@ export default function Home() {
                 <span>{t.heroEyebrow}</span>
               </p>
 
-              <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-[1.1] tracking-tight text-[#002060] sm:text-5xl xl:text-[3.5rem]">
+              <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-[#002060] sm:text-[2.75rem] xl:text-[2.75rem]">
                 <span>{t.heroTitle}</span>
                 <span
                   aria-hidden="true"
@@ -438,11 +497,11 @@ export default function Home() {
                 />
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
+              <p className="mt-4 max-w-xl text-base leading-7 text-slate-600 sm:text-[16px]">
                 {t.heroText}
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-3.5">
+              <div className="mt-6 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/login"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#002060] px-7 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(0,32,96,0.24)] transition hover:bg-[#00184a] hover:shadow-[0_14px_32px_rgba(0,32,96,0.3)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002060] sm:text-[15px]"
@@ -459,7 +518,7 @@ export default function Home() {
                 </a>
               </div>
 
-              <ul className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-slate-600 sm:text-sm">
+              <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-slate-600 sm:text-sm">
                 {t.heroTrust.map((item, index) => {
                   const Icon = heroTrustIcons[index];
                   return (
@@ -477,10 +536,10 @@ export default function Home() {
             </div>
 
             {/* Hero Right Visual Showcase */}
-            <div className="relative mx-auto w-full max-w-[500px] px-2 py-6 sm:px-5 sm:py-8">
+            <div className="relative mx-auto w-full max-w-[500px] px-2 py-4 sm:px-5 sm:py-5">
               {/* Outer layered white frame matching reference visual polish */}
               <div className="relative rounded-[36px] border border-[#002060]/20 bg-white p-4 shadow-[0_28px_70px_rgba(0,32,96,0.09)] sm:p-5">
-                <div className="relative flex min-h-[300px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-gradient-to-br from-[#fdf6ec] via-[#faf7f2] to-[#d59619]/[0.12] px-6 py-12 text-center sm:min-h-[360px]">
+                <div className="relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[26px] bg-gradient-to-br from-[#fdf6ec] via-[#faf7f2] to-[#d59619]/[0.12] px-6 py-8 text-center sm:min-h-[300px]">
                   {/* Subtle concentric rings */}
                   <span
                     aria-hidden="true"
@@ -497,7 +556,7 @@ export default function Home() {
 
                   {/* Centered Official Logo Showcase */}
                   <div className="relative z-10 flex flex-col items-center rounded-[28px] border border-[#002060]/25 bg-white p-5 shadow-[0_20px_50px_rgba(0,32,96,0.12)] sm:p-6">
-                    <BrandLogo size={240} alt={t.showcaseTitle} priority className="h-auto w-48 sm:w-60" />
+                    <BrandLogo size={220} alt={t.showcaseTitle} priority className="h-auto w-44 sm:w-52" />
                   </div>
                 </div>
               </div>
@@ -538,7 +597,7 @@ export default function Home() {
         {/* About Us Section */}
         <section
           id="about"
-          className="scroll-mt-20 border-y border-[#002060]/70 bg-white py-16 sm:py-20"
+          className="scroll-mt-20 bg-[#faf7f2] py-16 sm:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
